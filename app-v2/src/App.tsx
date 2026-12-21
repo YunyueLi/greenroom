@@ -18,20 +18,7 @@ import { CommandHome } from "./screens/CommandHome";
 import { useReferralAttribution } from "./lib/referral-attribution";
 import { isTrustedEmbeddedDemo } from "./lib/embed";
 
-/* ============================================================================
-   按屏切包
-   ----------------------------------------------------------------------------
-   上线前查出来的第二件事：整个应用打成一个包，压缩后接近一兆，首屏要把它全下完
-   才出画面——手机和弱网上这是几秒的白屏。而其中最大的几块，多数人第一屏根本用不到：
-   岗位地图带着流程图引擎和九十多张运转图的数据、模拟房带着面试引擎、材料工作室
-   带着 PDF 排版、副屏是另一台设备才打开的。
-
-   这些屏改成进到相应路由时再下载。指挥台和应用壳仍在入口包里，打开 /app 不多走
-   一次路由请求；其余页面靠导航预热和内容区等待态衔接。
-
-   加载、预热和「已经在内存里就同步渲染」这三件事都在 lib/route-load.ts，那里也写着
-   为什么不用 React.lazy。
-   ============================================================================ */
+/* Route-level code splitting via lib/route-load.ts; CommandHome and AppShell stay in entry. */
 const {
   landing: Landing,
   login: Login,
@@ -50,21 +37,10 @@ const {
   secondDevice: SecondDevice,
 } = SCREEN;
 
-/* 本机这份数据归谁，开机核一遍。上面那一句和后面每一次登录都会自己认领，核不到的
-   只有「会话早就存在存储里」这一种：另一个标签页登录成了别人、或者存储被外部改过，
-   这个标签页刷新进来时不经过任何登录代码。判据见 lib/local-owner.ts。 */
+/* Verify local cache ownership on boot before rendering any workspace view. */
 enforceLocalOwner();
 
-/* 面试间那个合并入口的旧地址。模拟练习和实时助手曾经并成一屏 /app/interview，
-   靠一个 ?mode=live 开关切换；拆回两屏之后这些地址还留在别人的收藏夹、对话记录
-   和外链里，不能让它们变成死链。
-
-   为什么不能直接用 <Navigate to="…" />：
-   1. 查询串要带过去。助手在对话里配好一场再把人送过来，面哪一家、第几轮全写在
-      地址栏上（?opp=…&round=…），静态的 Navigate 会把它们整串丢掉，人落到那一屏
-      发现什么都没选上。mode 是这个合并入口自己的开关，它随入口一起作废，要摘掉。
-   2. 路由状态也要带过去。作战室和模拟间是用 state 传 oppId 的（不写进地址栏，
-      因为它是一次跳转的上下文，不是一个能收藏的地址），静态的 Navigate 同样丢。 */
+/* Redirect legacy /app/interview URLs while preserving query params and navigation state. */
 function LegacyInterview({ to, liveTo }: { to: string; liveTo?: string }) {
   const loc = useLocation();
   const q = new URLSearchParams(loc.search);

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "types": "../app-v2/node_modules/.bin/tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "vitest run --project integration",

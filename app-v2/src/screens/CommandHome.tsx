@@ -12,12 +12,7 @@ import { useApp } from "../components/shell/app-context";
 import { deriveNextSteps } from "../lib/next-steps";
 import { ensureThread } from "../data/chat";
 
-/* ============================================================================
-   指挥台
-   ----------------------------------------------------------------------------
-   首屏围绕同一段助手对话组织，不另设教程、命令面板或重复导航。
-   建议根据用户当前的简历、机会和经历数据生成，优先呈现可直接完成的真实任务。
-   ============================================================================ */
+/* CommandHome: primary workspace entry pairing conversation, smart suggestions, and 60s kickoff. */
 
 type Sug =
   | {

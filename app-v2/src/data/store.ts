@@ -23,21 +23,7 @@ import type { Opportunity, Story, Stage, RoundEntry, SheetStyle, ResumeAvatar, R
 
 export { JOB_SEARCH_RESULT_CONTRACT_VERSION } from "../lib/job-search-contract";
 
-/* ============================================================================
-   工作区 —— 应用里唯一可写、可留存的那份数据
-   ----------------------------------------------------------------------------
-   在这之前所有内容都写死在 demo.ts 里，关掉页面什么都不留：新建的机会被扔掉、
-   简历上的采纳一离开页面就没了。这里把「用户自己的东西」和「示例场景道具」
-   分开：
-
-   · 会存的（下面 Workspace 里的）——机会、经历、简历改动的取舍。这几样是用户
-     产生的，改了要留住。
-   · 不存的（照旧从 demo.ts 直接读）——运行中的任务卡、实时面试的对白与答案卡、
-     输入框上的示例按钮。那些是演示场景的道具，不是谁的资料。
-
-   存法按 2026.07.08 定的路子：先落浏览器本地，结构留好版本号，后面接云端同步
-   时是加一层而不是推倒。写入不做任何网络请求，也不上报。
-   ============================================================================ */
+/* Workspace store: single persistent client-side source of truth for opportunities, stories, resumes, and job search state. */
 
 const KEY = "gr_workspace";
 /* 本地嵌入验收与真实工作区必须完全隔离。`?embed=1` 不能读写 KEY，否则落地页

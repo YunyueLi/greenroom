@@ -1,12 +1,5 @@
 import { writeAccountCache } from "../lib/local-owner";
-/* ============================================================================
-   岗位搜索
-   ----------------------------------------------------------------------------
-   搜索完成目标确认和公开岗位检索；简历匹配分析由用户独立发起。用户可以调整目标，
-   查看结果完整性，并通过原始招聘页面核对岗位信息。
-
-   结果优先按匹配程度排序，帮助用户集中处理更符合当前求职目标的岗位。
-   ============================================================================ */
+/* Discover: official employer job search, filtering, and fit-ranked results. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -26,6 +19,7 @@ import {
   passesFilters,
   jobLang,
   jobLocationIdentity,
+  preloadPinyin,
   summarizeSourceGroups,
   sourceIncomplete,
   SOURCES,
@@ -479,6 +473,9 @@ function SourcePicker({
 }
 
 export function Discover() {
+  useEffect(() => {
+    void preloadPinyin();
+  }, []);
   const { t, lang } = useLang();
   const nav = useNavigate();
   const { toast, openResume } = useApp();

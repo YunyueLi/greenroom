@@ -1,3 +1,4 @@
+import "../styles/resume-studio.css";
 import { writeAccountCache } from "../lib/local-owner";
 import { prepareResumeFontAccess, ResumeFontAccessError } from "../lib/resume-font-access";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";

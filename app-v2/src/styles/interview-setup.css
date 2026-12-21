@@ -1,0 +1,983 @@
+/* Route-scoped LiveSetup & Mock Interview styles */
+/* ============================ Live setup =================================== */
+/* ---- Live preflight — a single-viewport "green room" cockpit -------------
+   Same page frame as every other screen (no marketing-hero width): a compact
+   left-aligned header, a two-column body that flexes to fill the surface (and
+   scrolls internally only if a short laptop forces it), and a launch bar pinned
+   to the bottom so 开始收听 is always in reach — never scrolled off. */
+/* 页面留白只由 .page 给（全站唯一一处），这里只负责满高的两栏骨架。 */
+.live-setup {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 满高驾驶舱有个前提：屏幕真的够高。窄屏（手机）或矮屏（768 一类的笔电、
+   被拖矮的窗口）都退回整页滚动——否则两栏各自内部滚动，卡片会被齐刷刷切掉
+   半张，看着像坏了。这两条必须写成视口媒体查询：.live-setup 自己就是那个
+   容器查询容器，元素查不到自己的容器，写进 @container 永远不生效。 */
+@media (max-width: 860px), (max-height: 849px) {
+  .live-setup {
+    height: auto;
+    min-height: 100%;
+    display: block;
+  }
+  .ls-wrap {
+    display: block;
+  }
+  .ls-grid {
+    overflow: visible;
+  }
+  .ls-main,
+  .ls-side {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  /* 开始按钮跟着页面走，但始终吸在底部，滚到哪都点得到 */
+  .ls-launch {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
+}
+.ls-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.ls-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--s5);
+  align-items: stretch;
+}
+/* no side content → the form gets the width rather than sitting beside a void */
+/* 没有右栏时主列不要铺满整屏。这一屏是配置表单：选择行拉到 1150px 就变成
+   「左边两行字、右边一个勾、中间空一千像素」——和之前招呼页那条整宽长条一个毛病。
+   收到 830，也就是有右栏时主列的宽度，两个标签页来回切主列宽度不跳。
+   不居中：横向留白只由 .page 定义，居中会让第一行不贴着留白。
+
+   练习屏顶上那条提示带和底下那条启动条在 grid 外面，得一起收，
+   否则主列 830、上下两条 1150，宽度不齐反而更乱。 */
+.ls-grid.is-solo {
+  grid-template-columns: minmax(0, 830px);
+}
+/* 这几条（.mw-flow / .mw-go / .mw-recap）原来都是
+   `width: min(46rem, 100%)` 加 `margin: 0 auto`，也就是在 .page 的留白里又套了一层
+   居中的 736px。1440 上左边缘比别的屏往里 208px，用户点名骂过这一条：
+   「你这个界面又开始和其他界面不等宽了」。
+   第一轮先去掉了居中、留下 46rem 的宽度上限：左边缘对上了，右边缘仍然停在 996，
+   而 .page 的留白内沿是 1412，别的屏（含实战助手）都到 1412。「等宽」是两边都对齐，
+   只对左边不算——用户又点名了一次。
+   现在宽度上限也去掉：这四条的横向尺寸完全交给 .page，屏内一处不管。
+   收宽度当初的理由是「配置表单拉到 1150 就成了左边两行字、右边一个勾、中间空一千
+   像素」——那个问题该由控件自己的宽度解决（.mw-settings 的 max-width、选择行的内部
+   排布），不是靠再套一层页面级留白，硬标准只认后一句。
+   scripts/check-layout.mjs 第 12 条会把「两边都缩进来」判红，
+   scripts/check-room.mjs 里「内容右边缘也到边」这条现在是真断言。 */
+/* 两栏各自滚（驾驶舱），矮笔电只推动配置那一列，右侧说明和吸底的开始键不动。
+   ------------------------------------------------------------------------
+   必须锁在「够宽且够高」这一支里。原来这几条是无条件的，而矮屏那条退路写在
+   本规则之前——同优先级后写的赢，于是退路里的 overflow: visible 被这里盖掉，
+   矮屏上两栏仍然是 overflow-y: auto 且带 overscroll-behavior: contain。
+   两栏自己没有可滚内容时，contain 依然拦住滚轮不让传给外层，而这两栏几乎铺满
+   整屏——鼠标放在上面滚，整页一动不动（只有页头和吸底栏那两条窄缝能滚）。
+   实测 1440×801：外层有 62px 可滚，在两栏上滚 12 下位移 0。 */
+@media (min-width: 861px) and (min-height: 850px) {
+  .ls-main,
+  .ls-side {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* A card sliced flat at the pane's edge reads as broken rather than scrollable
+       (macOS overlay scrollbars stay invisible until you scroll). Fade the last
+       12px so the cut says "there's more below". */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+  }
+}
+.ls-main,
+.ls-side {
+  min-height: 0;
+}
+.ls-main {
+  padding-right: 2px;
+}
+.ls-block {
+  margin-bottom: var(--s4);
+}
+/* 实战与模拟的岗位选择器共用一套信息骨架，并与简历工作室的目标岗位卡对齐：
+   Logo 固定在左，公司＋岗位是一个可截断的中间块，契合度＋选中态在右。
+   外框把整组机会收成一个完整控件；首尾圆角也约束选中底色，避免一条直角色块横切页面。 */
+.ls-opps {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  overflow: hidden;
+}
+.ls-opp {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 72px;
+  padding: var(--s3);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.ls-opp:hover {
+  background: var(--surface-inset);
+}
+.ls-opp:active {
+  background: var(--surface-2);
+}
+.ls-opp.is-on {
+  background: var(--signal-weak);
+}
+.ls-opp:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.ls-opp .mark-chip {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ls-opp-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ls-opp-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+.ls-opp-title > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+.ls-opp-copy > small {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ls-opp-meta {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  color: var(--ink-3);
+}
+.ls-opp-context {
+  max-width: 9rem;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 选中圆点放在元数据列：空圈=可选，实心绿+勾=当前场次。 */
+.ls-opp-pick {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-round);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.ls-opp.is-on .ls-opp-pick {
+  background: var(--signal);
+  box-shadow: none;
+}
+/* 实时助手、模拟面试与岗位搜索共用同一张卡和容器自适应网格。 */
+.opportunity-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--s2);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+.opportunity-card-grid > .ls-opp {
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  box-shadow: var(--shadow-xs);
+}
+.opportunity-card-grid > .ls-opp:hover { border-color: var(--line-strong); }
+.opportunity-card-grid > .ls-opp.is-on {
+  border-color: color-mix(in oklab, var(--signal) 28%, var(--line));
+}
+/* 三种收音来源使用真正的单选卡：图标、主文案、解释和选择状态各有固定位置。
+   宽屏三张并排，主栏不足 860px 时保持一列，避免说明文字挤成碎片。 */
+.ls-audio {
+  display: grid;
+  gap: var(--s2);
+}
+.ls-devrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--s3);
+  font-size: var(--t-sm);
+}
+.ls-devrow-l { white-space: nowrap; }
+.ls-srchint {
+  margin-top: 10px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+.ls-srchint.is-warn { color: var(--warn-text, var(--ink-2)); }
+.ls-audio-opt {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 18px;
+  align-items: start;
+  text-align: left;
+  gap: var(--s2);
+  min-height: 78px;
+  padding: var(--s3);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease), transform var(--dur-1) var(--ease-out);
+}
+.ls-audio-opt:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.ls-audio-opt:active {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+}
+.ls-audio-opt:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ls-audio-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ls-audio-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 1px;
+}
+.ls-audio-t {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  line-height: var(--lh-ui);
+}
+/* 选中态与全站同一种说法：信号绿描边 + 微绿底（机会行、重点标签同此）。
+   原来这里是墨色描边，同屏与对勾选中态并存，两套语言。饱和度都压在
+   weak/line 档，不会把这张卡变成整屏最亮的东西。 */
+.ls-audio-opt.is-on {
+  border-color: color-mix(in oklab, var(--signal) 42%, var(--line));
+  background: var(--signal-weak);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+}
+.ls-audio-opt.is-on .ls-audio-ico {
+  color: var(--signal-text);
+  background: color-mix(in oklab, var(--signal) 9%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--signal) 24%, var(--line));
+}
+.ls-audio-m {
+  font-size: var(--t-2xs);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+.ls-audio-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: var(--r-round);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.ls-audio-opt.is-on .ls-audio-pick {
+  background: var(--signal);
+  box-shadow: none;
+}
+@container (min-width: 1180px) {
+  .live-onair .ls-audio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .live-onair .ls-audio-opt {
+    min-height: 104px;
+  }
+}
+/* pre-flight checklist — network + mic run for real; system-audio is desktop-only */
+.pf-btn {
+  flex: none;
+  padding: 5px var(--s3);
+  border-radius: var(--r-8);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background var(--dur-1) var(--ease);
+}
+.pf-btn:hover {
+  background: var(--surface-inset);
+}
+.ls-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ls-safety {
+  padding: var(--s4);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ls-safety-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--signal-text);
+  margin-bottom: var(--s2);
+}
+.ls-safety p {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: var(--lh-normal);
+  margin-bottom: 14px;
+}
+.ls-second {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s3);
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease);
+}
+.ls-second-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 0 0 var(--s3);
+  object-fit: cover;
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 64%, transparent);
+}
+.ls-second:hover {
+  background: var(--surface-3);
+}
+.ls-second-t {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.ls-second-m {
+  font-size: var(--t-2xs);
+}
+.ls-hotkeys {
+  padding: var(--s4);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ls-hotkeys ul {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+.ls-hotkeys li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.ls-hotkeys li .kbd {
+  min-width: 46px;
+}
+/* 模拟练习的本场题量与产出说明，放在共用启动条内。 */
+.mw-go-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.mw-go-len {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.mw-go-sub {
+  font-size: var(--t-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  /* 窄屏收掉第二行；题数是发车条的正文，任何宽度都得在 */
+  .mw-go-sub {
+    display: none;
+  }
+}
+/* 上一场的分数：回来接着练的理由，不是这一场的配置 */
+.mw-recap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  /* 宽度不在这儿定。这一行是发车条底下的小字，
+     跟着发车条一起铺满，居中是相对整条发车条居中，不是自己再缩一层 */
+  margin: var(--s4) 0 0;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.mw-recap svg {
+  flex: none;
+  color: var(--ink-4);
+}
+.mw-last-report {
+  width: 100%;
+  margin-top: var(--s3);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s3);
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  color: var(--ink);
+  background: var(--surface);
+}
+.mw-last-report:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.mw-last-report-k { font-size: var(--t-xs); }
+.mw-last-report-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mw-last-report-main b,
+.mw-last-report-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mw-last-report-main b { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.mw-last-report-main span { font-size: var(--t-xs); }
+.mw-last-report-open { display: flex; align-items: center; gap: 6px; color: var(--signal-text); font-size: var(--t-xs); font-weight: var(--w-medium); }
+
+.ls-launch {
+  flex: none; /* pinned below the flexing body — always visible */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: 14px 18px;
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+}
+.ls-launch-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-xs);
+}
+/* Narrow (phone or a small window): drop the desktop cockpit (fixed-height
+   panes) for a native single-column document that scrolls as one, everything
+   visible in order — config, then screen-safety. The desktop-only ⌘ hotkeys go
+   away, and the launch becomes a full-width primary button that sticks to the
+   bottom above the tab bar, always in reach while you scroll. Keyed on the
+   page's own width (container query, like every screen). */
+@container (max-width: 700px) {
+  /* 页面本身的 height/display 归上面那条视口媒体查询管；这里只管内部。 */
+  .ls-wrap {
+    display: block;
+    max-width: none;
+  }
+  .ls-grid {
+    display: block;
+    overflow: visible;
+  }
+  .ls-main,
+  .ls-side {
+    min-height: 0;
+    overflow: visible;
+  }
+  .ls-side {
+    margin-top: var(--s4);
+  }
+  .ls-hotkeys {
+    display: none;
+  }
+  /* 模拟面试的「眼下卡在哪一步」在手机上让位：保留 Logo、公司、岗位、契合度
+     与选中态，这五项仍在 320px 宽度的同一行骨架里。 */
+  .ls-opp-context {
+    display: none;
+  }
+  /* 模拟练习的发车条本来就吸底，窄屏只需要把它排成一竖列 */
+  .mw-launch {
+    flex-wrap: wrap;
+  }
+  .ls-launch {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--s4);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s3);
+    box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-md);
+  }
+  .ls-launch-status {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .ls-launch button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* ============================ Mock interview ==============================
+   Setup reuses the .ls- green-room cockpit (single-viewport desktop, natural
+   flow + sticky launch on phone). These are the mock-only additions plus the
+   live session + debrief surfaces. All colors are tokens → dark flips for free. */
+
+/* Opportunity room — Interview tab header row with the "start mock" action. */
+.room-ivh { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.room-ivh .room-block-h { margin-bottom: 0; }
+
+/* ---- Mock room shell ---- */
+.mock-room { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.mock-room[data-phase="ready"],
+.mock-room[data-phase="live"] { padding: 0; }
+
+/* Ready (candidate lobby) */
+/* Mock and Live share opportunity cards, setup columns, guide cards and launch bar. */
+.mock-warm .mw-config .mw-tune { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.mock-warm .mw-config .mw-tune > div { padding: 0; background: transparent; box-shadow: none; }
+.mock-warm .mw-set { grid-template-columns: 82px minmax(0, 1fr); border: 0; }
+.mock-warm .mw-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mock-warm .ls-safety p:last-child { margin-bottom: 0; }
+.mw-launch .mw-go-meta { flex: 1; }
+@container (max-width: 560px) {
+  .mock-warm .mw-set { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+}
+.composer-leading { grid-area: plus; justify-self: start; }
+.mir-conversation { width: 100%; min-height: 0; }
+.mir-session-context { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; font-size: var(--t-xs); }
+.mir-session-context strong, .mir-session-context span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mir-session-context span { color: var(--ink-2); }
+.mir-top-r { flex-shrink: 0; }
+.mir-exchange { display: contents; }
+.mir-answer-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); font-size: var(--t-xs); }
+.mir-voice-status { display: flex; align-items: center; gap: var(--s2); }
+.mir-voice-status meter { width: 48px; height: 8px; }
+.mir-coach-inline { margin-top: var(--s2); font-size: var(--t-xs); color: var(--ink-2); }
+.mir-coach-inline summary { cursor: pointer; }
+.mir-coach-inline summary span { margin-left: var(--s3); }
+.mir-coach-inline > div { display: flex; flex-wrap: wrap; gap: var(--s3); padding-top: var(--s2); }
+@container (max-width: 480px) {
+  .mir-top { flex-wrap: wrap; }
+  .mir-session-context { flex: 1 1 100%; }
+  .mir-top-r { width: 100%; justify-content: space-between; }
+}
+/* Live session. The .page parent is a `container-type: inline-size` query
+   container, on which flex align-stretch does NOT reliably stretch children —
+   so, like .ls-wrap, every direct child of .mock-room takes explicit width. */
+.mir-live { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.mir-top {
+  width: 100%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 11px var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.mir-top-r { display: flex; align-items: center; gap: var(--s3); }
+.mir-timer { font-size: var(--t-sm); color: var(--ink-2); }
+
+.mir-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background: var(--signal);
+  animation: mir-blink 1.05s steps(2, start) infinite;
+}
+@keyframes mir-blink {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mir-caret {
+    animation: none;
+  }
+}
+.mir-ask-err {
+  margin-top: var(--s3);
+  font-size: var(--t-sm);
+  color: var(--red-text);
+}
+/* 教练复盘 */
+.mir-coachrep {
+  padding: 18px var(--s5);
+}
+.mir-coachrep-h {
+  margin-bottom: 10px;
+}
+.mir-coachrep-verdict {
+  margin: 0;
+  font-size: var(--t-md);
+  line-height: var(--lh-relaxed);
+  color: var(--ink);
+}
+.mir-fixes {
+  margin: 14px 0 0;
+  padding-left: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.mir-fixes li {
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-2);
+}
+.mir-coachrep-raw {
+  margin: 0;
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+/* Debrief */
+.mir-debrief { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+.mir-db-head { flex: none; max-width: var(--w-read); margin: 0; width: 100%; padding: 0 0 var(--s2); }
+/* Results screen: a compact one-line title, not a display hero. */
+.mir-db-title { font-size: var(--t-lg); font-weight: var(--w-semibold); letter-spacing: var(--tr-label); }
+.mir-db-grid { flex: 1; min-height: 0; overflow-y: auto; }
+.mir-db-main { max-width: var(--w-read); margin: 0; width: 100%; padding: var(--s3) 0 var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.mir-score { display: flex; align-items: center; gap: var(--s6); padding: var(--s5) 22px; }
+.mir-score-ring { flex: none; }
+.mir-score-side { flex: 1; min-width: 0; }
+.mir-score-l { margin-bottom: var(--s3); }
+.mir-dims { display: flex; flex-direction: column; gap: 11px; }
+.mir-reviews { display: flex; flex-direction: column; gap: 10px; }
+.mir-rev { padding: 14px var(--s4); }
+.mir-rev-top { display: flex; align-items: center; gap: 10px; }
+.mir-rev-q { font-size: var(--t-sm); font-weight: var(--w-medium); line-height: var(--lh-ui); }
+.mir-rev-score { flex: none; font-size: var(--t-md); font-weight: var(--w-semibold); }
+.mir-rev-score.good { color: var(--signal-text); }
+.mir-rev-score.mid { color: var(--blue-text); }
+.mir-rev-score.low { color: var(--amber-text); }
+.mir-rev-pts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.mir-pt { font-size: var(--t-2xs); padding: 3px 9px; border-radius: 999px; }
+.mir-pt-ok { background: var(--signal-weak); color: var(--signal-text); }
+.mir-pt-warn { background: var(--amber-weak); color: var(--amber-text); }
+.mir-rev-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s3); font-size: var(--t-xs); color: var(--ink-2); }
+.mir-rev-toggle:hover { color: var(--ink); }
+.mir-rev-toggle svg { transition: transform var(--dur-1) var(--ease); }
+.mir-rev-ans {
+  margin-top: var(--s2);
+  padding: 10px var(--s3);
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+.mir-db-launch { flex: none; max-width: var(--w-read); margin: 0 0 14px; width: 100%; }
+.mir-db-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+
+/* Mock room — narrow (phone / small window). Coaching rail folds; scores still
+   arrive in the debrief. Composer + launch stay in reach. */
+@container (max-width: 640px) {
+  .mir-score { flex-direction: column; align-items: flex-start; gap: var(--s4); }
+  .mir-db-launch { flex-direction: column; align-items: stretch; gap: var(--s3); }
+  .mir-db-actions { flex-direction: column; }
+  .mir-db-actions .btn { width: 100%; justify-content: center; }
+}
+
+/* ===================== Narrow-width overflow fixes =========================
+   Keyed on each page's OWN content width (container query), so they trigger on
+   a phone AND when a dragged-wide AI panel shrinks the workspace on desktop.
+   Placed last so they win over the base two-column definitions above. */
+@container (max-width: 640px) {
+  /* Résumé Studio: the JD sidebar + document is a fixed 232px + 1fr grid that
+     never collapsed — below ~500px the document was crushed and its text spilled.
+     Stack the JD above the document and let it flow. */
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio-jd {
+    position: static;
+  }
+  .room-head-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .room-head-tools {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .room-head-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .room-next,
+  .room-next-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s3);
+  }
+  .room-next-row > .btn {
+    align-self: flex-end;
+  }
+  /* 标签栏：手机上「总览」被折成上下两个字，六个标签堆成一面墙。
+     一行不换行，装不下就横向滑（原生 iOS 里也是这个做法）。 */
+  .room-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .room-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .room-tab {
+    flex: none;
+    white-space: nowrap;
+    /* 375px 内容宽里只差 7px；每侧收 1px 后六个页签完整落下，不再制造一条
+       实际无需滚动、却会被版式卡口判成溢出的假滚动区。 */
+    padding: 0 9px;
+  }
+  /* 两栏并排在手机上会把材料名截成「Meridia…」，竖排 */
+  .room-cols {
+    flex-direction: column;
+  }
+  .room-job-head {
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+  .room-job-editor {
+    min-height: 320px;
+    height: 54vh;
+  }
+  .room-job-stale {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .room-head-role h1 {
+    font-size: var(--t-lg);
+  }
+  /* Fit-factor rows: the 92px label column made the grid ~14px too wide in a
+     two-up layout on a phone. Tighten the label column and the gaps. */
+  .scorerow {
+    grid-template-columns: 64px 1fr 26px;
+    gap: var(--s2);
+  }
+}
+
+/* ===================== Mock interview — green-room warm-up =================
+   The setup's warm/practice register (see MockSetup.tsx). It shares the .ls-
+   cockpit skeleton for responsiveness, but these override the EXPRESSION so it
+   reads as a safe-to-fail warm-up (progress, focus, reassurance) — not Live's
+   pre-flight cockpit. Green = "in the green room"; Live gets the red "on-air". */
+/* 组标题与作战室分节标题同一套：13/500 灰。表单的骨架靠分组间距立起来 */
+.mw-h {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  letter-spacing: var(--tr-label);
+  margin-bottom: 10px;
+}
+.mw-h-sub {
+  font-weight: var(--w-regular);
+  font-size: var(--t-2xs);
+  margin-left: 6px;
+}
+.mw-focus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+/* 展开后不再把所有控件堆在左上角。重点与作答方式各是一张完整子面板；
+   宽屏并列、窄屏顺排，信息密度随可用宽度变化而不是机械缩放。 */
+.mw-tune {
+  display: grid;
+  gap: var(--s3);
+}
+.mw-tune > div {
+  min-width: 0;
+  padding: var(--s4);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
+}
+@container (min-width: 820px) {
+  .mw-tune {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.mw-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: var(--r-8);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  transition: box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.mw-chip svg {
+  color: var(--ink-3);
+}
+.mw-chip:hover {
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.mw-chip.is-on {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1.5px var(--signal);
+  color: var(--signal-text);
+}
+.mw-chip.is-on svg {
+  color: var(--signal-text);
+}
+.mw-chip .mw-chip-check {
+  margin-left: auto;
+}
+/* Label column, not space-between. In a 675px pane `justify-content:space-between`
+   flung each control ~500px from its own label and left the three segmented groups
+   with ragged left edges (each starts wherever its own width puts it). A fixed
+   label column pins every control to the same x. */
+.mw-settings {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+.mw-set {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mw-set:first-child {
+  padding-top: 0;
+}
+.mw-set:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.mw-set-l {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+.mw-set > :not(.mw-set-l) {
+  justify-self: stretch;
+}
+.mw-set > .seg {
+  width: 100%;
+}
+.mw-set > .seg .seg-item {
+  flex: 1;
+  justify-content: center;
+}
+@container (max-width: 560px) {
+  .mw-focus {
+    grid-template-columns: 1fr;
+  }
+  .mw-set {
+    grid-template-columns: 1fr;
+    gap: var(--s2);
+  }
+}
+
+/* ===================== Live assistant — launch status ======================
+   顶部那条「候场中」横幅（.lo-onair 一族）删了：与底栏「已就位」同义重复，
+   一屏两个绿点状态。状态只在底栏说一次。 */
+/* 底栏状态词。绿=已就位（静默探测全过）/ 正在听；琥珀=还没就绪（探测有一条
+   没过，问题条在主栏给动作）。等待与就绪不共用一种颜色，扫一眼就分得开。 */
+.lo-armed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--signal-text);
+}
+.lo-armed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--signal);
+}
+.lo-armed.is-wait {
+  color: var(--amber-text);
+}
+.lo-armed.is-wait .lo-armed-dot {
+  background: var(--amber);
+}
+/* 见底才出现的那句：余额不够一场实时 */
+.ls-launch-warn {
+  color: var(--amber-text);
+}
+/* ═══════════════════════════════════════════════════════════════════════════
+   岗位搜索与进度收件箱
+   岗位搜索采用公司、岗位、匹配度和操作四列；进度收件箱保留自身的事件列表结构。
+   两个页面共享基础间距和状态样式，但不强制使用相同的信息顺序。
+   ═══════════════════════════════════════════════════════════════════════════ */

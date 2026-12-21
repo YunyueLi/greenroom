@@ -598,19 +598,35 @@ img.is-photo {
 
 /* ---- Segmented control ----------------------------------------------------- */
 .seg {
+  position: relative;
   display: inline-flex;
   padding: 3px;
   gap: 2px;
   background: var(--surface-2);
   border-radius: var(--r-10);
   box-shadow: inset 0 0 0 1px var(--line);
-  /* 四档的分段控件在 320 宽上排不下，最后一档露在视口外 35px。
-     允许换行：分段控件换行仍然读得懂（每一档自带底色边界），
-     而横滑在这个位置不合适——它旁边就是一列标签，滑动区域会和页面滚动打架。 */
   flex-wrap: wrap;
   max-width: 100%;
 }
+.seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--r-8);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width;
+}
+.seg-pill.is-animated {
+  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 240ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
 .seg-item {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -622,7 +638,7 @@ img.is-photo {
   font-weight: var(--w-medium);
   color: var(--ink-2);
   border-radius: var(--r-8);
-  transition: color var(--dur-1) var(--ease), background var(--dur-2) var(--ease),
+  transition: color 180ms cubic-bezier(0.32, 0.72, 0, 1), background var(--dur-2) var(--ease),
     box-shadow var(--dur-2) var(--ease);
   white-space: nowrap;
 }
@@ -643,9 +659,17 @@ img.is-photo {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
 }
+.seg.has-pill .seg-item.is-on {
+  background: transparent;
+  box-shadow: none;
+}
 [data-surface="live"] .seg {
   background: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px var(--live-line);
+}
+[data-surface="live"] .seg-pill {
+  background: var(--live-raise);
+  box-shadow: none;
 }
 [data-surface="live"] .seg-item {
   color: var(--live-2);
@@ -654,6 +678,14 @@ img.is-photo {
   color: var(--live-text);
   background: var(--live-raise);
   box-shadow: none;
+}
+[data-surface="live"] .seg.has-pill .seg-item.is-on {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg-pill.is-animated {
+    transition: opacity 150ms ease;
+  }
 }
 
 /* ---- Source chip ----------------------------------------------------------- */

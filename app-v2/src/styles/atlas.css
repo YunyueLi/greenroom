@@ -1,0 +1,2535 @@
+/* Route-scoped Atlas & Role Operating Map styles */
+/* ============================ Atlas ======================================== */
+/* Industry operating maps — one screen, one industry, drawn in the archetype
+   that fits it. Signal design system; light + dark via tokens. */
+
+/* ---- industry picker (toolbar left) ---- */
+
+/* ---- archetype ribbon (teaches WHICH shape + why it differs) ---- */
+.al2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.al2-line {
+  width: 16px;
+  height: 0;
+  flex: none;
+  border-top: 1.5px solid var(--ink-3);
+}
+.al2-line.is-dash {
+  border-top-style: dashed;
+}
+.al2-line.is-thin {
+  width: 9px;
+  border-top-width: 1px;
+  opacity: 0.5;
+}
+.al2-line.is-thick {
+  width: 9px;
+  border-top-width: 2px;
+}
+.al2-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+  border: 1.5px solid var(--amber);
+}
+
+/* ---- fit-to-width board ---- */
+.mv-outer {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  /* grow to fill the leftover height in .page.atlas; the floor keeps the board
+     usable on short viewports (below it, the page scrolls instead). */
+  flex: 1 1 auto;
+  min-height: 340px;
+}
+/* fullscreen: the map fills the viewport; the fit-scale recomputes off the
+   bigger container automatically (ResizeObserver on .mv-scroll). Esc or the
+   toggle exits. */
+.mv-outer.is-fs {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  width: auto;
+  background: var(--bg);
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+}
+.mv-fsbar {
+  flex: none;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-bottom: var(--s3);
+}
+.mv-fsbar-title {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  color: var(--ink);
+}
+.mv-fsbar-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-fsbar-title span { flex: none; color: var(--ink-3); font-size: var(--t-sm); }
+.mv-fs-exit {
+  flex: none;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  border-radius: var(--r-10);
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.mv-fs-exit:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mv-outer.is-fs .mv-scroll {
+  height: auto;
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+/* center the (wide-but-short) board in the tall fullscreen area; margin:auto on
+   a flex item centers both axes AND keeps overflow scrollable (justify-content
+   would strand the overflow) */
+.mv-outer.is-fs .mv-sizer {
+  margin: auto !important;
+}
+.mv-scroll {
+  position: relative;
+  width: 100%;
+  /* fill the height the column hands down (see .mv-outer flex-fill). The board
+     inside re-fits via ResizeObserver, so a taller canvas just gives it more
+     room and recenters — no "select a role → map tiny with a void below" jump,
+     and no dead space stranded on tall screens. */
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  border-radius: var(--r-10);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-overflow-scrolling: touch;
+  /* 横向平移留在画布里；纵向到边后继续交给页面。原来的 contain 连纵向也截住，
+     矮屏上滚轮停在画布就再也滚不到下方图例。 */
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  cursor: grab; /* drag to pan; pinch (ctrl+wheel) to zoom */
+  user-select: none;
+}
+.mv-scroll:active {
+  cursor: grabbing;
+}
+.mv-sizer {
+  position: relative;
+  /* The board owns its calculated scale. Letting this flex item shrink would
+     silently flatten the readable mobile map back into the viewport and make
+     the overview toggle a visual no-op. */
+  flex: none;
+  /* center the board in the canvas (both axes); margin:auto on a flex item keeps
+     overflow scrollable for tall maps, unlike justify/align-center */
+  margin: auto;
+}
+.mv-board {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mv-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+/* zoom controls — float over the map, outside the scrollable region.
+   Bottom-RIGHT: the ask-dock FAB that once lived there is gone, and bottom-left
+   belongs to tier captions (funnel "支持" etc.) that the buttons used to cover. */
+.mv-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+.mv-zbtn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-8);
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  transition: color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.mv-zbtn:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-md);
+}
+.mv-zbtn:active { background: var(--surface-2); }
+
+/* Mobile map furniture: the topology remains the primary object. The hint
+   teaches the two touch gestures once; the minimap keeps orientation while the
+   readable canvas is intentionally larger than the phone viewport. */
+.mv-touch-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border-radius: var(--r-round);
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: gr-fade var(--dur-2) var(--ease);
+}
+.mv-minimap {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  width: 108px;
+  height: 76px;
+  padding: 6px;
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  pointer-events: none;
+}
+.mv-minimap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mv-minimap-edge {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.45;
+}
+.mv-minimap-node {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.mv-minimap-node.is-on { fill: var(--signal-weak); stroke: var(--signal); }
+.mv-minimap-window {
+  fill: color-mix(in oklab, var(--signal) 9%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 700px),
+  (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .axp-flow .mv-outer {
+    min-height: clamp(360px, 58dvh, 520px);
+  }
+  .mv-scroll {
+    touch-action: none;
+    /* Keep horizontal map panning contained, but let a mouse wheel or trackpad
+       continue into the page when this canvas has no more vertical range. */
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    scrollbar-width: none;
+  }
+  .mv-scroll::-webkit-scrollbar { display: none; }
+  .mv-zbtn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-10);
+  }
+  .mv-zbtn svg { width: 18px; height: 18px; }
+  .mv-zoom { right: 10px; bottom: 10px; gap: 8px; }
+  .mv-minimap { left: 10px; bottom: 10px; width: 104px; height: 74px; }
+  .mv-node-name { font-size: var(--t-sm); }
+  .mv-node:lang(en) .mv-node-name { font-size: var(--t-xs); -webkit-line-clamp: 3; }
+  .mv-outer.is-fs {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+  .mv-outer.is-fs .mv-scroll { min-height: 0; border-radius: var(--r-10); }
+  /* A wide operating map already has generous internal top breathing room.
+     Centering that board vertically in a portrait full-screen canvas created a
+     large empty band before the first role. Start near the top and leave the
+     remaining space below for panning instead. */
+  .mv-outer.is-fs .mv-sizer { margin: clamp(24px, 7dvh, 64px) auto auto !important; }
+  .mv-outer.is-fs .mv-fsbar { min-height: 50px; padding-bottom: var(--s2); }
+  .mv-fs-exit { min-height: 44px; }
+  .mv-outer.is-fs .mv-back { top: 68px; left: 22px; min-height: 40px; }
+  .mv-outer.is-fs .mv-touch-hint { top: 68px; }
+  .mv-outer.is-fs .mv-zoom {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .mv-outer.is-fs .mv-minimap {
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .axp-flow-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 6px var(--s3);
+    overflow: visible;
+    padding-inline: var(--s1);
+  }
+  .axp-flow-legend .al2 {
+    min-width: 0;
+    align-items: flex-start;
+    white-space: normal;
+    line-height: var(--lh-tight);
+  }
+  .axp-flow-legend .al2-hint {
+    grid-column: 1 / -1;
+    line-height: var(--lh-normal);
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .mv-board .mv-node {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .mv-node-name {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .mv-board:not(.is-dense) .mv-node-name,
+  .mv-board:not(.is-dense) .mv-node:lang(en) .mv-node-name {
+    -webkit-line-clamp: 3;
+  }
+  .mv-board.is-dense .mv-node-name {
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .mv-outer[data-archetype="flywheel"] .mv-board.is-dense .mv-slot {
+    width: 100px;
+    line-height: var(--lh-tight);
+  }
+  .mv-outer[data-archetype="flywheel"] .mv-board.is-dense .mv-slot-l {
+    font-size: var(--t-sm);
+    line-height: var(--lh-tight);
+  }
+  .mv-outer[data-archetype="flywheel"] .mv-board.is-dense .mv-node-name,
+  .mv-outer[data-archetype="flywheel"] .mv-board.is-dense .mv-node:lang(en) .mv-node-name {
+    font-size: var(--t-xs);
+    -webkit-line-clamp: 4;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  /* Portrait is map-first: the canvas starts immediately after one compact
+     context line.  The minimap and controls share a single 64px footer shelf;
+     no permanent gesture pill or desktop-sized breathing bands are allowed to
+     take height away from the operating map. */
+  .axp-flow .mv-outer:not(.is-fs) {
+    flex: none;
+    height: clamp(
+      360px,
+      calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      720px
+    );
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 64px;
+  }
+  .mv-outer:not(.is-fs) .mv-touch-hint {
+    display: none;
+  }
+  .mv-zoom {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    flex-direction: row;
+    gap: 3px;
+    padding: 2px;
+    border-radius: var(--r-16);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  }
+  .mv-zoom .mv-zbtn {
+    background: transparent;
+    box-shadow: none;
+  }
+  .mv-minimap {
+    left: 6px;
+    bottom: 7px;
+    width: 78px;
+    height: 54px;
+  }
+  .mv-outer:not(.is-fs) .mv-zoom { right: 6px; }
+  .mv-slot.is-start {
+    width: 118px;
+  }
+  .mv-outer.is-fs .mv-zoom {
+    top: auto;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .mv-outer.is-fs {
+    padding-bottom: max(86px, env(safe-area-inset-bottom));
+  }
+}
+@container (max-width: 300px) {
+  .mv-outer:not(.is-fs) .mv-minimap {
+    left: 4px;
+    width: 66px;
+  }
+  .mv-outer:not(.is-fs) .mv-zoom {
+    right: 4px;
+    gap: 1px;
+  }
+}
+/* return-to-panorama pill — appears only while a role is selected (top-left,
+   floating over the board). The explicit third deselect affordance alongside
+   click-empty and Escape. */
+.mv-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--s3) 0 10px;
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-md);
+  cursor: pointer;
+  animation: gr-fade var(--dur-2) var(--ease);
+  transition: color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.mv-back:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-md);
+}
+
+/* ---- role card (the unifying atom) — FIXED height, clips its own text so the
+   layout spacing stays exact (no variable-height overlap) ---- */
+.mv-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px 9px;
+  overflow: hidden; /* never spill past the pinned box */
+  text-align: left;
+  background: var(--surface);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-xs);
+  cursor: pointer;
+  z-index: 2;
+  transition: box-shadow var(--dur-1) var(--ease), opacity var(--dur-2) var(--ease);
+}
+.mv-node-av {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-4);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.mv-node-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.mv-node:hover {
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
+}
+.mv-node.is-sel {
+  box-shadow: inset 0 0 0 1.5px var(--signal), var(--shadow-md);
+  z-index: 4;
+}
+.mv-node.is-dim {
+  opacity: 0.3;
+}
+.mv-node.is-support {
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mv-node-name {
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* 英文岗位名不硬裁成无意义的半截。桌面卡保持 12px / 三行；手机竖屏的八岗位
+   标准图使用更高的 73px 卡片，因此可以回到 14px，并在 320px 的精确拟合比例下
+   仍保留 8px 以上的实际视觉字号。高密度图继续使用紧凑字号，避免节点互相覆盖。 */
+.mv-node:lang(en) .mv-node-name {
+  font-size: var(--t-2xs);
+  -webkit-line-clamp: 3;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .mv-board:not(.is-dense) .mv-node-name,
+  .mv-board:not(.is-dense) .mv-node:lang(en) .mv-node-name {
+    font-size: var(--t-sm);
+  }
+}
+.mv-node-emg {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--amber);
+  background: transparent;
+}
+
+/* ---- slot labels (crisp HTML) ---- */
+.mv-slot {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 150px;
+  pointer-events: none;
+  z-index: 1;
+}
+.mv-slot.is-start {
+  transform: none;
+  align-items: flex-start;
+  text-align: left;
+  width: 132px;
+}
+.mv-slot-num {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  letter-spacing: var(--tr-label);
+}
+/* stage name + description are REAL reading text (the reviewer's "看不清"
+   light-mode complaint) — name in full ink, description at the 12px floor
+   in ink-2. Never ink-4 for anything that must be read. */
+.mv-slot-l {
+  max-width: 100%;
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.mv-slot.is-start .mv-slot-l {
+  text-align: left;
+}
+.mv-slot.is-muted .mv-slot-l {
+  color: var(--ink-3);
+  font-weight: var(--w-semibold);
+}
+.mv-slot-note {
+  font-size: var(--t-2xs);
+  color: var(--ink-2);
+  line-height: var(--lh-snug);
+  text-align: center;
+}
+.mv-slot.is-start .mv-slot-note {
+  text-align: left;
+}
+
+/* ---- SVG signature primitives ---- */
+/* stage ribbons read as WHITE bands on the inset canvas (light) — surface-2 on
+   surface-inset was gray-on-gray, the flattest thing on the board. */
+.mv-chev {
+  fill: var(--surface);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+/* ties a support role (maintenance etc.) to the stage it hangs below */
+.mv-support-tie {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.mv-vbar {
+  fill: var(--signal);
+  opacity: 0.3;
+}
+.mv-vbar-cap,
+.mv-loop-cap,
+.mv-tier-cap,
+.mv-lane-cap,
+.mv-build-cap,
+.mv-axis-cap,
+.mv-axle-cap,
+.mv-axle-t {
+  font-size: var(--t-2xs);
+  fill: var(--ink-3);
+  font-family: var(--font-sans);
+}
+.mv-spine {
+  stroke: var(--ink-3);
+  stroke-width: 2.5;
+  opacity: 0.35;
+  stroke-linecap: round;
+}
+.mv-flow {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  fill: none;
+}
+.mv-loop {
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 5 4;
+  opacity: 0.8;
+}
+.mv-loop-cap {
+  fill: var(--signal-text);
+}
+.mv-spoke {
+  stroke: var(--ink-4);
+  stroke-width: 1;
+  fill: none;
+  stroke-dasharray: 2 4;
+  opacity: 0.5;
+}
+.mv-funnel {
+  fill: var(--surface-2);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.mv-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.mv-tier-cap {
+  fill: var(--ink-3);
+  font-weight: var(--w-semibold);
+  font-size: var(--t-2xs);
+}
+.mv-band {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.mv-band-0 {
+  fill: var(--surface-2);
+}
+.mv-band-1 {
+  fill: var(--surface-inset);
+}
+/* Phone-native topology sections. These are structural planes, not cards:
+   quiet alternating fills keep a long vertical map scannable without turning
+   every stage into a dashboard tile. */
+.mv-mobile-section,
+.mv-mobile-lane,
+.mv-mobile-support-zone {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.mv-mobile-section-0 {
+  fill: var(--surface);
+}
+.mv-mobile-section-1 {
+  fill: var(--surface-2);
+}
+.mv-mobile-support-zone {
+  fill: var(--surface-inset);
+  stroke-dasharray: 3 4;
+}
+.mv-axis-up {
+  stroke: var(--signal);
+  stroke-width: 2;
+  fill: none;
+}
+.mv-axis-down {
+  stroke: var(--ink-4);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+.mv-axis-cap {
+  font-size: var(--t-2xs);
+  fill: var(--ink-3);
+}
+.mv-axis-cap-up {
+  fill: var(--signal-text);
+}
+.mv-conductor {
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  opacity: 0.4;
+  stroke-linecap: round;
+}
+.mv-drop {
+  stroke: var(--ink-4);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0.5;
+}
+.mv-merge {
+  stroke: var(--ink-3);
+  stroke-width: 1.25;
+  fill: none;
+  opacity: 0.6;
+}
+.mv-build-cap {
+  font-weight: var(--w-semibold);
+  fill: var(--ink-2);
+  font-size: var(--t-2xs);
+}
+.mv-keystone {
+  fill: var(--surface);
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+.mv-branch {
+  stroke: var(--ink-4);
+  stroke-width: 1.25;
+  fill: none;
+  opacity: 0.5;
+}
+.mv-ring {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 2;
+}
+.mv-arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  opacity: 0.65;
+}
+.mv-ringdot {
+  fill: var(--signal);
+}
+/* thin tie from the rim out to each seat — makes the ring + seats read as one
+   wheel instead of cards floating around a bare circle */
+.mv-spoke2 {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.mv-axle {
+  fill: var(--bg-tint);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+/* the axle text is the flywheel's one-line thesis — the least readable thing
+   on the light board before (9.5px ink-4 eyebrow + 11px keystone) */
+.mv-axle-cap {
+  fill: var(--ink-3);
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+}
+.mv-axle-t {
+  fill: var(--ink);
+  font-weight: var(--w-semibold);
+  font-size: var(--t-xs);
+}
+
+/* ---- handoff edges (focus-only) + arrow markers ---- */
+.mv-edge {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-linecap: round;
+}
+.mv-edge.is-dashed {
+  stroke-dasharray: 4 4;
+}
+.mv-edge.is-on {
+  stroke: var(--signal);
+}
+.mv-arrowhead {
+  fill: var(--ink-3);
+}
+.mv-arrowhead-on {
+  fill: var(--signal);
+}
+.mv-arrowhead-accent {
+  fill: var(--signal);
+}
+.mv-arrowhead-loop {
+  fill: var(--signal);
+}
+/* 连线可交互：悬停点亮、点击看出处。命中区是一条肥的透明描边 */
+.mv-edge {
+  transition: opacity var(--dur-2) var(--ease), stroke-width var(--dur-1) var(--ease);
+}
+.mv-edgehit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+/* 出处弹卡 —— 这条交接凭什么画：交付物 + 来源框架 + 置信度 */
+.mv-pop {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  min-width: 200px;
+  max-width: 264px;
+  padding: 10px var(--s3) 9px;
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-lg);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: gr-fade var(--dur-2) var(--ease);
+}
+.mv-pop-route {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.mv-pop-arrow {
+  color: var(--ink-3);
+}
+.mv-pop-loop {
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  border-radius: var(--r-round);
+  padding: 1px 7px;
+}
+.mv-pop-gives {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  line-height: var(--lh-ui);
+}
+.mv-pop-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.mv-pop-src {
+  color: var(--ink-2);
+}
+/* 双边平台：中央平台带 + 两侧人群 */
+.mv-zone {
+  fill: var(--surface-2);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.mv-zone-cap {
+  font-size: var(--t-2xs);
+  font-weight: var(--w-semibold);
+  fill: var(--ink-2);
+  font-family: var(--font-sans);
+  letter-spacing: var(--tr-label);
+}
+.mv-entity {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.25;
+}
+.mv-entity-t {
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  fill: var(--ink);
+  font-family: var(--font-sans);
+}
+/* 运转图动效 —— 每种形状一个贴合其物理的低速信号：飞轮的环缓缓转、管线的汇聚线
+   往成品流、层叠的能力轴向上走、所有回流边慢慢爬。移动距离约 9px/s，克制到几乎
+   察觉不到，却让图"活着"。尊重减少动效偏好。 */
+@media (prefers-reduced-motion: no-preference) {
+  /* 长划近实线：动起来但不冒充「虚线 = 推导」的证据语义 */
+  .mv-arc {
+    stroke-dasharray: 22 6;
+    animation: mv-dash-flow 32s linear infinite;
+  }
+  .mv-merge {
+    stroke-dasharray: 12 6;
+    animation: mv-dash-flow 26s linear infinite;
+  }
+  .mv-loop {
+    animation: mv-dash-flow 22s linear infinite;
+  }
+  .mv-axis-up {
+    stroke-dasharray: 6 9;
+    animation: mv-dash-flow 30s linear infinite;
+  }
+  /* 选中追光：聚焦边上叠的流光跑起来（源→目标）。入边先跑、出边延迟 0.45s，
+     演出「活儿流入这个岗、再流向下游」。 */
+  .mv-edge-trace {
+    opacity: 1;
+    stroke-dasharray: 18 1200;
+    animation: mv-edge-trace-run 1.5s linear infinite;
+  }
+}
+@keyframes mv-dash-flow {
+  to {
+    stroke-dashoffset: -280;
+  }
+}
+/* 流光基态（形与色）；动效由上面的 no-preference 块点亮并沿边爬行。 */
+.mv-edge-trace {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+/* 减少动效：整条流光隐去，只留静态高亮边（不冒充「虚线 = 推导」的证据语义）。 */
+@media (prefers-reduced-motion: reduce) {
+  .mv-edge-trace {
+    display: none;
+  }
+}
+@keyframes mv-edge-trace-run {
+  to {
+    stroke-dashoffset: -1218;
+  }
+}
+
+/* ---- role detail rail ---- */
+.atlas-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.atlas-rr-turns {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: var(--lh-normal);
+}
+.atlas-ho-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.atlas-ho {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.atlas-ho:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.atlas-ho:disabled {
+  cursor: default;
+}
+.atlas-ho-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.atlas-ho-name {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.atlas-ho-loop {
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  padding: 1px 6px;
+  border-radius: var(--r-4);
+}
+.atlas-ho-gives {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  line-height: var(--lh-ui);
+}
+.atlas-ho-src {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.atlas-ho-frame {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.mv-conf {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+.mv-conf-high {
+  background: var(--signal);
+}
+.mv-conf-medium {
+  background: var(--blue);
+}
+.mv-conf-low {
+  background: var(--amber);
+}
+.atlas-mob-note {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  line-height: var(--lh-ui);
+  margin-bottom: 6px;
+}
+.atlas-mob-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.atlas-mob {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease);
+}
+.atlas-mob:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.atlas-mob:disabled {
+  cursor: default;
+}
+.atlas-mob svg {
+  color: var(--ink-4);
+  flex: none;
+}
+.atlas-mob svg.is-back {
+  transform: rotate(180deg);
+}
+.atlas-mob-name {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  flex: none;
+}
+.atlas-mob-note-t {
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 命令面板里岗位结果的像素头像 ---- */
+
+/* ---- interview intel (rail) ---- */
+.atlas-iv-screens {
+  font-size: var(--t-sm);
+  color: var(--ink);
+  line-height: var(--lh-normal);
+  margin-top: 2px;
+}
+.atlas-iv-h2 {
+  margin-top: 15px;
+}
+.atlas-iv-asks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 7px;
+}
+.atlas-iv-asks li {
+  position: relative;
+  padding-left: var(--s4);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: var(--lh-ui);
+}
+.atlas-iv-asks li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ink-4);
+}
+.atlas-iv-asks.is-follow li::before {
+  background: var(--signal);
+}
+.atlas-iv-insider {
+  margin-top: 13px;
+  padding: 10px var(--s3);
+  border-radius: var(--r-10);
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.atlas-iv-tag {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--signal-text);
+  margin-bottom: var(--s1);
+}
+.atlas-iv-insider-t {
+  font-size: var(--t-sm);
+  color: var(--ink);
+  line-height: var(--lh-normal);
+}
+
+/* ---- 工牌 badge — a laminate credential; clip fastened over the card top ---- */
+.rb {
+  position: relative;
+  width: 208px;
+  margin: 2px auto 10px;
+  padding-top: 28px;
+  perspective: 1100px; /* TCG tilt depth */
+}
+.rb-loop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 30px;
+  border-radius: var(--r-6) var(--r-6) 0 0;
+  background: linear-gradient(180deg, var(--forest-2), var(--forest));
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 65%);
+  mask-image: linear-gradient(180deg, transparent, #000 65%);
+  z-index: 1;
+}
+.rb-clip {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 22px;
+  border-radius: var(--r-4);
+  background: linear-gradient(180deg, #d6d9dd, #9aa0a6 55%, #c4c8cd);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  z-index: 3;
+}
+.rb-clip-jaw {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 4px;
+  border-top: 2px solid rgba(0, 0, 0, 0.3);
+}
+.rb-card {
+  position: relative;
+  padding: 28px var(--s4) 15px;
+  border-radius: var(--r-16);
+  background: linear-gradient(168deg, #ffffff, #eef1ef);
+  box-shadow: inset 0 0 0 1px var(--line-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-lg);
+  color: var(--ink);
+  overflow: hidden;
+  z-index: 2;
+  transition: transform 0.24s var(--ease-out);
+}
+/* tilt only on fine pointers (touch pointermove is jittery / would fight scroll) */
+@media (hover: hover) and (pointer: fine) {
+  .rb-card {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-card {
+    transform: none !important;
+  }
+}
+.rb-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--signal);
+  opacity: 0.9;
+}
+.rb-slot {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  box-shadow: inset 0 1.5px 2px rgba(16, 20, 18, 0.18), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.rb-sheen {
+  position: absolute;
+  inset: 0;
+  /* glare tracks the cursor; fades in only while tilting (--tilt 0→1) */
+  background: radial-gradient(130px 130px at var(--gx, 50%) var(--gy, 25%), rgba(255, 255, 255, 0.55), transparent 60%);
+  opacity: calc(var(--tilt, 0) * 0.55);
+  transition: opacity 0.24s var(--ease-out);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.rb-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+  margin-bottom: var(--s3);
+}
+.rb-photo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--s3);
+}
+.rb-av {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+  padding: 3px;
+}
+.rb-name {
+  position: relative;
+  text-align: center;
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  letter-spacing: 0;
+  line-height: var(--lh-tight);
+}
+.rb-title {
+  position: relative;
+  text-align: center;
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+.rb-metaline {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin-top: 9px;
+}
+/* 族名最长的能到 31 个半角字宽(Cost, Procurement & Supervision),单行放不下就换行,
+   单块自己超宽就省略号,别让工卡把字裁掉 */
+.rb-dept {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-2xs);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  padding: 2px var(--s2);
+  border-radius: 999px;
+}
+.rb-soc {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s1);
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+}
+/* 码前面必须有名头：光一串 11-2021 读者不知道那是什么 */
+.rb-soc-l {
+  opacity: 0.72;
+}
+/* 没有职业码时的那行注脚(无标准职业码 / 新兴岗位 / 职级轨):是说明不是告警,
+   琥珀色会读成「数据缺失出问题了」。新兴岗位在目录行里另有专门标记,这里不必再喊 */
+.rb-emg {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.rb-barcode {
+  position: relative;
+  display: flex;
+  gap: 1.5px;
+  align-items: flex-end;
+  height: 20px;
+  margin-top: 13px;
+}
+.rb-barcode span {
+  flex: 1;
+  background: var(--ink-2);
+  height: 100%;
+}
+/* dark theme — restore the deep-green laminate (the badge is a physical
+   credential; the dark card reads premium under [data-theme="dark"]) */
+:root[data-theme="dark"] .rb-card {
+  background: linear-gradient(168deg, #12271d, #0a1913);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--shadow-lg);
+  color: #e9f3ee;
+}
+:root[data-theme="dark"] .rb-slot {
+  background: #050f0a;
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="dark"] .rb-sheen {
+  background: linear-gradient(120deg, transparent 42%, rgba(255, 255, 255, 0.07) 50%, transparent 58%);
+}
+:root[data-theme="dark"] .rb-top {
+  color: rgba(233, 243, 238, 0.5);
+}
+:root[data-theme="dark"] .rb-av {
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(52, 224, 161, 0.24);
+}
+:root[data-theme="dark"] .rb-title {
+  color: rgba(233, 243, 238, 0.6);
+}
+:root[data-theme="dark"] .rb-dept {
+  color: rgba(233, 243, 238, 0.82);
+  background: rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="dark"] .rb-soc {
+  color: rgba(52, 224, 161, 0.85);
+}
+:root[data-theme="dark"] .rb-emg {
+  color: rgba(233, 243, 238, 0.55);
+}
+:root[data-theme="dark"] .rb-barcode span {
+  background: #cfe9dd;
+}
+
+/* ---- responsive ---- */
+/* ============================ Credential =================================== */
+.cred {
+  width: 246px;
+  filter: drop-shadow(0 18px 32px rgba(16, 20, 18, 0.16));
+}
+
+
+/* ============================================================================
+   Atlas · 岗位图谱 (Explore) — 搜索直达 + 行业浏览 + 职级详情
+   ============================================================================ */
+
+.axp {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* ---- 目录：筛选行 + 内容区 ---- */
+/* ONE filter row: 行业选择器 + 子行业 chips(可换行) + 视图切换。窄屏整行可折行，
+   任何部件都不遮不裁。 */
+/* position+z-index 让筛选行(及其下拉面板)压在内容之上——运转图的 transform 会
+   建自己的层叠上下文,不抬 topbar 的话下拉会被地图节点透盖(大行业下拉同此潜伏 bug)。 */
+/* 岗位地图这一屏的 .page 不能当查询容器（`.page:not(.atlas)` 那条）：运转图那块
+   画布全屏时用的是 position: fixed，而 container-type 会顺带打开 contain: layout，
+   固定定位的东西就被困在容器里出不去；拟合缩放还要靠量 .mv-scroll 的 clientWidth，
+   加了包含也不安全。
+   但整屏没有容器的代价是：屏里所有响应式只能按视口判——助手栏一开就掉错档，而且
+   `@container (max-width: 720px)` 那条（座位详情两栏）压根没生效过，写了等于没写。
+   办法是把容器挂在**确定不含画布**的两个包裹上：
+     · .axp-topbar —— 筛选行，是 .axp-content（画布的家）的兄弟，永远不含画布；
+     · .axp.axp-is-full —— 全屏详情那三个分支在 React 里是提前 return 的，
+       跟挂画布的那一支互斥，两者不可能同时渲染。
+   画布自己那一层（.mv-*、.axp-flow-tag）仍然按视口判，理由记在
+   scripts/check-layout.mjs 的 VIEWPORT_OK 里。 */
+.axp-topbar { position: relative; z-index: 30; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); border-bottom: 1px solid var(--line); padding-bottom: var(--s2); container-type: inline-size; }
+.axp-context-controls { min-width: 0; align-items: center; gap: var(--s2); }
+.axp-context-controls.is-top { flex: 1 1 auto; display: flex; flex-wrap: wrap; }
+.axp-context-controls.is-bottom { display: none; }
+/* the 目录/运转图 view switch pinned to the right of the filter row */
+.axp-topbar .axp-viewtoggle { flex: none; align-self: center; margin-left: auto; }
+/* 岗位地图的第一动作是找岗位，不是先猜行业。搜索保持常驻，并与跨行业目录共用同一
+   套结果；行业选择器负责浏览，二者不是两套入口。 */
+.axp-search {
+  flex: 1 1 260px;
+  min-width: 210px;
+  max-width: 360px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 7px 0 var(--s3);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink-3);
+  transition: box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.axp-search:focus-within {
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1.5px var(--signal), 0 0 0 3px var(--signal-weak);
+}
+.axp-search > svg { flex: none; }
+.axp-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+}
+.axp-search input::placeholder { color: var(--ink-3); }
+.axp-search input::-webkit-search-cancel-button { display: none; }
+.axp-search-clear {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+}
+.axp-search-clear:hover { color: var(--ink); background: var(--surface-3); }
+
+/* 先输入，再选行业/赛道，最后切视图。窄内容区按任务次序排成三层，不把四个桌面
+   控件硬塞在一行；这条按 topbar 自己的可用宽度生效，助手栏打开后也一致。 */
+@container (max-width: 680px) {
+  .axp-search {
+    order: -1;
+    flex: 1 0 100%;
+    min-width: 0;
+    max-width: none;
+    height: 44px;
+  }
+  .axp-context-controls.is-top {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .axp-indpick-root {
+    position: static;
+    flex: 1 1 calc(50% - var(--s2));
+    min-width: 0;
+  }
+  .axp-indpick {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+  }
+  .axp-indpick-n {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .axp-indpanel,
+  .axp-subpanel {
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: min(56vh, 480px);
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    overscroll-behavior: contain;
+  }
+  .axp-topbar .axp-viewtoggle {
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+  .axp-viewtoggle .seg { width: 100%; height: 44px; flex-wrap: nowrap; }
+  .axp-viewtoggle .seg-item { flex: 1 1 0; min-width: 0; min-height: 38px; justify-content: center; }
+}
+/* one muted line of industry context in the catalog (replaces the big title header) */
+.axp-gistline { font-size: var(--t-sm); color: var(--ink-3); margin: 0 0 var(--s3); }
+/* 带着招聘标题进来时那一行说明（「按「前端开发工程师」找到这些岗位」+ 看全部）。
+   位置和 .axp-gistline 一样，就是行业简介那一行的位置——搜索结果不另开一层界面，
+   它只是把目录那一屏筛了一遍。 */
+.axp-qline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin: 0 0 var(--s3);
+  font-size: var(--t-sm);
+}
+.axp-qline-t { color: var(--ink-2); min-width: 0; }
+.axp-qline-clear {
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--signal-text);
+  cursor: pointer;
+}
+.axp-qline-clear:hover { text-decoration: underline; }
+
+/* ---- 大行业选择器：触发钮 + 14 行业全景面板 ---- */
+.axp-indpick-root { position: relative; flex: none; }
+.axp-indpick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 36px;
+  padding: 0 var(--s2) 0 var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.axp-indpick:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.axp-indpick.is-open { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-weak); }
+.axp-indpick-ico { flex: none; display: grid; place-items: center; width: 18px; color: var(--signal-text); }
+.axp-indpick-n { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.axp-indpick-c { flex: none; font-size: var(--t-2xs); color: var(--ink-3); }
+.axp-indpick-chev { flex: none; color: var(--ink-3); transition: transform var(--dur-1) var(--ease); }
+.axp-indpick.is-open .axp-indpick-chev { transform: rotate(180deg); }
+.axp-indpanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-popover);
+  width: min(560px, calc(100vw - 48px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-lg);
+  animation: gr-fade var(--dur-1) var(--ease);
+}
+.axp-indopt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s2);
+  border-radius: var(--r-10);
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.axp-indopt:hover { background: var(--surface-2); color: var(--ink); }
+.axp-indopt.is-on { background: var(--signal-weak); color: var(--signal-text); }
+.axp-indopt-ico { flex: none; display: grid; place-items: center; width: 18px; opacity: 0.9; }
+.axp-indopt-n { flex: 1 1 auto; min-width: 0; font-size: var(--t-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axp-indopt-c { flex: none; font-size: var(--t-2xs); color: var(--ink-4); }
+.axp-indopt.is-on .axp-indopt-c { color: var(--signal-text); opacity: 0.7; }
+/* 行业面板收成一列：按筛选行自己的宽度判（容器挂在 .axp-topbar 上）。
+   原来是 @media (max-width: 560px)，手机上 560 视口的内容框是 528，
+   分界一直就是 528；换成容器查询之后助手栏挤窄内容区时也会生效。 */
+@container (max-width: 528px) { .axp-indpanel { grid-template-columns: 1fr; } }
+
+/* ---- 子行业选择器：大行业选择器的孪生下拉（复用 .axp-indpick/.axp-indpanel/.axp-indopt）
+   子行业收成下拉后筛选区永远「大行业 + 子行业」两个下拉一行；图标取中性色、标签略轻，
+   和绿色主图标的大行业选择器拉开主次。面板窄一档，两列排满(最多 11 个子行业一屏见)。 */
+.axp-subpick-ico { flex: none; display: grid; place-items: center; width: 16px; color: var(--ink-3); }
+.axp-subpick .axp-indpick-n { font-weight: var(--w-medium); }
+.axp-subpanel { width: min(420px, calc(100vw - 48px)); }
+
+/* ---- shared 工卡 peek (right rail) — both views land here ---- */
+.axp-peek { display: flex; flex-direction: column; gap: var(--s3); }
+.axp-peek-top { display: flex; }
+.axp-peek-expand {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line-2); border-radius: var(--r-8);
+  background: var(--surface); color: var(--ink-2);
+  font-size: var(--t-2xs); padding: var(--s1) var(--s2); cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.axp-peek-expand:hover { border-color: var(--signal); color: var(--signal-text); }
+.axp-peek-gist { font-size: var(--t-sm); color: var(--ink-2); line-height: var(--lh-normal); margin: 0; }
+.axp-peek-aka { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.axp-peek-aka-l { margin-right: var(--s1); }
+.axp-peek-ladder {
+  display: flex; flex-direction: column; gap: 3px;
+  padding-top: var(--s2); border-top: 1px solid var(--line);
+}
+.axp-peek-ladder-t { font-size: var(--t-sm); color: var(--ink); display: inline-flex; align-items: center; gap: var(--s2); }
+.axp-peek-ladder-n { font-size: var(--t-2xs); color: var(--ink-4); }
+.axp-peek-cta { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s1); }
+
+/* ---- operating-map seat, full-screen (two-column takeover) ---- */
+.axp-seatfull-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: var(--s5);
+  align-items: start;
+}
+.axp-seatfull-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+@container (max-width: 720px) { .axp-seatfull-grid { grid-template-columns: 1fr; } }
+
+/* active role card while its peek is open */
+.axp-rc.is-on { border-color: var(--signal); background: var(--signal-weak); }
+
+.axp-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: var(--s2); }
+/* 目录可以安全地按自身宽度重排；运转图不挂查询容器，因为它内部的画布要量真实
+   宽度并使用固定定位的全屏查看。 */
+.axp-content:not(.is-flow) { container-type: inline-size; }
+
+/* ---- 运转图 lens embedded in the catalog — same industry, the other view ---- */
+.axp-content.is-flow {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 0;
+}
+/* in 运转图 the ribbon already carries the archetype + tagline, so the head's
+   one-line gist is redundant — drop it and give the vertical space to the map */
+.axp-flow { display: flex; flex-direction: column; gap: var(--s3); min-height: 0; }
+.axp-content.is-flow .axp-flow { flex: 1 1 auto; min-width: 0; }
+/* the ribbon must survive a narrow content column: wrap the legend below instead
+   of crushing the archetype label to one char/line. Kept compact so the board
+   (the point of this view) gets the height. */
+/* the board fills the reclaimed space and never starves: contain-fit scales it up
+   into a tall canvas (was pinned to min-height:0, which collapsed it to a tiny
+   floating square). */
+.axp-flow .mv-outer { flex: 1 1 auto; min-height: min(62vh, 520px); }
+.axp-flow-surface { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.axp-flow-surface > .mv-outer { flex: 1 1 auto; }
+
+/* archetype + edge legend: a quiet footer UNDER the map, never a band on top */
+.axp-flow-legend { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s3); padding-top: var(--s1); font-size: var(--t-2xs); color: var(--ink-4); }
+.axp-flow-arc { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); font-weight: var(--w-medium); }
+.axp-flow-arc svg { width: 14px; height: 14px; }
+
+/* honest coverage header ABOVE the map — archetype · how-it-runs · role count.
+   A quiet strip so the flow never implies its curated seats are the whole list. */
+.axp-flow-head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  font-size: var(--t-2xs);
+  color: var(--ink-4);
+}
+.axp-flow-head .axp-flow-arc { flex: none; }
+.axp-flow-tag {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+.axp-flow-count {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-3);
+  padding: 2px var(--s2);
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
+}
+
+/* Desktop gives the diagram one owned structural row. Previously the child map
+   kept a 520px minimum while this flex parent was allowed to shrink; the map
+   then painted through the parent's bottom and the legend/mobility lane were
+   positioned on top of it. Put the minimum on the owning surface and let the
+   map fill that box. The information header is a stable two-row grid: map type
+   and coverage align on row one, the explanatory sentence owns row two. */
+@media (min-width: 701px) and (min-height: 501px) {
+  .axp-flow-head {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s3);
+    row-gap: var(--s1);
+  }
+  .axp-flow-head .axp-flow-arc {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .axp-flow-head .axp-scope {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .axp-flow-head .axp-flow-count {
+    grid-column: 4;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  .axp-flow-head .axp-flow-tag {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: var(--lh-normal);
+  }
+  .axp-flow-surface {
+    min-height: min(62vh, 520px);
+  }
+  .axp-flow-surface > .mv-outer {
+    min-height: 0;
+  }
+}
+/* 这一条按视口判是对的，不是漏改：.axp-flow-tag 长在运转图那块画布的表头上，
+   而画布这一支不能有查询容器（全屏用 position: fixed，拟合要量 .mv-scroll，
+   理由写在上面 .axp-topbar 那段）。同一条理由也记在 check-layout 的 VIEWPORT_OK 里。 */
+@media (max-width: 640px) { .axp-flow-tag { display: none; } }
+
+/* In a phone held sideways—or an equivalently short compact window—the
+   operating map is the task, not the catalog search form. Keep industry,
+   business track and view switch on one compact context row, then hand the
+   remaining height to the canvas. Portrait keeps the discovery-first stack. */
+@media (max-width: 940px) and (max-height: 500px) {
+  .page.atlas {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+  .axp.is-flow { gap: var(--s2); }
+  .axp.is-flow .axp-search { display: none; }
+  .axp.is-flow .axp-topbar {
+    flex-wrap: nowrap;
+    gap: var(--s2);
+    padding-bottom: var(--s2);
+  }
+  .axp.is-flow .axp-indpick-root {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .axp.is-flow .axp-indpick { width: auto; max-width: 180px; }
+  .axp.is-flow .axp-topbar .axp-viewtoggle {
+    flex: 1 1 auto;
+    margin-left: auto;
+  }
+  .axp.is-flow .axp-topbar .axp-viewtoggle .seg {
+    width: 100%;
+    min-width: 190px;
+  }
+  .axp.is-flow .axp-content { overflow: hidden; }
+  .axp.is-flow .axp-flow { gap: var(--s2); }
+  .axp.is-flow .axp-flow-head { min-height: 24px; flex-wrap: nowrap; }
+  .axp.is-flow .axp-flow .mv-outer {
+    min-height: max(
+      190px,
+      calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
+  }
+  .axp.is-flow .axp-flow-legend,
+  .axp.is-flow .axp-mob-lane { display: none; }
+}
+@media (max-width: 700px),
+  (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .page.atlas {
+    padding-inline:
+      max(16px, env(safe-area-inset-left))
+      max(16px, env(safe-area-inset-right));
+  }
+  .axp {
+    gap: 0;
+  }
+  .axp-topbar {
+    margin-bottom: var(--s2);
+  }
+  .axp.is-flow .axp-topbar {
+    display: none;
+  }
+  .axp-context-controls.is-top {
+    display: none;
+  }
+  .axp-context-controls.is-bottom {
+    position: relative;
+    z-index: 35;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 4px;
+    min-height: 52px;
+    padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .axp-context-controls.is-bottom.has-sub.has-view {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 92px;
+  }
+  .axp-context-controls.is-bottom.has-sub:not(.has-view) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .axp-context-controls.is-bottom .axp-indpick-root {
+    position: static;
+    min-width: 0;
+  }
+  .axp-context-controls.is-bottom .axp-indpick {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    gap: 5px;
+    padding: 0 7px;
+    border-color: transparent;
+    border-radius: var(--r-10);
+    background: transparent;
+  }
+  .axp-context-controls.is-bottom .axp-indpick:hover {
+    border-color: transparent;
+    background: var(--surface-2);
+  }
+  .axp-context-controls.is-bottom .axp-indpick.is-open {
+    border-color: transparent;
+    background: var(--signal-weak);
+    box-shadow: none;
+  }
+  .axp-context-controls.is-bottom .axp-indpick-n {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--t-xs);
+    font-weight: var(--w-medium);
+  }
+  .axp-context-controls.is-bottom .axp-indpick-c {
+    display: none;
+  }
+  .axp-context-controls.is-bottom .axp-indpick-chev {
+    width: 12px;
+  }
+  .axp-context-controls.is-bottom .axp-viewtoggle {
+    width: 92px;
+    min-width: 0;
+    margin: 0;
+  }
+  .axp-context-controls.is-bottom .axp-viewtoggle .seg {
+    width: 100%;
+    height: 44px;
+    padding: 2px;
+    flex-wrap: nowrap;
+  }
+  .axp-context-controls.is-bottom .axp-viewtoggle .seg-item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .axp-context-controls.is-bottom .axp-viewtoggle .seg-item > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .axp-context-controls.is-bottom .axp-indpanel {
+    position: fixed;
+    inset: auto auto calc(60px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    width: min(
+      340px,
+      calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))
+    );
+    max-height: min(62dvh, 480px);
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    overscroll-behavior: contain;
+  }
+  .axp-context-controls.is-bottom .axp-subpanel {
+    right: calc(max(12px, env(safe-area-inset-right)) + 100px);
+    left: auto;
+    width: min(
+      288px,
+      calc(100vw - 124px - env(safe-area-inset-left) - env(safe-area-inset-right))
+    );
+  }
+  .axp-context-controls.is-bottom:not(.has-view) .axp-subpanel {
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .axp-context-controls.is-bottom .axp-indopt {
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  /* At the narrowest supported phone widths, preserving a 44px target and the
+     complete industry name matters more than keeping the anchored popover
+     compact. It may approach the safe-area width, but never touches the edge. */
+  .axp-context-controls.is-bottom .axp-indpanel,
+  .axp-context-controls.is-bottom .axp-subpanel {
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    width: auto;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  /* The phone shell already owns the safe area. Atlas uses the remaining
+     surface edge-to-edge vertically; the old shared page padding left a visible
+     32px blank band below the controls and delayed the map by another 14px. */
+  .page.atlas {
+    padding: 8px 16px 0;
+  }
+  .axp.is-flow .axp-flow {
+    gap: 6px;
+  }
+  .axp.is-flow .axp-flow-head {
+    min-height: 21px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-inline: 2px;
+  }
+  .axp.is-flow .axp-flow-head .axp-flow-arc {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .axp.is-flow .axp-flow-head .axp-scope {
+    padding-inline: 6px;
+  }
+  .axp.is-flow .axp-flow-count {
+    padding-inline: 6px;
+    font-size: var(--t-2xs);
+  }
+  .axp-flow-surface {
+    flex: none;
+    display: block;
+  }
+}
+@media (max-width: 340px) and (orientation: portrait) {
+  /* Three English status phrases cannot share 288px without forcing the count
+     outside the page. The scope is already encoded by the selected industry;
+     retain the map type and seat count, which are the useful changing facts. */
+  .axp.is-flow .axp-flow-head .axp-scope {
+    display: none;
+  }
+  .axp.is-flow .axp-flow-count {
+    min-width: 0;
+    max-width: 48%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  /* English map names and the full stage/role count need more inline room than
+     Chinese at the same width. The selected industry already communicates the
+     scope, so remove only the repeated English scope chip on phone layouts. */
+  .axp.is-flow .axp-flow-head .axp-scope:lang(en) {
+    display: none;
+  }
+}
+
+/* 口径徽章：行业全景 / 单公司范式 / 混合口径（悬停看完整说明） */
+.axp-scope {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px var(--s2);
+  border-radius: var(--r-round);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  white-space: nowrap;
+  cursor: help;
+}
+.axp-scope.is-company {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  box-shadow: none;
+}
+.al2-hint { color: var(--ink-3); }
+
+/* 转岗通道 —— 职业发展的独立一栏，与运转交接分开 */
+.axp-mob-lane {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2) var(--s1) 0;
+  border-top: 1px dashed var(--line);
+  margin-top: var(--s2);
+}
+.axp-mob-lane-h {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.axp-mob-lane-note {
+  font-size: var(--t-2xs);
+  font-weight: var(--w-regular);
+  color: var(--ink-4);
+  white-space: normal;
+}
+.axp-mob-lane-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.axp-mob-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-round);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-size: var(--t-2xs);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.axp-mob-chip:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-xs);
+}
+.axp-mob-chip svg { color: var(--signal-text); flex: none; }
+.axp-mob-chip-t { font-weight: var(--w-semibold); }
+
+/* operating-map stage roster — every catalog role that lives at the selected
+   seat's stage, each a jump into its seniority ladder. Sits in the right rail. */
+.atlas-roster-list { display: flex; flex-direction: column; gap: 6px; }
+.atlas-roster-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.atlas-roster-item:hover { box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--surface-3); }
+.atlas-roster-av { flex: none; border-radius: var(--r-6); }
+.atlas-roster-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.atlas-roster-n {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.atlas-roster-g {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  line-height: var(--lh-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.atlas-roster-go { color: var(--ink-4); flex: none; }
+
+.axp-fam { margin-bottom: var(--s6); }
+.axp-fam-h {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+  flex-wrap: wrap;
+}
+.axp-fam-n { font-size: var(--t-md); font-weight: var(--w-semibold); color: var(--ink); }
+.axp-fam-g { font-size: var(--t-xs); color: var(--ink-3); }
+.axp-fam-grp {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  padding: 1px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+}
+
+.axp-rolegrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: var(--s3);
+}
+
+.axp-rc {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.axp-rc:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-inset);
+  transform: translateY(-1px);
+}
+.axp-rc-av { flex: none; border-radius: var(--r-8); }
+.axp-rc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* 标记不换行：原来允许它换到第二行，结果同一行里带标记的卡比不带的高出一截。
+   标记现在是两枚十二像素的图标，宽度只有原来文字胶囊的三分之一，跟着名字走得下。 */
+.axp-rc-l1 { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; min-width: 0; }
+/* 名字最多两行，不再一行截断。
+   ----------------------------------------------------------------------------
+   原来是 `white-space: nowrap` + `text-overflow: ellipsis`，注释里写着「一行装得下，
+   不必再拿换行去换名字不被截断」——这句话只对中文成立。卡片最窄那一档
+   （网格 minmax(232px, 1fr)）留给名字大约 139px：中文岗位名 8 个字 112px，一行绰绰有余；
+   英文一行只放得下 19 到 20 个字符，于是 "Graphics & Engine Engineer" 26 个字符
+   变成「Graphics & Engine Engine…」，读不出这是什么岗位。
+   改成最多两行：两行给英文 38 到 40 个字符，目录里的英文岗位名全放得下；中文本来
+   一行就够，一个字都不会被裁。同一行里的卡片高度由网格拉平（grid 默认 stretch），
+   所以放开换行不会让一行里参差不齐。
+   overflow-wrap: anywhere 是给超长单词兜底的——不给它，一个长词会独占一行，
+   第二行反而更挤。 */
+.axp-rc-name {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  min-width: 0;
+  line-height: var(--lh-snug);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* 岗位标记：光图标，不带边框也不带底色，安静地跟在名字后面。含义由悬停提示和
+   读屏文字承担（见 atlas-flow.tsx 的 RoleMark）。 */
+.axp-rc-mk {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  /* 里面那段给读屏用的隐藏文字是绝对定位的。这一层不给定位上下文，它就会挂到很远的
+     祖先上去按静态位置摆放，把外层框架的滚动区域整个撑开（目录长列表下，外框高度从
+     900 被撑到 5298，版式卡口直接判成内容被切掉）。 */
+  position: relative;
+  color: var(--ink-4);
+  transition: color var(--dur-1) var(--ease);
+}
+.axp-rc:hover .axp-rc-mk,
+.axp-rc-mk:hover {
+  color: var(--ink-2);
+}
+.axp-rc-gist {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  line-height: var(--lh-snug);
+  /* always reserve exactly two lines so every card is the same height,
+     regardless of whether the gist is one line or two */
+  height: 2.7em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.axp-rc-ctx { font-size: var(--t-2xs); color: var(--ink-4); margin-top: 2px; }
+/* 箭头悬停才出现——静止的卡上不摆方向装饰（Linear 的卡片没有常驻箭头） */
+.axp-rc-go { flex: none; color: var(--ink-3); align-self: center; opacity: 0; transition: opacity var(--dur-1) var(--ease); }
+.axp-rc:hover .axp-rc-go { opacity: 1; }
+
+/* 手机目录是索引，不是卡片墙。行业与岗位族仍保留原有层级，岗位收成单列行；头像、
+   名称、职责与进入详情四件事在一眼范围内，触控目标不低于 68px。 */
+@container (max-width: 620px) {
+  .axp-gistline { line-height: var(--lh-cjk); margin-bottom: var(--s4); }
+  .axp-fam { margin-bottom: var(--s5); }
+  .axp-fam-h { display: grid; gap: 3px; margin-bottom: var(--s2); }
+  .axp-fam-n { font-size: var(--t-md); }
+  .axp-fam-g { line-height: var(--lh-cjk); }
+  .axp-fam-grp { display: none; }
+  .axp-rolegrid { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line-2); }
+  .axp-rc {
+    min-height: 68px;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s2) 2px;
+    border: 0;
+    border-bottom: 1px solid var(--line-2);
+    border-radius: 0;
+    background: transparent;
+  }
+  .axp-rc:hover { border-color: var(--line-2); background: var(--surface-2); transform: none; }
+  .axp-rc.is-on { background: var(--signal-weak); }
+  .axp-rc-av { width: 34px; height: 34px; }
+  .axp-rc-name { font-weight: var(--w-semibold); -webkit-line-clamp: 1; }
+  .axp-rc-gist { height: auto; -webkit-line-clamp: 2; }
+  .axp-rc-go { opacity: 1; }
+  .axp-qline { align-items: flex-start; justify-content: space-between; line-height: var(--lh-cjk); }
+}
+
+/* ---- role detail: level ladder × cross-company mapping ---- */
+/* 全屏详情那一支的查询容器（见上面 .axp-topbar 那段的说明）。挂在 .axp-is-full 上
+   而不是 .axp 上：只有这个类名保证这一支里没有运转图那块画布。
+   inline-size 只在横向做包含，纵向的 flex 撑满和里面那条 overflow-y: auto 不受影响。 */
+.axp.axp-is-full { container-type: inline-size; }
+.axp-detail { flex: 1; min-height: 0; overflow-y: auto; padding-right: var(--s2); }
+.axp-crumb { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-xs); color: var(--ink-3); margin-bottom: var(--s4); }
+.axp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--s1) 10px var(--s1) 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+.axp-back:hover { border-color: var(--line-strong); color: var(--ink); }
+.axp-crumb-sep { color: var(--ink-4); }
+.axp-crumb-chev { color: var(--ink-4); }
+
+.axp-rd-head { display: flex; align-items: flex-start; gap: var(--s4); margin-bottom: var(--s4); }
+.axp-rd-av { flex: none; border-radius: var(--r-10); }
+.axp-rd-htxt { flex: 1; min-width: 0; }
+.axp-rd-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--font-sans);
+  font-size: var(--t-xl);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+  color: var(--ink);
+}
+.axp-rd-sub { font-size: var(--t-xs); color: var(--ink-4); margin-top: var(--s1); }
+.axp-rd-gist { font-size: var(--t-md); color: var(--ink-2); margin-top: var(--s2); line-height: var(--lh-cjk); }
+.axp-track {
+  flex: none;
+  align-self: flex-start;
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  padding: 3px 10px;
+  border-radius: var(--r-round);
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+}
+.axp-track-ic { color: var(--signal-text); border-color: var(--signal-line); background: var(--signal-weak); }
+.axp-track-mgmt { color: #7a5bd6; border-color: rgba(122, 91, 214, 0.32); background: rgba(122, 91, 214, 0.1); }
+/* 金融板块的四条职级轨（投行 Title、咨询、事务所、金融机构内部职级）同色，
+   颜色说的是"这是金融口"，具体哪一套由徽章上的字说 */
+.axp-track-finance,
+.axp-track-consult,
+.axp-track-audit,
+.axp-track-fininst { color: #b7791f; border-color: rgba(183, 121, 31, 0.32); background: rgba(183, 121, 31, 0.1); }
+
+.axp-aliases { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+.axp-aliases-l { margin-right: 2px; }
+.axp-alias {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  padding: 2px var(--s2);
+  background: var(--surface-2);
+  border-radius: var(--r-round);
+}
+
+.axp-sec-h { display: flex; align-items: center; gap: var(--s2); color: var(--ink-2); margin-bottom: var(--s3); }
+.axp-sec-note { font-size: var(--t-xs); color: var(--ink-4); font-weight: var(--w-regular); }
+
+/* ladder — horizontal career stepper */
+.axp-ladder-wrap { margin-bottom: var(--s5); }
+.axp-ladder {
+  display: flex;
+  gap: var(--s2);
+  overflow-x: auto;
+  padding-bottom: var(--s2);
+}
+.axp-step {
+  flex: 1 0 auto;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+.axp-step:hover { border-color: var(--line-strong); }
+.axp-step.is-on { border-color: var(--signal); background: var(--signal-weak); box-shadow: inset 0 0 0 1px var(--signal); }
+.axp-step-n { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--ink); }
+.axp-step.is-on .axp-step-n { color: var(--signal-text); }
+.axp-step-y { font-size: var(--t-2xs); color: var(--ink-4); }
+.axp-step-flag {
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  margin-top: 2px;
+}
+.axp-step.is-terminal .axp-step-n::after {
+  content: "★";
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  margin-left: var(--s1);
+  vertical-align: 2px;
+}
+
+/* the fork above the stem — depth (clickable IC top) vs. management (a horizon) */
+.axp-fork { margin-bottom: var(--s5); }
+.axp-fork-intro { font-size: var(--t-sm); color: var(--ink-3); margin-bottom: var(--s3); }
+.axp-fork-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.axp-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-10);
+  text-align: left;
+  background: var(--surface);
+}
+.axp-lane-ic { cursor: pointer; transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease); }
+.axp-lane-ic:hover { border-color: var(--line-strong); }
+.axp-lane-ic.is-on { border-color: var(--signal); background: var(--signal-weak); box-shadow: inset 0 0 0 1px var(--signal); }
+.axp-lane-mgmt { border-style: dashed; background: var(--surface-2); }
+.axp-lane-h { font-size: var(--t-2xs); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--ink-4); }
+.axp-lane-dest { font-size: var(--t-md); font-weight: var(--w-semibold); color: var(--ink); }
+.axp-lane-ic.is-on .axp-lane-dest { color: var(--signal-text); }
+.axp-lane-desc { font-size: var(--t-xs); color: var(--ink-3); line-height: var(--lh-snug); }
+/* IC / 管理两条道收成一列：按全屏详情自己的宽度判（容器挂在 .axp.axp-is-full 上）。
+   原来是 @media (max-width: 640px)，对应的内容框是 608。 */
+@container (max-width: 608px) { .axp-fork-lanes { grid-template-columns: 1fr; } }
+
+/* selected level panel */
+.axp-lvl {
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  padding: var(--s5);
+  background: var(--surface-inset);
+}
+.axp-lvl-head { margin-bottom: var(--s4); }
+.axp-lvl-title { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.axp-lvl-name { font-size: var(--t-xl); font-weight: var(--w-semibold); color: var(--ink); }
+.axp-lvl-role { margin-left: var(--s2); font-size: var(--t-md); font-weight: var(--w-medium); color: var(--ink-3); }
+.axp-lvl-yoe { font-size: var(--t-xs); color: var(--ink-3); }
+.axp-lvl-rarity { font-size: var(--t-xs); color: var(--ink-3); margin-top: var(--s1); line-height: var(--lh-cjk); }
+
+.axp-dims {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s3) var(--s5);
+  margin-bottom: var(--s4);
+}
+.axp-dim { display: flex; flex-direction: column; gap: 3px; }
+.axp-dim-l { font-size: var(--t-2xs); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--ink-4); }
+.axp-dim-v { font-size: var(--t-sm); color: var(--ink); line-height: var(--lh-snug); }
+
+.axp-focus {
+  border: 1px solid var(--signal-line);
+  background: var(--signal-weak);
+  border-radius: var(--r-10);
+  padding: var(--s4);
+  margin-bottom: var(--s4);
+}
+.axp-focus-h { display: flex; align-items: center; gap: 6px; font-size: var(--t-2xs); font-weight: var(--w-semibold); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--signal-text); margin-bottom: 6px; }
+.axp-focus-t { font-size: var(--t-sm); color: var(--ink); line-height: var(--lh-cjk); }
+.axp-leap { font-size: var(--t-xs); color: var(--ink-2); margin-top: var(--s3); line-height: var(--lh-cjk); }
+.axp-leap-l {
+  display: inline-block;
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-round);
+  padding: 0 7px;
+  margin-right: 7px;
+}
+
+/* cross-company mapping */
+.axp-comp { border-top: 1px solid var(--line); padding-top: var(--s4); }
+.axp-comp-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.axp-comp-dis { font-size: var(--t-2xs); color: var(--ink-4); }
+.axp-comp-rows { display: flex; flex-direction: column; gap: var(--s3); }
+.axp-comp-region { display: flex; align-items: flex-start; gap: var(--s3); }
+.axp-comp-flag { flex: none; width: 34px; font-size: var(--t-2xs); color: var(--ink-3); padding-top: 5px; }
+.axp-comp-chips { display: flex; flex-wrap: wrap; gap: var(--s2); flex: 1; }
+.axp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-8);
+  background: var(--surface);
+  font-size: var(--t-2xs);
+}
+.axp-chip-co { color: var(--ink-2); }
+.axp-chip-code { color: var(--ink); font-weight: var(--w-semibold); }
+.axp-chip-legacy { color: var(--ink-4); }
+.axp-chip-legacy::before { content: "旧 "; }
+
+.axp-matrix-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s4);
+  padding: 5px var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+.axp-matrix-toggle:hover { border-color: var(--line-strong); color: var(--ink); }
+
+.axp-matrix-scroll { margin-top: var(--s4); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-10); }
+.axp-matrix { border-collapse: collapse; width: 100%; font-size: var(--t-2xs); }
+.axp-matrix th, .axp-matrix td { padding: 7px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.axp-matrix thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--ink-2); font-weight: var(--w-medium); z-index: 1; }
+.axp-mx-lvl { text-align: left !important; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.axp-matrix thead .axp-mx-lvl { z-index: 2; background: var(--surface-2); }
+.axp-mx-us { color: var(--ink-3); }
+.axp-mx-lname { color: var(--ink); font-weight: var(--w-medium); }
+.axp-mx-term { font-size: var(--t-2xs); color: var(--signal-text); margin-left: 5px; }
+.axp-matrix tbody tr { cursor: pointer; }
+.axp-matrix tbody tr:hover { background: var(--surface-2); }
+.axp-matrix tbody tr.is-on { background: var(--signal-weak); }
+.axp-matrix tbody tr.is-on .axp-mx-lvl { background: var(--signal-weak); }
+.axp-mx-cell { color: var(--ink); }
+.axp-mx-none { color: var(--ink-4); }
+
+.axp-rd-foot { margin-top: var(--s5); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); }
+.axp-seeflow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: var(--s2) 13px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+.axp-seeflow:hover { border-color: var(--signal-line); color: var(--signal-text); background: var(--signal-weak); }
+.axp-seeflow > svg:first-child { color: var(--ink-3); }
+.axp-seeflow:hover > svg { color: var(--signal); }
+.axp-seeflow-go { margin-left: 2px; color: var(--ink-4); }
+/* ---- 详情页下半段：它在运转图里的位置 ---- */
+.axp-place {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--s4);
+}
+.axp-place-stage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: var(--s4);
+}
+.axp-place-mapname {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.axp-place-chev {
+  color: var(--ink-4);
+  flex: none;
+}
+.axp-place-slot {
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.axp-place-note {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+/* 上下游各成一栏，交接物在岗位名下面一行——横着写会变成又一条点串 */
+.axp-place-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.axp-place-side {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.axp-place-dir {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.axp-place-edge {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--s2) 11px;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+}
+.axp-place-who {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.axp-place-gives {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  line-height: var(--lh-cjk);
+}
+.axp-place-mates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+.axp-siblings { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--line); }
+.axp-sib-row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.axp-sib {
+  padding: 6px var(--s3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+.axp-sib:hover { border-color: var(--signal); color: var(--signal-text); background: var(--signal-weak); }
+
+/* ---- narrow: sector tabs scroll horizontally (chips already do) ---- */
+/* 职级维度收成一列、标题降一档：按全屏详情自己的宽度判（容器挂在 .axp.axp-is-full 上）。
+   原来是 @media (max-width: 860px)，对应的内容框是 828。 */
+@container (max-width: 828px) {
+  .axp-dims { grid-template-columns: 1fr; }
+  .axp-rd-name { font-size: var(--t-2xl); }
+}
+

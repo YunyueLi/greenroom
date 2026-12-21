@@ -1,3 +1,4 @@
+import "../styles/interview-setup.css";
 import { writeAccountCache } from "../lib/local-owner";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { probeEngine, startListening, type Engine, type ListenState, type Listener } from "../live/listen";
 import { useWorkspace } from "../data/demo-i18n";
+import { useApp } from "../components/shell/app-context";
 import { useLang } from "../i18n";
 import { addRound } from "../data/store";
 import { Mark, Button, FitRing, ScoreRow, AiWorking } from "../components/primitives";
@@ -812,6 +814,24 @@ export function MockRoom() {
       [`# ${opp.company} — ${opp.role}`, "", ...reportLines(done, report, t)].join("\n"),
       "text/markdown",
     );
+  const { setAiOpen, setAskSeed } = useApp();
+  const applyCoachingToMaterials = () => {
+    const fixLines = report?.fixes?.length
+      ? report.fixes.map((f, idx) => `${idx + 1}. ${f}`).join("\n")
+      : done
+          .filter((d) => d.answer)
+          .sort((a, b) => overallOf(a.dims) - overallOf(b.dims))
+          .slice(0, 3)
+          .map((d, idx) => `${idx + 1}. ${d.q.q}`)
+          .join("\n");
+    const prompt =
+      lang === "zh"
+        ? `基于刚刚「${opp.company}（${opp.role}）」的模拟面试复盘（综合得分 ${overall}），请帮我针对以下薄弱点，给出可落地的简历条目改写建议与经历库补充方向：\n\n${fixLines}`
+        : `Based on my mock interview debrief for ${opp.company} (${opp.role}, overall ${overall}), please suggest targeted resume bullet improvements and experience bank updates for these weak spots:\n\n${fixLines}`;
+    setAskSeed(prompt);
+    setAiOpen(true);
+    nav("/app/studio");
+  };
 
   return (
     <div className="page mock-room" data-phase="debrief">
@@ -903,6 +923,14 @@ export function MockRoom() {
               disabled={!done.length || busy}
             >
               {t("mock_export_report")}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Sparkles size={15} />}
+              onClick={applyCoachingToMaterials}
+              disabled={!done.length || busy}
+            >
+              {t("mock_apply_fixes")}
             </Button>
             <Button variant="secondary" icon={<RotateCcw size={15} />} onClick={restart}>
               {t("mock_again")}

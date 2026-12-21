@@ -1,3 +1,4 @@
+import "../styles/interview-setup.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Check, Layers, Hash, MessageSquare, Flame, Play, RotateCcw, ArrowRight, Mic, FileText } from "lucide-react";

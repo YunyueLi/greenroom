@@ -1,3 +1,4 @@
+import "../styles/atlas.css";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CAT_ROLE_BY_ID } from "../data/roles";

@@ -6,6 +6,7 @@ import { currentResumeArtifact, getWorkspace } from "../data/store";
 import { useLang } from "../i18n";
 import { Conversation } from "../components/Conversation";
 import { DotField } from "../components/DotField";
+import { InstantKickoff } from "../components/InstantKickoff";
 import { WebpImage } from "../components/WebpImage";
 import { useApp } from "../components/shell/app-context";
 import { deriveNextSteps } from "../lib/next-steps";
@@ -253,6 +254,7 @@ export function CommandHome() {
         emptyBelow={
           <div className="home-desktop-actions">
             <Suggestions />
+            <InstantKickoff />
           </div>
         }
         placeholder={t("home_ph")}

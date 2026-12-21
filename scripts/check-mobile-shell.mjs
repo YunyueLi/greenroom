@@ -36,7 +36,12 @@ const atlasMap = readFileSync(join(APP, "src/screens/atlas-map.tsx"), "utf8") + 
 const atlasData = readFileSync(join(APP, "src/data/atlas.ts"), "utf8");
 const atlasLifeServiceData = readFileSync(join(APP, "src/data/map-lifesvc.ts"), "utf8");
 const atlasTransportData = readFileSync(join(APP, "src/data/map-transport.ts"), "utf8");
-const screens = readFileSync(join(APP, "src/styles/screens.css"), "utf8");
+const screens =
+  readFileSync(join(APP, "src/styles/screens.css"), "utf8") +
+  "\n" +
+  readFileSync(join(APP, "src/styles/atlas.css"), "utf8") +
+  "\n" +
+  readFileSync(join(APP, "src/styles/interview-setup.css"), "utf8");
 const table = readFileSync(join(APP, "src/styles/pipeline.css"), "utf8");
 const shellStyles = readFileSync(join(APP, "src/styles/shell.css"), "utf8");
 const commandPalette = readFileSync(join(APP, "src/components/shell/CommandPalette.tsx"), "utf8") + readFileSync(join(APP, "src/components/shell/CommandPaletteView.tsx"), "utf8");

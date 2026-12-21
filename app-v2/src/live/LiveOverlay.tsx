@@ -1315,13 +1315,19 @@ function AnswerContent({
   onRetry?: () => void;
 }) {
   const { t } = useLang();
+  const [glance, setGlance] = useState(false);
   const parsed = parseAnswer(out);
+  const glancePoints = useMemo(() => {
+    if (!parsed.points.length) return [];
+    // Prioritize concrete facts with numbers, percentages, or bold anchors for 3-second eye scanning.
+    const ranked = [...parsed.points].sort((a, b) => {
+      const score = (s: string) => (/\d|%|倍|万|亿|\*\*/.test(s) ? 2 : 0) + (s.length <= 64 ? 1 : 0);
+      return score(b) - score(a);
+    });
+    return ranked.slice(0, 2);
+  }, [parsed.points]);
   return (
     <>
-      {/* 这两层 live-col 平时不存在（display: contents），竖排时的渲染和以前一字不差。
-          只有小窗被拖成横向时它们才变成左右两栏：左边是问题和张嘴第一句，右边是要点。
-          分组必须在结构上做——先前试过纯 CSS 多栏，「被追问」被挤进了窗外的第三栏，
-          横着滚不到、竖着也滚不到，等于内容丢了。 */}
       <div className="live-col live-col-a">
         {asked && (
           <div className="live-q">
@@ -1358,7 +1364,7 @@ function AnswerContent({
           <div className="live-oneliner is-listening">{parsed.raw}</div>
         ) : (
           (parsed.opener || busy) && (
-            <div className={`live-oneliner${busy && !parsed.opener ? " is-preparing" : ""}`}>
+            <div className={`live-oneliner${busy && !parsed.opener ? " is-preparing" : ""}${glance ? " is-glance" : ""}`}>
               {parsed.opener || t("live_preparing")}
               {busy && !parsed.points.length && <span className="mir-caret" aria-hidden />}
             </div>
@@ -1373,17 +1379,35 @@ function AnswerContent({
           <div className="live-sec">
             <div className="live-sec-h">
               <span className="eyebrow">{t("say_now")}</span>
+              <button
+                type="button"
+                className={`live-glance-toggle${glance ? " is-on" : ""}`}
+                onClick={() => setGlance((v) => !v)}
+              >
+                {glance ? t("live_full") : t("live_glance")}
+              </button>
             </div>
-            <ul className="live-points">
-              {parsed.points.map((p, i) => (
-                <li key={i}>
-                  <span className="live-point-n num">{i + 1}</span>
-                  <span>
-                    <Bold s={p} />
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {glance ? (
+              <div className="live-glance-chips">
+                {glancePoints.map((p, i) => (
+                  <div className="live-glance-chip" key={i}>
+                    <span className="live-point-n num">{i + 1}</span>
+                    <span><Bold s={p} /></span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <ul className="live-points">
+                {parsed.points.map((p, i) => (
+                  <li key={i}>
+                    <span className="live-point-n num">{i + 1}</span>
+                    <span>
+                      <Bold s={p} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 

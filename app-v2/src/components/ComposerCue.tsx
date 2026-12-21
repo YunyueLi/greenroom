@@ -22,8 +22,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, Library, Compass, ArrowRight } from "lucide-react";
 import { useLang } from "../i18n";
 import { useWorkspace } from "../data/demo-i18n";
-import { searchRoles } from "../data/roles";
+import type { FlatCatRole } from "../data/roles";
 import { Kbd } from "./primitives";
+
+let cachedSearchRoles: ((q: string, limit?: number) => FlatCatRole[]) | null = null;
 
 import { cueQuery, type CueState, type ResType } from "../lib/composer-cue";
 export { cueQuery, type CueState, type CueKind, type ResType } from "../lib/composer-cue";
@@ -54,6 +56,19 @@ export function ComposerCue({
   const { t, lang } = useLang();
   const { opportunities, stories } = useWorkspace();
   const [i, setI] = useState(0);
+  const [roleSearcher, setRoleSearcher] = useState<(() => (q: string, limit?: number) => FlatCatRole[]) | null>(
+    () => (cachedSearchRoles ? () => cachedSearchRoles! : null),
+  );
+
+  useEffect(() => {
+    if (cue.kind !== "res" || cue.type !== "role" || cachedSearchRoles) return;
+    let alive = true;
+    void import("../data/roles").then((mod) => {
+      cachedSearchRoles = mod.searchRoles;
+      if (alive) setRoleSearcher(() => mod.searchRoles);
+    });
+    return () => { alive = false; };
+  }, [cue.kind, cue.type]);
 
   const TYPES: { type: ResType; label: string; desc: string }[] = useMemo(
     () => [
@@ -105,12 +120,14 @@ export function ComposerCue({
         .slice(0, 8)
         .map((s) => ({ id: s.id, label: s.title, sub: s.org }));
     }
-    return searchRoles(k || (lang === "zh" ? "产品" : "product"), 8).map((r) => ({
+    const search = roleSearcher ? roleSearcher() : cachedSearchRoles;
+    if (!search) return [];
+    return search(k || (lang === "zh" ? "产品" : "product"), 8).map((r) => ({
       id: r.id,
       label: r.name[lang],
       sub: r.familyName?.[lang],
     }));
-  }, [cue, q, opportunities, stories, lang]);
+  }, [cue, q, opportunities, stories, lang, roleSearcher]);
 
   /* 「/」之后打的字当筛选词用：打 /简历 就只剩和简历有关的几条 */
   const cmdQ = cue.kind === "cmd" ? val.replace(/^\//, "").trim().toLowerCase() : "";

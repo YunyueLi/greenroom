@@ -23,9 +23,53 @@ import {
   type OfficialJobDirectoryResponse,
   type OfficialJobQueryGroup,
 } from "./job-search-contract";
-import { pinyin } from "pinyin-pro";
 import type { JobLocationValue } from "../data/job-locations";
 import sourceCatalog from "../../../config/job-source-catalog.json";
+
+type PinyinFn = typeof import("pinyin-pro")["pinyin"];
+let loadedPinyin: PinyinFn | null = null;
+let pinyinLoadTask: Promise<PinyinFn | null> | null = null;
+
+export function preloadPinyin(): Promise<PinyinFn | null> {
+  if (loadedPinyin) return Promise.resolve(loadedPinyin);
+  pinyinLoadTask ??= import("pinyin-pro")
+    .then((mod) => {
+      loadedPinyin = mod.pinyin;
+      return loadedPinyin;
+    })
+    .catch(() => null);
+  return pinyinLoadTask;
+}
+
+const CN_PLACE_ROMAN: ReadonlyArray<[string, string]> = [
+  ["乌鲁木齐", "wulumuqi"], ["呼和浩特", "huhehaote"], ["石家庄", "shijiazhuang"],
+  ["哈尔滨", "haerbin"], ["黑龙江", "heilongjiang"], ["内蒙古", "neimenggu"],
+  ["北京", "beijing"], ["上海", "shanghai"], ["深圳", "shenzhen"], ["广州", "guangzhou"],
+  ["杭州", "hangzhou"], ["成都", "chengdu"], ["南京", "nanjing"], ["武汉", "wuhan"],
+  ["西安", "xian"], ["苏州", "suzhou"], ["重庆", "chongqing"], ["天津", "tianjin"],
+  ["厦门", "xiamen"], ["长沙", "changsha"], ["郑州", "zhengzhou"], ["合肥", "hefei"],
+  ["青岛", "qingdao"], ["大连", "dalian"], ["宁波", "ningbo"], ["无锡", "wuxi"],
+  ["珠海", "zhuhai"], ["东莞", "dongguan"], ["佛山", "foshan"], ["济南", "jinan"],
+  ["福州", "fuzhou"], ["沈阳", "shenyang"], ["长春", "changchun"], ["昆明", "kunming"],
+  ["贵阳", "guiyang"], ["南宁", "nanning"], ["海口", "haikou"], ["太原", "taiyuan"],
+  ["南昌", "nanchang"], ["兰州", "lanzhou"], ["银川", "yinchuan"], ["西宁", "xining"],
+  ["拉萨", "lasa"], ["香港", "hongkong"], ["澳门", "macau"], ["台湾", "taiwan"],
+  ["台北", "taibei"], ["新竹", "xinzhu"], ["高雄", "gaoxiong"], ["三亚", "sanya"],
+  ["常州", "changzhou"], ["南通", "nantong"], ["嘉兴", "jiaxing"], ["温州", "wenzhou"],
+  ["绍兴", "shaoxing"], ["金华", "jinhua"], ["台州", "taizhou"], ["徐州", "xuzhou"],
+  ["扬州", "yangzhou"], ["镇江", "zhenjiang"], ["盐城", "yancheng"], ["泰州", "taizhou"],
+  ["惠州", "huizhou"], ["中山", "zhongshan"], ["江门", "jiangmen"], ["泉州", "quanzhou"],
+  ["烟台", "yantai"], ["潍坊", "weifang"], ["洛阳", "luoyang"], ["芜湖", "wuhu"],
+  ["廊坊", "langfang"], ["保定", "baoding"], ["唐山", "tangshan"], ["绵阳", "mianyang"],
+  ["宜昌", "yichang"], ["襄阳", "xiangyang"], ["岳阳", "yueyang"], ["赣州", "ganzhou"],
+  ["桂林", "guilin"], ["遵义", "zunyi"], ["广东", "guangdong"], ["浙江", "zhejiang"],
+  ["江苏", "jiangsu"], ["四川", "sichuan"], ["湖北", "hubei"], ["湖南", "hunan"],
+  ["福建", "fujian"], ["山东", "shandong"], ["河南", "henan"], ["河北", "hebei"],
+  ["安徽", "anhui"], ["陕西", "shanxi"], ["辽宁", "liaoning"], ["吉林", "jilin"],
+  ["江西", "jiangxi"], ["广西", "guangxi"], ["云南", "yunnan"], ["贵州", "guizhou"],
+  ["山西", "shanxi"], ["甘肃", "gansu"], ["海南", "hainan"], ["新疆", "xinjiang"],
+  ["宁夏", "ningxia"], ["青海", "qinghai"], ["西藏", "xizang"], ["远程", "remote"],
+];
 
 export type SourceId = "cn" | "ats";
 
@@ -934,11 +978,17 @@ export function jobLocationIdentity(value: unknown): string {
     .replace(/\b(?:china|people'?s republic of china|prc|cn)\b/gi, " ")
     .replace(/(?:中国大陆|中国|大陆)/g, " ")
     .replace(/(?:特别行政区|自治区|自治州|地区|省|市|区|县)/g, " ");
-  const romanized = cleaned.replace(/[\p{Script=Han}]+/gu, (chunk) => pinyin(chunk, { toneType: "none", type: "array" }).join(""));
+  let mapped = cleaned;
+  for (const [han, roman] of CN_PLACE_ROMAN) {
+    if (mapped.includes(han)) mapped = mapped.replaceAll(han, ` ${roman} `);
+  }
+  const romanized = loadedPinyin
+    ? mapped.replace(/[\p{Script=Han}]+/gu, (chunk) => loadedPinyin!(chunk, { toneType: "none", type: "array" }).join(""))
+    : mapped;
   return romanized
     .replace(/hong\s*kong|xianggang/gi, "hongkong")
     .replace(/macao|macau|aomen/gi, "macau")
-    .replace(/[^a-z0-9]+/g, "");
+    .replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
 }
 
 /** 同一个岗位常在几个源上都有；同岗位的不同城市不能被错误合并。 */

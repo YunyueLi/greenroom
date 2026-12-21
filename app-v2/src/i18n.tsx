@@ -4573,6 +4573,20 @@ const D: Dict = {
   /* 这个标题盖住候场、进行、复盘三个阶段，措辞保持阶段中立：
      候场时写「进行中」是不准确的。 */
   doc_mock_room: { zh: "模拟面试间", en: "Mock interview room" },
+  kickoff_btn: { zh: "快速定制：简历 + 目标岗位", en: "Quick kickoff: Resume + JD" },
+  kickoff_sub: { zh: "贴入岗位要求，一步完成匹配分析、简历改写与高频面试题", en: "Paste a JD for fit check, resume tailoring, and key questions in one step" },
+  kickoff_resume_l: { zh: "个人简历", en: "Resume" },
+  kickoff_resume_ph: { zh: "粘贴简历正文，将自动保存至简历工作室", en: "Paste resume text — saved automatically to Resume Studio" },
+  kickoff_saved_ok: { zh: "已关联当前工作区简历，可直接开始", en: "Using your current workspace resume" },
+  kickoff_use_saved: { zh: "使用已有简历", en: "Use saved resume" },
+  kickoff_replace: { zh: "替换为新文本", en: "Paste another" },
+  kickoff_jd_l: { zh: "目标岗位或链接", en: "Target JD or link" },
+  kickoff_jd_ph: { zh: "粘贴岗位描述正文或企业官方招聘链接", en: "Paste job description text or an official posting URL" },
+  kickoff_hint: { zh: "完成后自动同步至机会管线与简历工作室", en: "Automatically syncs to your pipeline and Resume Studio" },
+  kickoff_go: { zh: "开始定制", en: "Start tailoring" },
+  live_glance: { zh: "精简提词", en: "Glance" },
+  live_full: { zh: "完整要点", en: "Full" },
+  mock_apply_fixes: { zh: "带回简历与经历库", en: "Apply to resume & stories" },
 };
 
 /* ============================================================================

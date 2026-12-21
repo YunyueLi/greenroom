@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Greenroom 浏览器扩展 — 网页访问授权</title>
+    <link rel="stylesheet" href="tokens.generated.css" />
+    <link rel="stylesheet" href="grant.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>授权浏览器扩展读取网页</h1>
+      <p class="lede">
+        点击下方按钮后，浏览器会显示授权确认框。授权完成后，扩展才能代填申请表，并从你已打开的邮箱页面读取投递进度。
+      </p>
+
+      <button id="go" class="btn" type="button">授权访问网页</button>
+      <p id="msg" class="msg" hidden></p>
+
+      <section class="rules">
+        <h2>授权范围</h2>
+        <ul>
+          <li><b>仅在你发起时执行。</b>不会在后台自行运行。</li>
+          <li><b>提交由你本人完成。</b>扩展填写完毕后即把页面交还给你。</li>
+          <li><b>不读取账号与密码。</b>直接使用你当前已登录的浏览器。</li>
+          <li><b>内容只交给 Greenroom。</b>读取与填写的内容仅在你的浏览器与 Greenroom 之间传递，不发往第三方。</li>
+        </ul>
+        <p class="fine">未授权时，代填申请表与邮件进度更新无法使用。授权后可随时在浏览器的扩展设置中撤销。</p>
+      </section>
+    </main>
+    <script src="grant.js"></script>
+  </body>
+</html>

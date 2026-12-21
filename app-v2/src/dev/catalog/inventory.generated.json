@@ -1,0 +1,491 @@
+[
+  {
+    "source": "components/AddOpportunityDialog.tsx",
+    "exports": [
+      "AddOpportunityDialog"
+    ]
+  },
+  {
+    "source": "components/AddOpportunityDialogView.tsx",
+    "exports": [
+      "AddOpportunityDialogView"
+    ]
+  },
+  {
+    "source": "components/AutoApply.tsx",
+    "exports": [
+      "AutoApplyDialog"
+    ]
+  },
+  {
+    "source": "components/AvatarCropDialog.tsx",
+    "exports": [
+      "AvatarCropDialog"
+    ]
+  },
+  {
+    "source": "components/Brand.tsx",
+    "exports": [
+      "GreenroomMark",
+      "GreenroomDoor",
+      "Wordmark",
+      "LangToggle"
+    ]
+  },
+  {
+    "source": "components/Composer.tsx",
+    "exports": [
+      "Composer"
+    ]
+  },
+  {
+    "source": "components/ComposerCue.tsx",
+    "exports": [
+      "ComposerCue"
+    ]
+  },
+  {
+    "source": "components/ComposerInput.tsx",
+    "exports": [
+      "ComposerInput"
+    ]
+  },
+  {
+    "source": "components/ComposerView.tsx",
+    "exports": [
+      "ComposerView"
+    ]
+  },
+  {
+    "source": "components/ConfirmDialog.tsx",
+    "exports": [
+      "ConfirmDialog"
+    ]
+  },
+  {
+    "source": "components/Conversation.tsx",
+    "exports": [
+      "Conversation"
+    ]
+  },
+  {
+    "source": "components/ConversationView.tsx",
+    "exports": [
+      "ConversationLayout",
+      "ConversationMessage"
+    ]
+  },
+  {
+    "source": "components/CrashScreen.tsx",
+    "exports": [
+      "CrashBoundary"
+    ]
+  },
+  {
+    "source": "components/DotField.tsx",
+    "exports": [
+      "DotField"
+    ]
+  },
+  {
+    "source": "components/FileDrop.tsx",
+    "exports": [
+      "FileDrop"
+    ]
+  },
+  {
+    "source": "components/FitSummary.tsx",
+    "exports": [
+      "FitSummary"
+    ]
+  },
+  {
+    "source": "components/InterviewOpportunityPicker.tsx",
+    "exports": [
+      "InterviewOpportunityPicker"
+    ]
+  },
+  {
+    "source": "components/InterviewOpportunityPickerView.tsx",
+    "exports": [
+      "InterviewOpportunityPickerView",
+      "OpportunityReadinessPanel"
+    ]
+  },
+  {
+    "source": "components/JobLocationPicker.tsx",
+    "exports": [
+      "JobLocationPicker"
+    ]
+  },
+  {
+    "source": "components/LinkChip.tsx",
+    "exports": [
+      "LinkChip"
+    ]
+  },
+  {
+    "source": "components/MailUpdate.tsx",
+    "exports": [
+      "MailUpdateDialog"
+    ]
+  },
+  {
+    "source": "components/Markdown.tsx",
+    "exports": [
+      "Markdown"
+    ]
+  },
+  {
+    "source": "components/OpportunityIdentity.tsx",
+    "exports": [
+      "OpportunityIdentity"
+    ]
+  },
+  {
+    "source": "components/PipelineTable.tsx",
+    "exports": [
+      "PipelineTable"
+    ]
+  },
+  {
+    "source": "components/PipelineTableView.tsx",
+    "exports": [
+      "PipelineTableView"
+    ]
+  },
+  {
+    "source": "components/Prose.tsx",
+    "exports": [
+      "Prose"
+    ]
+  },
+  {
+    "source": "components/ResumeDateField.tsx",
+    "exports": [
+      "ResumeDateField"
+    ]
+  },
+  {
+    "source": "components/ResumeDiagnosis.tsx",
+    "exports": [
+      "ResumeDiagnosis"
+    ]
+  },
+  {
+    "source": "components/ResumeEditor.tsx",
+    "exports": [
+      "ResumeEditor"
+    ]
+  },
+  {
+    "source": "components/ResumeFit.tsx",
+    "exports": [
+      "ResumeFit"
+    ]
+  },
+  {
+    "source": "components/ResumeShare.tsx",
+    "exports": [
+      "ResumeShare"
+    ]
+  },
+  {
+    "source": "components/ResumeSheet.tsx",
+    "exports": [
+      "ResumeSheet"
+    ]
+  },
+  {
+    "source": "components/ResumeStudioPanels.tsx",
+    "exports": [
+      "ResumeStudioHome",
+      "ResumeModeNav",
+      "ResumeTargetRail",
+      "ResumeTemplateRail",
+      "ResumeExportMenu",
+      "ResumeDeliveryRail",
+      "ResumeMailDialog"
+    ]
+  },
+  {
+    "source": "components/RouteBoundary.tsx",
+    "exports": [
+      "RouteBoundary"
+    ]
+  },
+  {
+    "source": "components/RouteScrollRestoration.tsx",
+    "exports": [
+      "RouteScrollRestoration"
+    ]
+  },
+  {
+    "source": "components/SiteFoot.tsx",
+    "exports": [
+      "LangPick",
+      "SiteFoot"
+    ]
+  },
+  {
+    "source": "components/SiteNav.tsx",
+    "exports": [
+      "SiteNav"
+    ]
+  },
+  {
+    "source": "components/StageMenu.tsx",
+    "exports": [
+      "StageMenu"
+    ]
+  },
+  {
+    "source": "components/StageMenuControl.tsx",
+    "exports": [
+      "StageMenuControl"
+    ]
+  },
+  {
+    "source": "components/Turnstile.tsx",
+    "exports": [
+      "Turnstile"
+    ]
+  },
+  {
+    "source": "components/WebpImage.tsx",
+    "exports": [
+      "WebpImage"
+    ]
+  },
+  {
+    "source": "components/commerce/ByokPurchase.tsx",
+    "exports": [
+      "ByokPurchase"
+    ]
+  },
+  {
+    "source": "components/commerce/CommerceSuccess.tsx",
+    "exports": [
+      "CommerceSuccess"
+    ]
+  },
+  {
+    "source": "components/commerce/OrderRefundDeadline.tsx",
+    "exports": [
+      "OrderRefundDeadline"
+    ]
+  },
+  {
+    "source": "components/commerce/PlanSelection.tsx",
+    "exports": [
+      "PlanSelection"
+    ]
+  },
+  {
+    "source": "components/commercialization/ReferralPanel.tsx",
+    "exports": [
+      "ReferralPanel"
+    ]
+  },
+  {
+    "source": "components/commercialization/StudentVerification.tsx",
+    "exports": [
+      "StudentVerification"
+    ]
+  },
+  {
+    "source": "components/primitives.tsx",
+    "exports": [
+      "Mark",
+      "Kbd",
+      "Eyebrow",
+      "Pill",
+      "SampleTag",
+      "GenStatus",
+      "Tag",
+      "StageBadge",
+      "RiskTag",
+      "FitScore",
+      "FitRing",
+      "Meter",
+      "ScoreRow",
+      "Card",
+      "SourceChip",
+      "Hint",
+      "TooltipProvider",
+      "Divider",
+      "AiMark",
+      "AiWorking"
+    ]
+  },
+  {
+    "source": "components/settings/AppearancePane.tsx",
+    "exports": [
+      "AppearancePane"
+    ]
+  },
+  {
+    "source": "components/settings/MfaSettings.tsx",
+    "exports": [
+      "MfaSettings"
+    ]
+  },
+  {
+    "source": "components/settings/PlanPane.tsx",
+    "exports": [
+      "PlanPane"
+    ]
+  },
+  {
+    "source": "components/settings/ShortcutsPane.tsx",
+    "exports": [
+      "ShortcutsPane"
+    ]
+  },
+  {
+    "source": "components/settings/shared.tsx",
+    "exports": [
+      "Row",
+      "Toggle"
+    ]
+  },
+  {
+    "source": "components/shell/AiMark.tsx",
+    "exports": [
+      "AiMark"
+    ]
+  },
+  {
+    "source": "components/shell/AiPanel.tsx",
+    "exports": [
+      "AiPanel"
+    ]
+  },
+  {
+    "source": "components/shell/AppShell.tsx",
+    "exports": [
+      "AppShell"
+    ]
+  },
+  {
+    "source": "components/shell/ByokSettings.tsx",
+    "exports": [
+      "ProviderMark",
+      "ByokSettings",
+      "ByokSettingsView"
+    ]
+  },
+  {
+    "source": "components/shell/CommandPalette.tsx",
+    "exports": [
+      "CommandPalette"
+    ]
+  },
+  {
+    "source": "components/shell/CommandPaletteView.tsx",
+    "exports": [
+      "CommandPaletteView"
+    ]
+  },
+  {
+    "source": "components/shell/Community.tsx",
+    "exports": [
+      "CommunityItems",
+      "CommunityDialog"
+    ]
+  },
+  {
+    "source": "components/shell/MemorySettings.tsx",
+    "exports": [
+      "MemorySettings"
+    ]
+  },
+  {
+    "source": "components/shell/ResumeImport.tsx",
+    "exports": [
+      "ResumeImportDialog"
+    ]
+  },
+  {
+    "source": "components/shell/Settings.tsx",
+    "exports": [
+      "Settings",
+      "SettingsPage"
+    ]
+  },
+  {
+    "source": "components/shell/ThreadHistory.tsx",
+    "exports": [
+      "ThreadHistory",
+      "ThreadHistoryDrawer",
+      "ThreadTitle"
+    ]
+  },
+  {
+    "source": "components/shell/ThreadHistoryView.tsx",
+    "exports": [
+      "ThreadHistoryView"
+    ]
+  },
+  {
+    "source": "components/shell/app-context.tsx",
+    "exports": [
+      "AppProvider",
+      "ToastViewport"
+    ]
+  },
+  {
+    "source": "components/stories/StoryImportDialog.tsx",
+    "exports": [
+      "StoryFields",
+      "StoryImportDialog"
+    ]
+  },
+  {
+    "source": "components/ui/Button.tsx",
+    "exports": [
+      "Button",
+      "IconButton"
+    ]
+  },
+  {
+    "source": "components/ui/Dialog.tsx",
+    "exports": [
+      "DialogContent"
+    ]
+  },
+  {
+    "source": "components/ui/Field.tsx",
+    "exports": [
+      "Field",
+      "Input",
+      "Textarea"
+    ]
+  },
+  {
+    "source": "components/ui/SearchSelect.tsx",
+    "exports": [
+      "SearchSelect"
+    ]
+  },
+  {
+    "source": "components/ui/Segmented.tsx",
+    "exports": [
+      "Segmented"
+    ]
+  },
+  {
+    "source": "components/ui/Select.tsx",
+    "exports": [
+      "Select"
+    ]
+  },
+  {
+    "source": "components/ui/feedback.tsx",
+    "exports": [
+      "EmptyState",
+      "Skeleton",
+      "ErrorNote"
+    ]
+  }
+]

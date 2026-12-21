@@ -1,0 +1,1324 @@
+/* ============================================================================
+   简历编辑器：正文框上面那排行格式按钮
+   ----------------------------------------------------------------------------
+   这个文件由 components/ResumeEditor.tsx 自己 import 进来，不进 main.tsx 的那一列——
+   它服务的是简历编辑这一摊，跟着组件走，谁不打开材料工作室就不加载它。
+
+   两段东西：
+   · `.red-lt*`——要点框上面那排格式按钮（编号列表、缩进、对齐、清除格式）。
+     同一套格式**印在纸上**的样子（`.rl-*`）在 styles/sheet.css 的「行格式」一段：
+     那些规则要跟 `.sheet-bullets`、`.sheet-loose`、两端对齐那几档、以及 @media print
+     放在一起才看得清互相盖谁，拆到这边来反而更容易改漏一处。
+   · 2026.08.12 交互重做那一层——模块分区、条目卡收起与展开、按类型分的字段网格。
+
+   为什么新规则全挤在这个文件里：编辑器原有的 35 个 `red-*` 类定义在
+   `styles/screens.css` 的 8296 行往后，而那个文件当时正被另一条线改着，不许动。
+   要盖掉那边的规则就靠 `.red` 前缀提特异性（`.red .red-entry` 比 `.red-entry` 高
+   一级），**不靠加载顺序**——代码分割下 CSS 的打包顺序不保证，谁先谁后不能赌。
+   等 screens.css 那条线空出来，把那一段旧规则整体搬过来再把前缀去掉。
+   ============================================================================ */
+
+.red-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.red-lt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 32px;
+  gap: 3px;
+}
+
+/* 组与组之间一道发丝线：列表、缩进、对齐、清除是四件事，挤在一起分不出边界 */
+.red-lt-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 6px;
+  background: var(--line);
+}
+
+.red-ltb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--ink-4);
+  border-radius: var(--r-8);
+  transition:
+    color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease);
+}
+.red-ltb:hover {
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+.red-ltb:focus-visible {
+  color: var(--ink-2);
+  box-shadow: var(--ring);
+}
+/* 当前这几行已经是这个格式了。按下去的样子要看得出来，不然按了两次才发现是开关 */
+.red-ltb.is-on {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+}
+.red-ltb:disabled {
+  color: var(--ink-4);
+  opacity: 0.5;
+  background: none;
+  cursor: default;
+}
+
+/* 行内链接不是阻断任务的弹窗：贴着工具条展开，两格表单完成后回到原选区。
+   这里沿用 menu 的浮层与阴影，只给内容节奏，不再套第二层卡片。 */
+.red-link-pop {
+  z-index: 120;
+  width: min(320px, calc(100vw - 24px));
+  padding: var(--s3);
+  border-radius: var(--r-16);
+}
+.red-link-pop form {
+  display: grid;
+  gap: var(--s3);
+}
+.red-link-head {
+  display: block;
+}
+.red-link-head strong {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+}
+.red-link-field {
+  display: grid;
+  gap: 5px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.red-link-field .red-in {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  color: var(--ink);
+  font-size: var(--t-sm);
+}
+.red-link-field .red-in[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--red-line);
+}
+.red-link-error {
+  margin: calc(var(--s2) * -1) 0 0;
+  color: var(--red-text);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+.red-link-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-top: var(--s1);
+}
+.red-link-remove,
+.red-link-apply {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: var(--r-8);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.red-link-remove {
+  color: var(--ink-3);
+}
+.red-link-remove:hover,
+.red-link-remove:focus-visible {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.red-link-apply {
+  color: var(--signal-ink);
+  background: var(--signal);
+}
+.red-link-apply:hover {
+  background: var(--signal-hover);
+}
+.red-link-apply:focus-visible,
+.red-link-remove:focus-visible {
+  box-shadow: var(--ring);
+}
+.red-link-apply:disabled {
+  color: var(--ink-4);
+  background: var(--surface-2);
+  cursor: default;
+}
+.red-link-arrow {
+  fill: var(--surface);
+}
+
+/* 行编辑区和 A4 共用 LineFmt 语义。以前这里只是一块普通 textarea，工具条改变后
+   左边毫无视觉反馈；现在每行直接画出记号、缩进和对齐，同时保留纯文本数据契约。 */
+.red-linebox {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  min-width: 0;
+  padding: var(--s2) var(--s1);
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.red-linebox:focus-within {
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.red-line-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+  padding: 2px var(--s2) 2px var(--s1);
+  border-radius: var(--r-6);
+  transition: background var(--dur-1) var(--ease);
+}
+.red-line-row.is-selected {
+  background: transparent;
+}
+.red-linebox:focus-within .red-line-row.is-selected {
+  background: var(--surface-inset);
+}
+.red-linebox.is-select-all:focus-within {
+  background: var(--signal-wash);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.red-linebox.is-select-all:focus-within .red-line-row.is-selected {
+  background: color-mix(in srgb, var(--signal-line) 12%, transparent);
+}
+/* 列表标记由行本身绘制，不能作为 contenteditable 中会被原生全选删除的子节点。 */
+.red-line-row::before {
+  content: attr(data-line-marker);
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  display: block;
+  min-height: 24px;
+  padding: 2px 6px 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.red-line-row.rl-ul::before {
+  content: "";
+  min-height: 0;
+  width: var(--r-4);
+  height: var(--r-4);
+  margin: 10px 8px 0 auto;
+  padding: 0;
+  border-radius: var(--r-round);
+  background: var(--ink-3);
+}
+/* 无记号正文不占列表记号槽。否则它和项目符号行的正文齐平，
+   用户看不出“列表 / 正文”的层级，换行后的悬挂缩进也失去参照。 */
+.red-line-row.rl-none {
+  grid-template-columns: minmax(0, 1fr);
+}
+.red-line-row.rl-none::before {
+  display: none;
+}
+.red .red-line-input.red-in {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  min-height: 24px;
+  padding: 2px 0;
+  color: var(--ink);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  line-height: var(--lh-normal);
+}
+.red .red-line-input.red-in:focus-visible {
+  box-shadow: none;
+}
+.red-rich-line {
+  position: relative;
+  width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  caret-color: var(--signal-text);
+  outline: none;
+}
+.red-rich-line[data-empty="1"]::before {
+  position: absolute;
+  color: var(--ink-4);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+.red-rich-line strong {
+  /* tokens 只有 regular / medium / semibold。使用不存在的 --w-bold 会让整条声明
+     失效，strong 最终继承编辑框的 400，DOM 虽然正确但用户完全看不出加粗。 */
+  font-weight: var(--w-semibold);
+}
+.red-rich-line em {
+  font-style: italic;
+}
+.red-inline-link {
+  color: #315e73;
+  text-decoration-line: underline;
+  text-decoration-color: #7f9ba8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: auto;
+}
+.red-rich-line ::selection,
+.red-rich-line::selection {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--signal-line) 34%, transparent);
+}
+.red-line-row.rl-in1 { margin-left: var(--s4); }
+.red-line-row.rl-in2 { margin-left: var(--s7); }
+.red-line-row.rl-in3 { margin-left: var(--s9); }
+.red-line-row.rl-in4 { margin-left: var(--s10); }
+.red-line-row.rl-mid,
+.red-line-row.rl-end {
+  grid-template-columns: minmax(0, 1fr);
+}
+.red-line-row.rl-mid::before,
+.red-line-row.rl-end::before {
+  display: none;
+}
+.red-line-row.rl-mid .red-line-input { text-align: center; }
+.red-line-row.rl-end .red-line-input { text-align: right; }
+
+/* ============================================================================
+   模块分区：一个类型图标、一个可改的模块名、一段间距。没有框线
+   ----------------------------------------------------------------------------
+   分区感来自两样：字级跳档（模块名 20 → 条目名 14 → 摘要 13）和留白。
+   超级简历那边也是这个路子（20px/600 的标题 + 32px 间距，无边框无底色），
+   区别只在他们用位图图标、我们用线性图标跟着 currentColor 走。
+   ============================================================================ */
+
+.red {
+  gap: 0;
+}
+/* 全部模块都走同一外壳；固定资料模块不再靠例外的 DOM 和额外 gap 占位。 */
+.red .red-sec {
+  margin-top: var(--s6);
+}
+.red .red-first-mod {
+  margin-top: 0;
+}
+/* 模块头与正文只用一条发丝线分层。所有模块走同一外壳，避免基本资料像一张表单、
+   经历模块又像另一套编辑器；不再给正文套第二层卡片。 */
+.red .red-mod-h {
+  gap: var(--s2);
+  min-height: 36px;
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+.red-mod-i {
+  flex: none;
+  color: var(--ink-3);
+}
+/* 模块名默认是文本（一颗按钮），点了才变输入框。整个名字都是改名的点击区，
+   铅笔只是提示可改，不是唯一入口——这一点照超级简历，他们那里也是整个左半边。 */
+.red .red-mod-t {
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--r-8);
+  transition: background var(--dur-1) var(--ease);
+}
+.red .red-mod-t:hover {
+  background: var(--surface-2);
+}
+.red .red-mod-t.is-fixed:hover {
+  background: transparent;
+}
+.red .red-mod-t:focus-visible {
+  box-shadow: var(--ring);
+}
+.red-ph {
+  font-weight: var(--w-regular);
+  color: var(--ink-4);
+}
+/* 改名时输入框与文本同字级，落定前后字不跳 */
+.red .red-in-title {
+  max-width: 360px;
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+}
+.red .red-mod-pen {
+  width: 22px;
+  height: 22px;
+}
+.red .red-grip.is-locked,
+.red .red-grip.is-locked:hover {
+  color: var(--ink-4);
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* “添加模块”属于整份简历，不属于它上面的最后一个模块。留出完整模块间距，避免
+   在模块收起或内容为空时黏在标题下方，被误读成“专业技能”的内部动作。 */
+.red .red-modadd {
+  margin-top: var(--s6);
+  margin-left: 48px;
+}
+
+/* ============================================================================
+   「其他」：一行一个标签 + 描述
+   ----------------------------------------------------------------------------
+   这一层直接铺在模块正文里，不套 `.red-field` 的 72px 标签列。因此每条的外边缘与
+   上面的 `.red-entry` 完全共线；「标签」「描述」放在各自控件上方，不再把正文整体
+   往右推。描述是自动增高的 textarea，长内容靠换行长高。
+   ============================================================================ */
+
+.red-extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.red-extra-add {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-width: 0;
+}
+.red-extra-add-l {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.red-extra-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  min-width: 0;
+}
+/* `.red-extra-preset` 与基本资料候选项共用 `.red-fieldtag` 的完整视觉与交互。
+   两者都是“添加一个可选结构”，不再维护另一套小胶囊。 */
+.red-extra-preset:disabled {
+  color: var(--ink-4);
+  cursor: default;
+  opacity: 0.55;
+}
+.red-extra-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.red-extra-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s3);
+  background: var(--surface);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.red-extra-item:focus-within {
+  box-shadow: inset 0 0 0 1px var(--signal-line), var(--shadow-xs);
+}
+.red-extra-fields {
+  display: grid;
+  grid-template-columns: minmax(80px, 120px) minmax(0, 1fr);
+  gap: var(--s2);
+  flex: 1;
+  min-width: 0;
+}
+.red-extra-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.red-extra-description {
+  overflow: hidden;
+}
+.red-extra .red-in::placeholder {
+  color: var(--ink-3);
+}
+.red-extra-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 1px;
+  padding-top: 18px;
+}
+.red-extra-actions .iconbtn {
+  width: 26px;
+  height: 26px;
+  color: var(--ink-3);
+}
+.red-extra-actions .iconbtn:disabled {
+  color: var(--ink-4);
+  cursor: default;
+  opacity: 0.45;
+  background: none;
+}
+.red-extra-empty {
+  padding: var(--s3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border-radius: var(--r-8);
+}
+
+/* 375px 屏幕上把两个输入上下排，按钮收到右上角。每一层都放开最小宽度，长标签和
+   长描述只在自己的框里换行，不会把材料工作室顶出视口。 */
+@media (max-width: 767px) {
+  .red .red-fieldgrid,
+  .red .red-contactset,
+  .red .red-fields-basic,
+  .red .red-intent-fields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .red .red-mod-h {
+    gap: var(--s1);
+  }
+  .red .red-mod-t {
+    font-size: var(--t-md);
+  }
+}
+
+@media (max-width: 560px) {
+  .red-extra-item {
+    flex-direction: column;
+    width: 100%;
+  }
+  .red-extra-fields {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .red-extra-actions {
+    order: -1;
+    align-self: flex-end;
+    padding-top: 0;
+  }
+}
+
+/* ============================================================================
+   条目卡：默认收起，一行名称加一行摘要
+   ============================================================================ */
+
+/* 悬停只亮一圈描边，不出操作——操作（删除、藏、展开）常驻。悬停才出现的东西
+   键盘和触屏都摸不到，超级简历在这一点上也是只亮描边。 */
+.red .red-entry {
+  gap: var(--s2);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.red .red-entry:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    var(--shadow-xs);
+}
+/* 摘要那一片整块是展开的点击区。名称和摘要在常规宽度仍各占一行；窄屏装不下时
+   沿空格和分隔符完整换行。极长的连续字符串才用 anywhere 兜底，不能再用省略号
+   把学校、职位或日期截成半句。 */
+.red-sum {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 0;
+  text-align: left;
+}
+.red-sum-n {
+  max-width: 100%;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+/* 名称还空着：给一句灰的占位，别让它看着像一张坏卡 */
+.red-sum-n.is-empty {
+  font-weight: var(--w-regular);
+  color: var(--ink-4);
+}
+.red-sum-m {
+  max-width: 100%;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.red-sum:focus-visible {
+  border-radius: var(--r-8);
+  box-shadow: var(--ring);
+}
+/* 这一版不放的那一段：名字划一道，整片压淡。原来 screens.css 那条是在头部
+   50% 高度处横一条线，收起态的头有两行，那条线正好穿过摘要中间。 */
+.red .red-entry.is-off .red-entry-h::after {
+  content: none;
+}
+.red .red-entry.is-off .red-sum {
+  opacity: 0.55;
+}
+.red .red-entry.is-off .red-sum-n {
+  text-decoration: line-through;
+}
+
+/* ============================================================================
+   展开态：五格一张网格，位序不变，标签按类型换
+   ----------------------------------------------------------------------------
+   列数用 auto-fit 自己算，不写媒体查询：这一栏的宽度由工作室那边的两列布局决定，
+   而它自己就是容器，@container 在自己身上不生效（仓库里那条硬标准）。
+   minmax 的下限给 150px——再窄就该退成一列，「所在城市」这种标签才不会折行。
+   ============================================================================ */
+
+.red-entry-b {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.red-cellgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s2) var(--s3);
+  min-width: 0;
+}
+.red-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+/* 名称那一格占满：公司名、项目名是这五格里最长的，跟别的挤一半宽就要截断 */
+.red-cell.is-wide {
+  grid-column: 1 / -1;
+}
+.red-cell.is-date {
+  grid-column: 1 / -1;
+  width: min(300px, 100%);
+}
+.red-cl {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+
+/* 院校事实匹配：不是第二张卡，也不是一排可点的胶囊。学校名确认后只出现一条
+   低噪声状态行；事实是只读的小标记，唯一动作是一个标准开关，决定成品里印不印。 */
+.red-school-match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-width: 0;
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.red-school-match-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  min-width: 0;
+  color: var(--signal-text);
+}
+.red-school-match-main > svg {
+  flex: none;
+}
+.red-school-match-label {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+}
+.red-school-match-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.red-school-fact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 6px;
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-4);
+  white-space: nowrap;
+}
+.red-school-visibility {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  padding: 3px 0 3px var(--s2);
+  font: inherit;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-6);
+  cursor: pointer;
+}
+.red-school-visibility:hover {
+  color: var(--ink);
+}
+.red-school-visibility:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.red-school-visibility > i {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 18px;
+  background: var(--line-2);
+  border-radius: 999px;
+  transition: background 140ms var(--ease-out);
+}
+.red-school-visibility > i > b {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-xs);
+  transition: transform 140ms var(--ease-out);
+}
+.red-school-visibility[aria-checked="true"] > i {
+  background: var(--signal);
+}
+.red-school-visibility[aria-checked="true"] > i > b {
+  transform: translateX(12px);
+}
+
+@media (max-width: 520px) {
+  .red-school-match {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .red-school-visibility {
+    align-self: stretch;
+    justify-content: space-between;
+    padding-left: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- 年月选择 ---
+   日期仍写回主档的 meta 字符串，但人不再碰格式字符串。触发器与普通输入框同一高度，
+   弹层复用全站 menu 表面；月份、至今和确认动作只在需要时展开，不把条目卡撑高。 */
+.red-date-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  text-align: left;
+  cursor: pointer;
+}
+.red-date-trigger > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.red-date-trigger.is-empty .red-date-value {
+  color: var(--ink-3);
+}
+.red-date-trigger:hover,
+.red-date-trigger[data-state="open"] {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.red-date-trigger:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--signal-line), 0 0 0 2px var(--signal-weak);
+}
+.red-date-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.red-date-pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: min(460px, calc(100vw - 24px));
+  padding: var(--s3);
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+.red-date-head {
+  display: grid;
+  gap: 3px;
+}
+.red-date-head strong {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.red-date-head span,
+.red-date-note {
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--ink-3);
+}
+.red-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.red-date-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.red-date-part {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.red-date-part-label {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.red-month-selects {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.12fr) 1px minmax(0, 0.88fr);
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px 0 9px;
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.red-month-selects > svg {
+  flex: none;
+  margin-right: 2px;
+  color: var(--ink-4);
+}
+.red-month-selects.is-disabled {
+  background: var(--surface-inset);
+}
+.red-month-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+.red-month-selects .sel {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 32px;
+  padding-inline: 6px;
+  justify-content: space-between;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+}
+.red-month-selects .sel:hover,
+.red-month-selects .sel[data-state="open"] {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.red-month-selects .sel:disabled {
+  color: var(--ink-4);
+  background: transparent;
+  cursor: not-allowed;
+}
+.menu.red-date-select-menu {
+  width: max-content;
+  min-width: 128px;
+  white-space: nowrap;
+  max-height: min(320px, var(--radix-dropdown-menu-content-available-height, 320px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.red-date-present {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.red-date-error {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--red-text);
+}
+.red-date-note {
+  margin: 0;
+  padding: var(--s2);
+  overflow-wrap: anywhere;
+  background: var(--surface-inset);
+  border-radius: var(--r-8);
+}
+.red-date-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.red-date-actions-start {
+  flex: 1;
+}
+
+@media (max-width: 520px) {
+  .red-date-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----------------------------------------------------------------- 模块正文 ---
+   没有条目的模块（「其他」「专业技能」「自我评价」这类）正文原来沿用「左边一列
+   标签、右边控件」的排法，于是它的左边缘比同一列上面的条目卡右移了 72 像素加一个
+   间距——同一列里两块东西对不齐，眼睛扫不到一条稳的左边线。
+
+   模块名已经写着「其他」，正文再挂一个「内容」标签是同一件事说两遍，既占掉一列
+   又把整块顶得很宽。所以正文自己占满整行，左边缘与条目卡完全一致；标签留给读屏
+   软件，屏幕上不显示。 */
+.red .red-mod > .red-field {
+  display: block;
+  min-width: 0;
+}
+.red .red-mod > .red-field > .red-l {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   基本信息：232 像素换行网格、常驻候选标签、照片动作
+   ----------------------------------------------------------------------------
+   姓名、联系方式、动态字段各自从卡片左边缘起一张同规格网格。这样既保留
+   232 像素固定格与自动换行，也让三个数据块、候选标签和下面的条目卡共用一条
+   左边线。上面的无条目模块正文规则也属于这条左边线，不要拆回 72 像素标签列。
+   ============================================================================ */
+
+.red .red-fieldgrid,
+.red .red-contactset,
+.red .red-fields-basic,
+.red .red-intent-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  width: 100%;
+  min-width: 0;
+}
+.red .red-basic-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+.red .red-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.red .red-subgroup + .red-subgroup {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.red .red-subgroup-title {
+  margin: 0;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-ui);
+  color: var(--ink-3);
+}
+.red .red-profilefield,
+.red .red-contactfield,
+.red .red-fieldrow,
+.red .red-photo {
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.red .red-profilefield,
+.red .red-contactfield,
+.red .red-fieldrow > .red-profilefield {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.red .red-profilefield .red-in,
+.red .red-contactfield .red-in,
+.red .red-fieldrow .red-in {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px var(--s3);
+  box-sizing: border-box;
+}
+
+/* 固定枚举和带建议的自由输入都复用产品级 Select/Combobox。浏览器原生 select
+   与 datalist 会展开 macOS/Chrome 自己的巨大菜单，既不能控制宽高与滚动，也会把
+   中英文历史地址混在建议里；这里保持与文本输入同一几何，但菜单走 Portal，不会被
+   编辑列或 A4 预览裁掉。 */
+.red .red-profilefield .sel,
+.red .red-fieldrow .sel {
+  width: 100%;
+  max-width: none;
+  height: 40px;
+  padding-inline: var(--s3) var(--s2);
+  justify-content: space-between;
+  text-align: left;
+}
+.red .red-fl {
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--ink-3);
+}
+
+/* 联系方式和动态字段各自占满外层一行，再从同一个 x 起点换行。 */
+.red .red-contactset.is-identity {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.red .red-contactset:empty {
+  display: none;
+}
+.red .red-contactfield.is-other {
+  grid-column: 1 / -1;
+  width: auto;
+}
+.red .red-contacthint {
+  font-size: var(--t-2xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-2);
+}
+
+.red .red-fieldrow {
+  position: relative;
+  display: block;
+}
+.red .red-fieldrow > .red-profilefield {
+  min-width: 0;
+}
+.red .red-field-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-3);
+  border-radius: var(--r-6);
+}
+.red .red-field-clear:hover {
+  color: var(--red-text);
+  background: var(--red-weak);
+}
+.red .red-field-clear:focus-visible {
+  box-shadow: var(--ring);
+}
+
+/* 头像也是一个普通字段：有标签、有与输入框同高的入口，不再把 24px 大图标漂在
+   表单中间。上传后才展开照片预览与更换/删除操作。 */
+.red .red-photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 0;
+  padding-left: 0;
+}
+.red .red-photo-current {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.red .red-photo .red-photo-img {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: var(--r-4);
+}
+.red .red-photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  margin-left: var(--s3);
+}
+.red .red-photo-action {
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+}
+.red .red-photo-action + .red-photo-action {
+  margin-top: 0;
+}
+.red .red-photo-action:hover {
+  color: var(--signal-text);
+}
+.red .red-photo-action:focus-visible {
+  border-radius: var(--r-4);
+  box-shadow: var(--ring);
+}
+.red .red-photo-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  width: 88px;
+  height: 88px;
+  padding: var(--s2);
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.red .red-photo-add svg {
+  width: 20px;
+  height: 20px;
+}
+.red .red-photo-add:hover {
+  color: var(--signal-text);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.red .red-photo-add:focus-visible {
+  box-shadow: var(--ring);
+}
+
+.red .red-field-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  width: 100%;
+  min-width: 0;
+}
+.red .red-fieldtag,
+.red .red-field-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--s3);
+  max-width: 100%;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease);
+}
+.red .red-fieldtag:hover,
+.red .red-field-add:hover,
+.red .red-field-add[data-state="open"] {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.red .red-fieldtag:focus-visible,
+.red .red-field-add:focus-visible {
+  box-shadow: var(--ring);
+}
+.red .red-field-add > svg:last-child {
+  margin-left: var(--s1);
+  color: var(--ink-3);
+}
+.red-field-add-menu {
+  min-width: 220px;
+  max-height: min(360px, calc(100dvh - 32px));
+  overflow-y: auto;
+}
+.red .red-fields-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+
+/* ============================================================================
+   5:6 照片裁剪器。内容是固定比例画布，外壳只负责弹层与窄屏退路。
+   ============================================================================ */
+
+.avatar-crop {
+  position: fixed;
+  z-index: var(--z-modal);
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: var(--s4);
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--r-16);
+  box-shadow: var(--shadow-xl);
+  transform: translate(-50%, -50%);
+  animation: dlg-in 180ms var(--ease-out);
+}
+.avatar-crop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.avatar-crop-close {
+  flex: none;
+}
+.avatar-crop-help {
+  max-width: 60ch;
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  color: var(--ink-2);
+}
+.avatar-crop-stage {
+  position: relative;
+  width: min(320px, 100%);
+  aspect-ratio: 5 / 6;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #171816;
+  border-radius: var(--r-8);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.avatar-crop-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.avatar-crop-canvas:active {
+  cursor: grabbing;
+}
+.avatar-crop-canvas:focus-visible {
+  box-shadow: inset var(--ring);
+  outline: none;
+}
+.avatar-crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.avatar-crop-grid::before,
+.avatar-crop-grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.avatar-crop-grid::before {
+  inset: 0 33.333%;
+  border-right: 1px solid rgba(255, 255, 255, 0.55);
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+}
+.avatar-crop-grid::after {
+  inset: 33.333% 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+}
+.avatar-crop-safe {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.28);
+  transform: translateY(-50%);
+}
+.avatar-crop-safe.is-circle {
+  border-radius: 50%;
+}
+.avatar-crop-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: var(--t-sm);
+  color: white;
+  transform: translate(-50%, -50%);
+}
+.avatar-crop-zoom {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: center;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.avatar-crop-zoom input {
+  width: 100%;
+  accent-color: var(--signal);
+}
+.avatar-crop-error {
+  font-size: var(--t-sm);
+  color: var(--red-text);
+}
+.avatar-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+@media (max-width: 560px) {
+  .red .red-profilefield,
+  .red .red-contactfield,
+  .red .red-contactfield.is-other,
+  .red .red-fieldrow,
+  .red .red-photo {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .avatar-crop {
+    gap: var(--s2);
+    padding: var(--s3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-crop {
+    animation: none;
+  }
+}

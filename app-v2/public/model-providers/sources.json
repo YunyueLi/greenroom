@@ -1,0 +1,125 @@
+{
+  "source": "https://github.com/lobehub/lobe-icons",
+  "commit": "329f378cbd1a88f45b60cd096b9111ce16f3ea39",
+  "retrievedAt": "2026-09-29T08:19:07.811945+00:00",
+  "licenseFile": "LICENSE-lobe-icons",
+  "licenseUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/LICENSE",
+  "assets": [
+    {
+      "file": "deepseek.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/deepseek-color.svg",
+      "sha256": "deba5f98a5c1796e20fcac3149bcd7eb8a32f0bdd04d048819400b1f28bd1439",
+      "bytes": 2164
+    },
+    {
+      "file": "kimi.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/kimi.svg",
+      "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b",
+      "bytes": 786
+    },
+    {
+      "file": "openrouter.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/openrouter.svg",
+      "sha256": "ae671cc83de9bd45db97a47ed5e38a4e1bd9f93a12be495ba4b4f8b284026bca",
+      "bytes": 382
+    },
+    {
+      "file": "anthropic.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/anthropic.svg",
+      "sha256": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+      "bytes": 368,
+      "retrievedAt": "2026-09-29T08:34:22.111753+00:00"
+    },
+    {
+      "file": "gemini.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/gemini-color.svg",
+      "sha256": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602",
+      "bytes": 2836,
+      "retrievedAt": "2026-09-29T14:15:39.765765+00:00"
+    },
+    {
+      "file": "qwen.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/qwen-color.svg",
+      "sha256": "77f5768c66d08ce1d3d14e73373975c1bc0454be88c81523ddd0ffd7e2974029",
+      "bytes": 2044,
+      "retrievedAt": "2026-09-29T14:15:39.408794+00:00"
+    },
+    {
+      "file": "glm.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/zhipu-color.svg",
+      "sha256": "8174e65ff71647d5c705c920c953a82bd723d9e3e42887bdd4ffc9dfe51207a0",
+      "bytes": 3597,
+      "retrievedAt": "2026-09-29T14:15:39.722189+00:00"
+    },
+    {
+      "file": "doubao.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/doubao-color.svg",
+      "sha256": "3cd31ba03ae44b8c29561597a3b863809efecb13fcdfd08407a086df86a69b55",
+      "bytes": 1153,
+      "retrievedAt": "2026-09-29T14:15:39.524846+00:00"
+    },
+    {
+      "file": "minimax.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/minimax-color.svg",
+      "sha256": "7f7187fa6d9b341ac5f22f6c5a970523afb439dc45566d64eb4f4b9b604d6b01",
+      "bytes": 1570,
+      "retrievedAt": "2026-09-29T14:15:40.030656+00:00"
+    },
+    {
+      "file": "claude.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/claude-color.svg",
+      "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364",
+      "bytes": 1696,
+      "retrievedAt": "2026-10-28T22:39:59.026999+00:00"
+    },
+    {
+      "file": "openai.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/openai.svg",
+      "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+      "bytes": 1687,
+      "retrievedAt": "2026-10-28T22:39:59.128329+00:00"
+    },
+    {
+      "file": "grok.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/grok.svg",
+      "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95",
+      "bytes": 756,
+      "retrievedAt": "2026-10-28T22:39:58.989278+00:00"
+    },
+    {
+      "file": "mistral.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/mistral-color.svg",
+      "sha256": "722f74b289d95486b43662fe24fa883b333701296f618406cd0ed502299170b6",
+      "bytes": 655,
+      "retrievedAt": "2026-10-28T22:39:59.012422+00:00"
+    },
+    {
+      "file": "groq.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/groq.svg",
+      "sha256": "078d5cf6e7a54905040c15ddacf5ea33c13042fe7739e820cedc2096e4406651",
+      "bytes": 568,
+      "retrievedAt": "2026-10-28T22:39:59.022412+00:00"
+    },
+    {
+      "file": "together.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/together-color.svg",
+      "sha256": "27ccaf118a431c386b88418a34a4346afd9638dde10e3f2295db2eec1fa5898a",
+      "bytes": 582,
+      "retrievedAt": "2026-10-28T22:39:59.036167+00:00"
+    },
+    {
+      "file": "siliconflow.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/siliconcloud-color.svg",
+      "sha256": "a02d8d7ccb81739fbc720e2e5daaf149013dd5088605dc2dce1b71df0784d424",
+      "bytes": 520,
+      "retrievedAt": "2026-10-28T22:39:59.909064+00:00"
+    },
+    {
+      "file": "nvidia.svg",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/329f378cbd1a88f45b60cd096b9111ce16f3ea39/packages/static-svg/icons/nvidia-color.svg",
+      "sha256": "8c941e4eb8b782eccaaea1240c059d20be33ab8eda28d7c9ed9b53ac802fe683",
+      "bytes": 1025,
+      "retrievedAt": "2026-10-28T22:40:00.077899+00:00"
+    }
+  ]
+}

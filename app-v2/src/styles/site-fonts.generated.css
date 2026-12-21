@@ -1,0 +1,36 @@
+/* 由 scripts/build-fonts.mjs 生成，不要手改。改中文文案之后重跑那个脚本。
+   ----------------------------------------------------------------------------
+   这三支只服务官网那几页（落地页、订阅页、开通页，以及静态渲染的法务页与使用手册）。
+   应用内的材料工作室要排任意用户文本，仍旧引 @fontsource 的整套切片，不走这里。
+
+   地址是 /fonts/… 的绝对路径：同一份声明既被打包进应用的样式，也被
+   scripts/build-legal.mjs 内联进静态页，两处都从站点根取同一个文件。 */
+
+@font-face {
+  font-family: "EB Garamond Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url("/fonts/eb-garamond-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Site Serif SC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/serif-sc-400.woff2") format("woff2");
+}
+
+/* 加粗只有文档正文的 **强调** 用得到，所以这一支的语料只有那些片段，并把覆盖范围
+   写在 unicode-range 里。万一有字漏在外面，浏览器会退到上面那支 400 —— 同一副字面，
+   最坏是不加粗（font-synthesis 关着，不会画假粗），不会换成系统宋体。 */
+@font-face {
+  font-family: "Site Serif SC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/serif-sc-600.woff2") format("woff2");
+  unicode-range: U+0020-007E,U+00A5,U+3001-3002,U+4E00,U+4E0A-4E0B,U+4E0D-4E0E,U+4E24,U+4E2D,U+4E3A,U+4E8C,U+4E91,U+4EAB,U+4ECD,U+4ED8,U+4EE4,U+4EF6,U+4F1A,U+4F46,U+4F53,U+4F55,U+4F59,U+4F5C,U+4F7F,U+4FDD,U+4FE1,U+4FEE,U+504F,U+50CF,U+5145,U+5165,U+5168,U+5185,U+5199,U+51C6,U+51FA,U+5206,U+5220,U+5230,U+5237,U+52A0-52A1,U+52A8,U+52B1,U+5305,U+533A,U+5355,U+5386,U+53CD,U+53D1,U+53D6,U+53E3,U+53E6,U+53EA,U+53EF-53F0,U+53F7,U+5408,U+540C,U+540E,U+5417,U+542C,U+54EA,U+5668,U+56DE,U+56FE,U+5728,U+578B,U+586B,U+5883,U+58F0,U+5904,U+5907,U+5916,U+5929,U+5931,U+5956,U+597D,U+5982,U+59CB,U+5B58,U+5B63,U+5B66,U+5B89,U+5B9E,U+5BA1,U+5BB9,U+5BC6,U+5BF9,U+5BFC,U+5C1A,U+5C4F,U+5C55,U+5DE5,U+5DF2,U+5E26,U+5E74,U+5E94,U+5EFA,U+5F00,U+5F0F,U+5F55,U+5FD8,U+600E,U+6025,U+606F,U+6210,U+6216,U+6267,U+6269,U+626B,U+62DB,U+62DF,U+6301,U+636E,U+63A5,U+63CF-63D0,U+64A4,U+652F,U+6536,U+6539,U+653E,U+6548,U+6570,U+6599,U+65AD,U+65B0,U+65B9,U+65E0,U+65E5,U+65F6,U+6682,U+66F4,U+6700,U+6708-6709,U+670D,U+671F,U+672A,U+672C,U+673A,U+6743,U+6750,U+679C,U+67E5,U+6821,U+6837-6838,U+683C,U+6A21,U+6B3E,U+6B63,U+6B65,U+6CA1,U+6CB9,U+6CD5,U+6CE8,U+6D4F,U+6D88,U+6E20,U+7406,U+751F,U+7528,U+7535,U+767B,U+7684,U+76CA,U+770B,U+7801,U+793A,U+7A3F,U+7A7A,U+7ACB,U+7AEF,U+7B26,U+7B2C,U+7B54,U+7B80,U+7CFB,U+7ECF,U+7ED3,U+7EED,U+8005,U+8017,U+8054,U+8111,U+81EA,U+8349,U+8425,U+884C,U+8865,U+8868,U+88C5,U+8981,U+89C8,U+89E6,U+8BA2,U+8BB0,U+8BBE-8BBF,U+8BC1,U+8BCD,U+8BD5,U+8BED,U+8BF7,U+8BFB,U+8D25-8D26,U+8D44,U+8DB3,U+8DE8,U+8F6C,U+8FC7,U+8FD0,U+8FDB,U+8FDE,U+9000,U+901A,U+9053,U+9080,U+90AE,U+91CC,U+91CF,U+94FE,U+9500,U+95EE,U+95F4,U+9605,U+9664,U+9700,U+9762,U+97F3,U+9875,U+9884,U+9898,U+989D,U+9988,U+9A8C,U+FF08-FF09,U+FF0C,U+FF1F;
+}

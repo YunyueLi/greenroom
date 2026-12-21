@@ -1,0 +1,11 @@
+.byok-preview-footer { display: flex; align-items: center; gap: var(--s3); justify-content: space-between; margin-top: var(--s6); padding-top: var(--s3); color: var(--ink-3); font-size: var(--t-2xs); }
+.byok-preview-footer>details { position: relative; }
+.byok-preview-footer>details>summary { display: flex; cursor: pointer; padding: var(--s1); }
+.byok-preview-controls { position: absolute; right: 0; bottom: 32px; display: flex; flex-wrap: wrap; width: 260px; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-8); background: var(--surface); box-shadow: var(--shadow-md); z-index: 3; }
+.byok-preview-controls>label { width: 100%; }
+.byok-preview-controls .dlg-input { width: 100%; margin-top: var(--s1); }
+
+
+.settings-preview-shell { min-height: 100dvh; background: var(--bg); }
+.settings-preview-background { padding: var(--s5); display: flex; align-items: center; justify-content: space-between; color: var(--ink-3); }
+.settings-preview-shell .set-page { min-height: 100dvh; }

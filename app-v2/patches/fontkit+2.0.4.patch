@@ -1,0 +1,52 @@
+diff --git a/node_modules/fontkit/dist/browser-module.mjs b/node_modules/fontkit/dist/browser-module.mjs
+index 4d0a389..60d0e20 100644
+--- a/node_modules/fontkit/dist/browser-module.mjs
++++ b/node_modules/fontkit/dist/browser-module.mjs
+@@ -12115,7 +12115,7 @@ class $807e58506be70005$export$2e2bcd8739ae039 {
+         };
+         let size = $807e58506be70005$var$Glyf.size(glyf);
+         let tail = 4 - size % 4;
+-        let stream = new $6uUbQ$EncodeStream(size + tail);
++        let stream = new $6uUbQ$EncodeStream(new Uint8Array(size + tail));
+         $807e58506be70005$var$Glyf.encode(stream, glyf);
+         // Align to 4-byte length
+         if (tail !== 0) stream.fill(0, tail);
+diff --git a/node_modules/fontkit/dist/browser.cjs b/node_modules/fontkit/dist/browser.cjs
+index a5fa901..05f936b 100644
+--- a/node_modules/fontkit/dist/browser.cjs
++++ b/node_modules/fontkit/dist/browser.cjs
+@@ -12132,7 +12132,7 @@ class $2784eedf0b35a048$export$2e2bcd8739ae039 {
+         };
+         let size = $2784eedf0b35a048$var$Glyf.size(glyf);
+         let tail = 4 - size % 4;
+-        let stream = new $gfJaN$restructure.EncodeStream(size + tail);
++        let stream = new $gfJaN$restructure.EncodeStream(new Uint8Array(size + tail));
+         $2784eedf0b35a048$var$Glyf.encode(stream, glyf);
+         // Align to 4-byte length
+         if (tail !== 0) stream.fill(0, tail);
+diff --git a/node_modules/fontkit/dist/main.cjs b/node_modules/fontkit/dist/main.cjs
+index 851b2d2..6e7df52 100644
+--- a/node_modules/fontkit/dist/main.cjs
++++ b/node_modules/fontkit/dist/main.cjs
+@@ -12153,7 +12153,7 @@ class $2784eedf0b35a048$export$2e2bcd8739ae039 {
+         };
+         let size = $2784eedf0b35a048$var$Glyf.size(glyf);
+         let tail = 4 - size % 4;
+-        let stream = new $elh9A$restructure.EncodeStream(size + tail);
++        let stream = new $elh9A$restructure.EncodeStream(new Uint8Array(size + tail));
+         $2784eedf0b35a048$var$Glyf.encode(stream, glyf);
+         // Align to 4-byte length
+         if (tail !== 0) stream.fill(0, tail);
+diff --git a/node_modules/fontkit/dist/module.mjs b/node_modules/fontkit/dist/module.mjs
+index fde88fc..1ee9583 100644
+--- a/node_modules/fontkit/dist/module.mjs
++++ b/node_modules/fontkit/dist/module.mjs
+@@ -12136,7 +12136,7 @@ class $807e58506be70005$export$2e2bcd8739ae039 {
+         };
+         let size = $807e58506be70005$var$Glyf.size(glyf);
+         let tail = 4 - size % 4;
+-        let stream = new $52ZIf$EncodeStream(size + tail);
++        let stream = new $52ZIf$EncodeStream(new Uint8Array(size + tail));
+         $807e58506be70005$var$Glyf.encode(stream, glyf);
+         // Align to 4-byte length
+         if (tail !== 0) stream.fill(0, tail);

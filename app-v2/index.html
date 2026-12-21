@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Greenroom — AI 求职作战系统</title>
+    <meta
+      name="description"
+      content="Greenroom 是贯穿求职全程的 AI 工作台，帮助你发现更合适的岗位、准备更有说服力的材料，并通过模拟面试、实时辅助与复盘持续提升。"
+    />
+    <!-- 分享出去时的预览卡。域名写死是因为这份构建只发到这一个地址（见 DEPLOYMENT.md）。 -->
+    <link rel="canonical" href="https://greenroom.ungetsu.net/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://greenroom.ungetsu.net/" />
+    <meta property="og:site_name" content="Greenroom" />
+    <meta property="og:title" content="Greenroom — AI 求职作战系统" />
+    <meta property="og:description" content="Greenroom 是贯穿求职全程的 AI 工作台，帮助你发现更合适的岗位、准备更有说服力的材料，并通过模拟面试、实时辅助与复盘持续提升。" />
+    <meta property="og:image" content="https://greenroom.ungetsu.net/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Greenroom — AI 求职作战系统" />
+    <meta name="twitter:description" content="Greenroom 是贯穿求职全程的 AI 工作台，帮助你发现更合适的岗位、准备更有说服力的材料，并通过模拟面试、实时辅助与复盘持续提升。" />
+    <meta name="twitter:image" content="https://greenroom.ungetsu.net/og.png" />
+    <!-- 只留一条，值由下面的开机脚本按「偏好 + 系统」定。
+         原来这里是两条按 prefers-color-scheme 分的：地址栏于是永远跟系统走，
+         而页面跟偏好走，偏好和系统不一致时地址栏是深的、页面是亮的。 -->
+    <meta name="theme-color" content="#f6f7f6" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- 开机脚本：首屏画出来之前就把主题定下来。
+         必须是 head/body 里的内联脚本，不能进打包代码 —— 打包代码要等下载和解析，
+         那一段时间里页面已经按默认的浅色画完了，深色用户会先被闪一下白。
+
+         为什么非要在这儿也判一次（AppProvider 里已经有同一套判断）：
+         那个 Provider 只包着应用壳，落地页 / 登录 / 注册 / 定价 / 入职引导五屏在壳
+         外面，从来没人给它们挂 data-theme，深色偏好和系统深色都被忽略。挂在这里
+         等于一处管全站，也顺带补上了刷新时的闪跳。
+
+         判断逻辑与 components/shell/app-context.tsx 的 resolveTheme / applyTheme
+         一致，两边改动要同步（这六行没法共用，它得先于任何模块执行）。 -->
+    <script>
+      (function () {
+        /* 落地页和定价页只有一种长相：styles/landing.css 里 .lp 自带一整套米白纸底的
+           品牌配色（跟母站 ungetsu.net 走），深色下没有对应的一套。这两条地址直接定成
+           浅色，不看偏好——不然深色用户会看到先深一下再翻纸白。
+           同一件事在 screens/Landing.tsx 里用 usePinnedTheme("light") 表达一次，
+           管客户端换页；这里管硬加载。两处改动要同步。 */
+        var FIXED_LIGHT = ["/", "/pricing"];
+        /* /index.html 与 / 是同一页。线上 Cloudflare 给的是后者，本地或直接开文件时
+           是前者 —— 不归一，下面主题与预取两处判断都会落空。 */
+        var path = location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
+
+        /* ------------------------------------------------------------------
+           官网那几页的衬线字体，在这儿就开始取
+           ------------------------------------------------------------------
+           落地页、订阅页、开通页是纸面衬线版式，中文用 /fonts/serif-sc-400.woff2
+           这支专用子集（语料与生成见 scripts/build-fonts.mjs）。字体请求默认要等到
+           有文字真的用这副字面才发出，也就是要等主程序那一串包跑完 —— 改成子集之前
+           线上实测第 2.48 秒才开始要、第 4.45 秒才收完，那两秒里屏幕上是系统宋体，
+           收完一换就是肉眼看到的跳字。
+
+           这里用脚本按地址发预取，没有写成 head 里的静态标签：这份 index.html 同时
+           服务应用内所有页面，应用界面通篇系统黑体，不该为它多下 320 KB。静态渲染的
+           法务页与使用手册各有自己的 HTML，那两族的预取标签由 scripts/build-legal.mjs
+           直接写死在它们的 head 里。
+
+           这整段脚本挂在 head 末尾，就是为了让预取早于样式表里那副字面被用到。 */
+        var PAPER = ["/", "/pricing", "/activate"];
+        if (PAPER.indexOf(path) >= 0) {
+          ["/fonts/serif-sc-400.woff2", "/fonts/eb-garamond-latin.woff2"].forEach(function (href) {
+            var l = document.createElement("link");
+            l.rel = "preload";
+            l.as = "font";
+            l.type = "font/woff2";
+            l.crossOrigin = "anonymous";
+            l.href = href;
+            document.head.appendChild(l);
+          });
+        }
+
+        try {
+          var dark = false;
+          if (FIXED_LIGHT.indexOf(path) < 0) {
+            var pref = "system";
+            var raw = localStorage.getItem("gr_prefs");
+            if (raw) {
+              var p = JSON.parse(raw);
+              if (p && (p.theme === "dark" || p.theme === "light" || p.theme === "system")) pref = p.theme;
+            }
+            dark =
+              pref === "dark" ||
+              (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          }
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#0c0f0e" : "#f6f7f6");
+        } catch (e) {
+          /* 无痕模式读不到 localStorage、JSON 坏了：留给下面的 React 去挂，
+             最坏情况是浅色，不该因为读不到偏好就白屏 */
+        }
+
+        /* ------------------------------------------------------------------
+           预渲染的那一段只给不执行脚本的抓取器看
+           ------------------------------------------------------------------
+           发布时 scripts/build-seo.mjs 会把对外几页的正文预渲染进 #root（V2 是客户端
+           渲染，爬虫本来读到的是空壳，说明见那个文件）。这一段的唯一读者是不执行脚本
+           的抓取器：搜索引擎的首轮抓取，以及 GPTBot、ClaudeBot 这些完全不跑 JS 的。
+
+           浏览器不需要它。React 起来会把 #root 清空重画，画的是同一篇内容的正式版式。
+           而在它起来之前，屏幕上会先出现这一段的朴素排版，然后被换掉——同一篇文案，
+           两种长相，先后闪一下。实测（headless Chrome 逐帧）：18 毫秒出朴素正文，
+           30 毫秒被清空，317 毫秒才出正式落地页。用户看到的就是这一下。
+
+           所以只要脚本跑起来了就把它收起来，不再分地址、不再分是否被嵌：
+           · 脚本能跑 → React 一定会把正文画出来，这一段是多余的，收起来。
+           · 脚本不跑（抓取器、关了 JS）→ 这段旗子立不起来，正文原样留在页面上。
+
+           收起来靠的是 build-seo.mjs 注入的那条 CSS。旗子必须在 #root 被解析之前挂上：
+           那一段还没进 DOM，脚本删不掉它，只能先立旗子让 CSS 接住。 */
+        document.documentElement.setAttribute("data-prerender-off", "1");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

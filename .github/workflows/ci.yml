@@ -1,0 +1,144 @@
+# PR 门禁只启动一个任务；每一步默认 success()，失败后只收集诊断，不再跑业务测试。
+# 配置与文档只跑策略/语法检查，手动触发仍可运行全套。
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: all-checks
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Validate and select checks
+        id: scope
+        uses: ./.github/actions/ci-plan
+
+      - name: 安装前端测试依赖
+        if: steps.scope.outputs.app == 'true'
+        run: |
+          npm ci --ignore-scripts --prefix app-v2
+          npm rebuild --prefix app-v2 esbuild
+          npm --prefix app-v2 run postinstall
+
+      - name: 安装 Worker 测试依赖
+        if: steps.scope.outputs.worker == 'true'
+        run: |
+          npm ci --ignore-scripts --prefix worker
+          npm rebuild --prefix worker esbuild workerd
+
+      - name: 验证认证与云端资料服务
+        if: steps.scope.outputs.worker == 'true'
+        run: |
+          npm ci --prefix auth-worker
+          npm --prefix auth-worker run types
+          npm --prefix auth-worker test
+
+      - name: 简历字体与 PDF 成品回归
+        if: steps.scope.outputs.pdf == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          npm --prefix app-v2 run dev -- --host 127.0.0.1 --port 5348 --strictPort >/tmp/greenroom-pdf-dev.log 2>&1 &
+          dev_pid=$!
+          trap 'kill "$dev_pid" 2>/dev/null || true' EXIT
+          for i in 1 2 3 4 5 6 7 8; do
+            kill -0 "$dev_pid" || { cat /tmp/greenroom-pdf-dev.log; exit 1; }
+            curl -fsS http://127.0.0.1:5348/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5348/ >/dev/null || { cat /tmp/greenroom-pdf-dev.log; exit 1; }
+          npm --prefix app-v2 run check:resume:pdf-fonts -- --base http://127.0.0.1:5348 --out ../reports/pdf-fonts
+          npm --prefix app-v2 run check:resume:pdf -- --base http://127.0.0.1:5348 --out ../reports/pdf-standard
+          node scripts/check-studio-performance.mjs
+
+      - name: 构建发布产物与构建卡口
+        if: steps.scope.outputs.build == 'true'
+        # PR 不读取生产 secret，但发布产物卡口必须验证“构建期认证配置确实被注入”。
+        # 使用不可访问真实项目的公开占位值：既覆盖配置链路，也不会接触线上数据。
+        env:
+          VITE_CLOUD_AUTH_URL: https://greenroom-api.ungetsu.net
+          VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+        run: |
+          bash scripts/build-pages.sh
+          node scripts/package-artifact.mjs release dist/ci-greenroom-bundle.zip
+          du -sh dist/pages
+          find dist/pages -maxdepth 1 -type f | sort
+          if find dist/pages -type d \( -name remediation -o -name runbooks \) -print -quit | grep -q .; then
+            echo "::error::发布产物里出现了内部整改文档"
+            exit 1
+          fi
+          if [ -e dist/pages/security ]; then
+            echo "::error::发布产物里出现了 security/"
+            exit 1
+          fi
+
+      - name: 纯逻辑、提示词与产物边界测试
+        if: steps.scope.outputs.unit == 'true'
+        run: npm run test:unit
+
+      - name: 共享组件交互与响应式回归
+        if: steps.scope.outputs.ui == 'true'
+        run: |
+          npm --prefix app-v2 run check:ui -- --shots
+          node scripts/check-ui-catalog.mjs
+          node scripts/check-mock-interaction.mjs
+
+      - name: 安装跨浏览器验收引擎
+        if: steps.scope.outputs.ui == 'true'
+        run: node app-v2/node_modules/playwright/cli.js install --with-deps firefox webkit
+
+      - name: 组件无障碍与跨浏览器回归
+        if: steps.scope.outputs.ui == 'true'
+        run: npm --prefix app-v2 run check:ui:a11y
+
+      - name: Worker integration 测试与生成链路
+        if: steps.scope.outputs.worker == 'true'
+        run: |
+          mkdir -p reports
+          npm --prefix worker run test:integration -- --reporter=default --reporter=junit --outputFile=../reports/integration.xml
+          node scripts/check-gen.mjs
+
+      - name: Worker security 测试
+        if: steps.scope.outputs.worker == 'true'
+        run: npm --prefix worker run test:security -- --reporter=default --reporter=junit --outputFile=../reports/security.xml
+
+      - name: Worker concurrency 测试
+        if: steps.scope.outputs.worker == 'true'
+        run: npm --prefix worker run test:concurrency -- --reporter=default --reporter=junit --outputFile=../reports/concurrency.xml
+
+      # reports/ 还包含字体回归生成的 PDF 和截图；日常只留机器可读的结果。
+      - name: 上传轻量测试报告
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: worker-tests
+          path: |
+            reports/**/*.xml
+            reports/**/*.json
+          if-no-files-found: ignore
+          retention-days: 3
+
+      # 测试失败才保留完整 PDF、截图和中间文件，供排错下载。
+      - name: 上传失败诊断文件
+        if: ${{ failure() && !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-failure-diagnostics
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 1

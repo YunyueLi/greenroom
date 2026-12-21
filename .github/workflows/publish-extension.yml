@@ -1,0 +1,113 @@
+name: Publish extension
+
+# 把浏览器扩展发到 Chrome 应用商店。
+#
+# 为什么要有这条流水线：上架只是第一步，真正折磨人的是之后每一次更新。商店后台那一页
+# 浏览器不许任何扩展读写，所以没法用浏览器自动化去点它——只能走商店的 API。走通之后，
+# 发新版就是「改 extension/manifest.json 的版本号 → 打一个 ext-v* 的 tag」，没有人再需要
+# 打开那个后台，用户那边由浏览器自己更新。
+#
+# 不挂在推 main 上：把新版本推给所有用户是不可撤销的对外动作，必须有人明确发起。
+# 所以只认两种触发——打 tag，或者在 Actions 页面手动点。
+#
+# 五个仓库密钥要先配好（怎么拿见 docs/extension-store.md）：
+#   CWS_ITEM_ID / CWS_PUBLISHER_ID / CWS_CLIENT_ID / CWS_CLIENT_SECRET / CWS_REFRESH_TOKEN
+
+on:
+  push:
+    tags: ['ext-v*']
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: '只上传到草稿，不提交审核'
+        type: boolean
+        default: false
+      replace_pending:
+        description: '撤回仍在审核的旧版，改发当前 main 版本'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app-v2/package-lock.json
+
+      # 装依赖，因为下面那两道卡口要用 app-v2 里的 puppeteer-core 和 esbuild。
+      # 这条流水线不构建站点，所以没有 build-pages.sh 顺手把依赖装上——少了这一步，
+      # 两道卡口会在 import 那一行就挂掉，而不是真的跑过一遍。
+      - name: 装依赖
+        working-directory: app-v2
+        run: npm ci
+
+      # 密钥没配齐就早点说清楚。不然会走到 API 那一步再报一句看不懂的 401。
+      - name: 检查密钥配齐没有
+        env:
+          CWS_ITEM_ID: ${{ secrets.CWS_ITEM_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          missing=""
+          for k in CWS_ITEM_ID CWS_PUBLISHER_ID CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN; do
+            [ -n "$(eval echo \$$k)" ] || missing="$missing $k"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::仓库密钥缺这几项：$missing。配法见 docs/extension-store.md 的「让以后的更新自动发」。"
+            exit 1
+          fi
+          echo "密钥齐了。"
+
+      # tag 上的版本号要和 manifest 对得上。对不上多半是打 tag 前忘了改版本号，
+      # 那样传上去的包会被商店判成「版本没变」直接拒收，而且报错很含糊。
+      - name: 版本号与 tag 对账
+        if: startsWith(github.ref, 'refs/tags/ext-v')
+        run: |
+          tag="${GITHUB_REF#refs/tags/ext-v}"
+          man=$(node -p "require('./extension/manifest.json').version")
+          if [ "$tag" != "$man" ]; then
+            echo "::error::tag 是 ext-v$tag，manifest 里却是 $man。先改 extension/manifest.json 的版本号，再重新打 tag。"
+            exit 1
+          fi
+          echo "版本号对上了：$man"
+
+      # 发出去之前先过一遍那两道卡口。发到商店是不可撤销的，退化的代码进了商店，
+      # 用户拿到的就是坏的，而且要等下一次审核才换得掉。
+      # 这一道要真开一个 Chrome。GitHub 的 ubuntu 运行器自带 google-chrome-stable，
+      # 脚本按路径自己找得到；换了运行器镜像就要用 CHROME_PATH 指一下。
+      - name: 代填两只手还准不准
+        run: node scripts/check-apply-agent.mjs
+
+      - name: 代填那条循环还对不对
+        run: node scripts/check-apply-flow.mjs
+
+      # 防止扩展发布只过动作夹具，却把“动作后验证、停滞熔断、登录回交”这些
+      # browser-use 调研得出的生产基线拆散。研究、实现和回归必须一起前进。
+      - name: 浏览器助手基线还完整不完整
+        run: node scripts/check-browser-assistant-baseline.mjs
+
+      - name: 岗位读取与扩展协议回归
+        run: node scripts/check-job-import.mjs
+
+      - name: 发布
+        env:
+          CWS_ITEM_ID: ${{ secrets.CWS_ITEM_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          args=()
+          [ "${{ inputs.draft }}" = "true" ] && args+=(--draft)
+          [ "${{ inputs.replace_pending }}" = "true" ] && args+=(--replace-pending)
+          node scripts/publish-extension.mjs "${args[@]}"

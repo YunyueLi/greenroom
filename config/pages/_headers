@@ -1,0 +1,76 @@
+# 带哈希名的构建产物可以永久缓存；入口文件每次都要回源问一次，不然发了新版本，
+# 浏览器还拿着旧首页去要已经不存在的那批文件。
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(self), payment=(self), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'sha256-xr2uFH6P47fVmo1lss5BmUNKS8jOq1pHxPib0Fzpo3M=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https: wss:; frame-src 'self' https://challenges.cloudflare.com; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'none'; upgrade-insecure-requests
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Versioned authentication-email artwork is fetched by Resend and embedded as
+# CID attachments. New artwork uses a new filename instead of replacing bytes.
+/email-art/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+# 首页正文那一份（"/" 改写到它）。跟 index.html 同一类：里面嵌着当次构建的资源名。
+/home.html
+  Cache-Control: no-cache
+
+# 预渲染出来的对外几页跟 index.html 同一类：正文里嵌着当次构建的资源名，
+# 缓存住了就会拿着旧名字去要已经不存在的文件。
+#
+# 两种写法都列一遍：规则是按请求地址匹配的，而这几页真正被请求的是不带后缀的
+# 那一个（Pages 把 /pricing.html 308 去 /pricing），
+# 只写 .html 那条等于没生效。
+/pricing
+  Cache-Control: no-cache
+
+/pricing.html
+  Cache-Control: no-cache
+
+/login
+  Cache-Control: no-cache
+
+/login.html
+  Cache-Control: no-cache
+
+/signup
+  Cache-Control: no-cache
+
+/signup.html
+  Cache-Control: no-cache
+
+# 管理控制台也是 V2 应用入口。旧 admin.html 曾被 Pages 规范化到 /admin，并按静态
+# 文件默认策略在边缘缓存；即使后续删除文件，旧正文仍可能继续命中。两个规则同时覆盖
+# 总览和所有可深链分区，让每次导航都先确认当前入口产物。
+/admin
+  Cache-Control: no-cache
+
+/admin/*
+  Cache-Control: no-cache
+
+# 收录用的三份。改了要能马上被重新读到，边缘不留旧的。
+/robots.txt
+  Cache-Control: no-cache
+
+/sitemap.xml
+  Cache-Control: no-cache
+
+/llms.txt
+  Cache-Control: no-cache
+
+# 浏览器助手的压缩包名字不带哈希，改了扩展还叫同一个名字。不回源问一次，
+# 边缘就会一直发旧的那一份，用户装上的是上一版。
+/greenroom-extension.zip
+  Cache-Control: no-cache

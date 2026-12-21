@@ -1,0 +1,307 @@
+/* ============================================================================
+   匹配度与按岗位重排的面板
+   ----------------------------------------------------------------------------
+   只写这个面板自己的东西。弹窗外壳（.dlg / .dlg-head / .dlg-body）、按钮、
+   FitRing 全是全站已有的控件，这里一个都不重写。
+
+   由 components/ResumeFit.tsx 自己 import 进来：入口挂在哪一屏由主会话决定，
+   组件不该要求它先去 main.tsx 加一行。
+
+   条目行的骨架（图标 + 主体 + 行尾一句）照 .diag-item 那套走——同一个人在诊断和
+   匹配度两处看到的是同一种列表，不必重新学一遍怎么读。
+   ============================================================================ */
+
+.rfit {
+  max-width: 620px;
+}
+/* 岗位名跟在标题后面，比标题淡一档：这一屏在说哪个岗位，是必须的上下文，
+   但它不是标题本身 */
+.rfit-job {
+  margin-left: var(--s2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}
+.rfit-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-height: min(64vh, 620px);
+  overflow-y: auto;
+}
+.rfit-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.rfit-h {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+}
+.rfit-note {
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+.rfit-start {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+/* ---- 分数那一块 ------------------------------------------------------------
+   数字左、依据右。依据永远和数字在同一行视线上——「73%」单独占一屏是这一件事
+   最容易做错的样子。 */
+.rfit-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  background: var(--surface-inset);
+}
+.rfit-sum-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.rfit-sum-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rfit-basis {
+  font-size: var(--t-sm);
+  color: var(--ink);
+}
+.rfit-cap {
+  font-size: var(--t-xs);
+  color: var(--amber-text);
+}
+.rfit-from {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.rfit-top-gap {
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-2);
+}
+.rfit-top-gap-l {
+  margin-right: var(--s2);
+  color: var(--red-text);
+}
+.rfit-unknown {
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  background: var(--surface-inset);
+}
+.rfit-unknown-h {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.rfit-unknown-d {
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+
+/* ---- 硬门槛 ----------------------------------------------------------------
+   三格一条：管什么、要求什么、对不对得上。判不出来的那一档一律灰，不给它颜色——
+   给了色就成了一个结论，而它恰恰是「没有结论」。 */
+.rfit-gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.rfit-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-round);
+  font-size: var(--t-2xs);
+  background: var(--surface);
+}
+.rfit-gate-k {
+  color: var(--ink-3);
+}
+.rfit-gate-need {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+.rfit-gate.is-pass .rfit-gate-s {
+  color: var(--signal-text);
+}
+.rfit-gate.is-fail {
+  border-color: var(--red-line);
+}
+.rfit-gate.is-fail .rfit-gate-s {
+  color: var(--red-text);
+}
+.rfit-gate.is-unknown .rfit-gate-s {
+  color: var(--ink-3);
+}
+
+/* ---- 逐条 ------------------------------------------------------------------ */
+.rfit-list {
+  display: flex;
+  flex-direction: column;
+}
+.rfit-line {
+  display: flex;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.rfit-line:last-child {
+  border-bottom: none;
+}
+.rfit-line-ico {
+  flex: none;
+  display: inline-flex;
+  padding-top: 2px;
+  color: var(--ink-4);
+}
+.rfit-line.is-strong .rfit-line-ico {
+  color: var(--signal-text);
+}
+.rfit-line.is-partial .rfit-line-ico {
+  color: var(--amber-text);
+}
+.rfit-line.is-gap .rfit-line-ico {
+  color: var(--red-text);
+}
+.rfit-line-main {
+  flex: 1;
+  min-width: 0;
+}
+.rfit-line-t {
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+}
+.rfit-line-d {
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+/* 权重标在要求前面，不另开一列：一列只放「必须／重要／加分」三个词，
+   会把每一行都撑宽一截，而它平均只有两个字 */
+.rfit-w {
+  margin-right: 6px;
+  padding: 1px 5px;
+  border-radius: var(--r-4);
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.rfit-w.is-must {
+  color: var(--red-text);
+  background: var(--red-weak);
+}
+.rfit-w.is-strong {
+  color: var(--blue-text);
+  background: var(--blue-weak);
+}
+.rfit-again {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease);
+}
+.rfit-again:hover,
+.rfit-again:focus-visible {
+  color: var(--signal-text);
+}
+
+/* ---- 重排 ------------------------------------------------------------------ */
+.rfit-sort-sum {
+  font-size: var(--t-sm);
+}
+.rfit-moves {
+  display: flex;
+  flex-direction: column;
+}
+.rfit-move {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.rfit-move:last-child {
+  border-bottom: none;
+}
+.rfit-move-ico {
+  flex: none;
+  display: inline-flex;
+  padding-top: 2px;
+  color: var(--signal-text);
+}
+.rfit-move.is-hide .rfit-move-ico {
+  color: var(--ink-4);
+}
+.rfit-move-main {
+  flex: 1;
+  min-width: 0;
+}
+.rfit-move-t {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.rfit-move-d {
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  color: var(--ink-3);
+}
+.rfit-move-delta {
+  flex: none;
+  align-self: center;
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+/* 建议收起的那几条整行压暗：它们是「这一版不露」的，视觉上就该退到后面 */
+.rfit-move.is-hide .rfit-move-t {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-2);
+}
+.rfit-applied {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.rfit-applied-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-sm);
+  color: var(--signal-text);
+}
+
+/* 窄屏：分数那一块的右侧文字换到数字下面，硬门槛一行一条排不下就自己折 */
+@media (max-width: 560px) {
+  .rfit-sum-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .rfit-move-delta {
+    display: none;
+  }
+}

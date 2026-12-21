@@ -1,0 +1,453 @@
+[
+  {
+    "id": "greenhouse",
+    "version": "2026.08.14",
+    "label": {
+      "zh": "Greenhouse 申请表",
+      "en": "Greenhouse application"
+    },
+    "note": "岗位索引里 2,832 家招聘板用的是它。申请表就在岗位页上，不用另跳一页，所以 url 那节只去掉跟踪参数。以下选择器是 2026.08.14 在真实岗位页上逐个核过的：这一版表单的输入框只有 id、没有 name 属性，所以一律按 id 写；整张表一个原生 select 都没有，下拉全是自绘的（那次核对的那张表上有十六个），所以另给了一份 picks（展开、在自己的浮层里选、回读核对），这几个下拉是点选而不是赋值。",
+    "match": {
+      "host": [
+        "greenhouse.io"
+      ]
+    },
+    "url": {
+      "drop": [
+        "gh_src",
+        "gh_jid",
+        "utm_source",
+        "utm_medium",
+        "utm_campaign"
+      ]
+    },
+    "ready": {
+      "any": [
+        "#application-form",
+        "form#application_form",
+        "input#first_name",
+        "#main_fields"
+      ],
+      "timeoutMs": 30000
+    },
+    "blocked": [
+      {
+        "kind": "closed",
+        "when": {
+          "text": "no longer accepting applications"
+        }
+      },
+      {
+        "kind": "no-form",
+        "when": {
+          "text": "job is no longer available"
+        }
+      }
+    ],
+    "fields": [
+      {
+        "want": "name.first",
+        "when": {
+          "sel": [
+            "input#first_name",
+            "input[name='first_name']"
+          ]
+        }
+      },
+      {
+        "want": "name.last",
+        "when": {
+          "sel": [
+            "input#last_name",
+            "input[name='last_name']"
+          ]
+        }
+      },
+      {
+        "want": "email",
+        "when": {
+          "sel": [
+            "input#email",
+            "input[name='email']"
+          ]
+        }
+      },
+      {
+        "want": "phone",
+        "when": {
+          "sel": [
+            "input#phone",
+            "input[name='phone']"
+          ]
+        }
+      },
+      {
+        "want": "location.city",
+        "when": {
+          "sel": [
+            "input#candidate-location",
+            "input[id*='location']"
+          ]
+        }
+      },
+      {
+        "want": "resume.file",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "sel": [
+            "input#resume",
+            "input[id^='resume']"
+          ]
+        }
+      },
+      {
+        "want": "cover.file",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "sel": [
+            "input#cover_letter",
+            "input[id^='cover_letter']"
+          ]
+        }
+      },
+      {
+        "want": "cover.text",
+        "when": {
+          "sel": [
+            "textarea[id*='cover_letter']"
+          ]
+        }
+      },
+      {
+        "want": "demographic.gender",
+        "sensitive": true,
+        "when": {
+          "label": "gender|transgender"
+        }
+      },
+      {
+        "want": "demographic.race",
+        "sensitive": true,
+        "when": {
+          "label": "racial|ethnic|hispanic"
+        }
+      },
+      {
+        "want": "demographic.orientation",
+        "sensitive": true,
+        "when": {
+          "label": "sexual orientation"
+        }
+      },
+      {
+        "want": "demographic.veteran",
+        "sensitive": true,
+        "when": {
+          "label": "veteran"
+        }
+      },
+      {
+        "want": "demographic.disability",
+        "sensitive": true,
+        "when": {
+          "label": "disability|chronic condition"
+        }
+      }
+    ],
+    "submit": {
+      "when": {
+        "sel": [
+          "button[type='submit']",
+          "input[type='submit']",
+          "#submit_app"
+        ],
+        "label": "submit"
+      }
+    },
+    "picks": [
+      {
+        "note": "这一版用的是 react-select：input.select__input 是那个能打字的搜索框，整块下拉包在 .select-shell 里，展开之后菜单 .select__menu 就渲染在同一个盒子里。三者的关系写死在这里，执行器只在盒子内找，够不到提交键。2026.08.14 在真实岗位页上核过：合成事件展得开，菜单是异步渲染的。 回读要带上 multi-value：几道「可多选」的题选完不落在 single-value 上，只看 single-value 会把选上了报成没选上。",
+        "when": {
+          "sel": [
+            "input.select__input",
+            ".select-shell [role='combobox']"
+          ]
+        },
+        "pick": {
+          "box": ".select-shell",
+          "open": ".select__control",
+          "menu": ".select__menu",
+          "option": "[role='option']",
+          "read": ".select__single-value, .select__multi-value__label"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ashby",
+    "version": "2026.08.14",
+    "label": {
+      "zh": "Ashby 申请表",
+      "en": "Ashby application"
+    },
+    "note": "岗位索引里 1,925 家招聘板用的是它。岗位页和申请表是两个网址，所以 url 那节把 /application 接在后面——这一步在别的方案里是「点一下 Apply」，这里改成直接走网址，因为这个执行器没有点击动作。2026.08.14 在真实申请页上核过：整张表没有 <form> 元素，页面上的按钮全写着 type=submit（上传文件、是/否 也在其中），所以提交键必须再对一次标签文字才认得准。",
+    "match": {
+      "host": [
+        "ashbyhq.com"
+      ]
+    },
+    "url": {
+      "append": "/application",
+      "drop": [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "ashby_jid"
+      ]
+    },
+    "ready": {
+      "any": [
+        "input[name='_systemfield_name']",
+        ".ashby-application-form-field-entry",
+        "[data-field-path='_systemfield_email']"
+      ],
+      "timeoutMs": 30000
+    },
+    "blocked": [
+      {
+        "kind": "closed",
+        "when": {
+          "text": "this job is no longer accepting applications"
+        }
+      },
+      {
+        "kind": "no-form",
+        "when": {
+          "text": "job not found"
+        }
+      }
+    ],
+    "fields": [
+      {
+        "want": "name.full",
+        "when": {
+          "sel": [
+            "input[name='_systemfield_name']"
+          ]
+        }
+      },
+      {
+        "want": "email",
+        "when": {
+          "sel": [
+            "input[name='_systemfield_email']"
+          ]
+        }
+      },
+      {
+        "want": "phone",
+        "when": {
+          "sel": [
+            "[data-field-path='_systemfield_phone'] input"
+          ],
+          "type": [
+            "text"
+          ]
+        }
+      },
+      {
+        "want": "phone",
+        "when": {
+          "label": "^phone"
+        }
+      },
+      {
+        "want": "location.city",
+        "when": {
+          "sel": [
+            "[data-field-path='_systemfield_location'] input"
+          ]
+        }
+      },
+      {
+        "want": "resume.autofill",
+        "note": "表单最上面那个「上传简历自动填」的口子。它是把简历丢进对方的解析器，跟我们逐格填是两条路，同时用会互相盖。所以给它一个专门的槽位，网页那边认得出、也就不会往里塞东西。",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "label": "autofill"
+        }
+      },
+      {
+        "want": "resume.file",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "sel": [
+            "input[name='_systemfield_resume']",
+            "[data-field-path='_systemfield_resume'] input"
+          ]
+        }
+      },
+      {
+        "want": "cover.file",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "label": "cover letter"
+        }
+      },
+      {
+        "want": "link.linkedin",
+        "when": {
+          "label": "linkedin"
+        }
+      },
+      {
+        "want": "link.github",
+        "when": {
+          "label": "github"
+        }
+      },
+      {
+        "want": "cover.text",
+        "when": {
+          "type": [
+            "textarea",
+            "richtext"
+          ],
+          "label": "cover letter|求职信"
+        }
+      }
+    ],
+    "submit": {
+      "when": {
+        "sel": [
+          "button[type='submit']",
+          "button"
+        ],
+        "label": "^submit"
+      }
+    },
+    "picks": [
+      {
+        "note": "地点那一格是打字式的：不打字根本没有候选，而且候选浮层挂在页面别处（portal），不在这一格的盒子里。所以用 type 模式 + menuRoot=document，执行器会另加一道 ARIA 硬检查（浮层必须是 listbox、被点的必须是 option）。类名是构建时哈希出来的，会随发布变，所以一个都不写，只认 Ashby 自己的 data-field-path 和标准 ARIA 角色。2026.08.14 在真实申请页上核过。",
+        "when": {
+          "sel": [
+            "[data-field-path] input[role='combobox']"
+          ]
+        },
+        "pick": {
+          "mode": "type",
+          "menuRoot": "document",
+          "box": "[data-field-path]",
+          "open": "",
+          "menu": "[role='listbox']",
+          "option": "[role='option']",
+          "read": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "moka",
+    "version": "2026.08.26",
+    "label": {
+      "zh": "Moka 申请表",
+      "en": "Moka application"
+    },
+    "note": "2026.08.26 在月之暗面两份真实社会招聘申请表逐项核过。Moka 的类名带构建哈希，因此只使用稳定类名前缀和字段 placeholder；字段主体仍由通用识别完成，适配只负责更准确地等待表单就绪和映射常见槽位。",
+    "match": {
+      "host": [
+        "mokahr.com"
+      ],
+      "path": "/apply/"
+    },
+    "ready": {
+      "any": [
+        "[class*='apply-fields-']",
+        "[class*='apply-field-'] input",
+        "input[placeholder='选择意向工作城市']",
+        "input[placeholder='姓名']",
+        ".file_upload input[type='file']"
+      ],
+      "timeoutMs": 30000,
+      "settleMs": 3000
+    },
+    "blocked": [
+      {
+        "kind": "closed",
+        "when": {
+          "text": "职位已下线"
+        }
+      }
+    ],
+    "fields": [
+      {
+        "want": "name.full",
+        "when": {
+          "sel": [
+            "input[placeholder='姓名']"
+          ]
+        }
+      },
+      {
+        "want": "phone",
+        "when": {
+          "sel": [
+            "input[placeholder*='手机']"
+          ]
+        }
+      },
+      {
+        "want": "email",
+        "when": {
+          "sel": [
+            "input[placeholder*='邮箱']"
+          ]
+        }
+      },
+      {
+        "want": "resume.file",
+        "when": {
+          "type": [
+            "file"
+          ],
+          "sel": [
+            ".file_upload input[type='file']"
+          ]
+        }
+      },
+      {
+        "want": "demographic.gender",
+        "sensitive": true,
+        "when": {
+          "label": "性别|gender"
+        }
+      },
+      {
+        "want": "referral.code",
+        "when": {
+          "label": "推荐码|referral code"
+        }
+      }
+    ],
+    "submit": {
+      "when": {
+        "sel": [
+          "button[type='submit']",
+          "button"
+        ],
+        "label": "提交|投递|submit"
+      }
+    },
+    "picks": []
+  }
+]

@@ -1,0 +1,84 @@
+/* Development-page composition only. Production controls retain their own CSS. */
+.ui-page {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: var(--s8) var(--s6) var(--s10);
+}
+.ui-header,
+.ui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+.ui-header h1 { font-size: var(--t-2xl); }
+.ui-copy {
+  max-width: var(--w-read);
+  overflow-wrap: anywhere;
+}
+.ui-copy p { margin-top: var(--s4); }
+.ui-muted,
+.ui-status,
+.ui-counts {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.ui-environment { margin-top: var(--s6); }
+.ui-actions,
+.ui-jumps,
+.ui-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.ui-control-divider {
+  height: var(--s5);
+  border-inline-start: 1px solid var(--line);
+}
+.ui-jumps { margin-top: var(--s4); gap: var(--s5); }
+.ui-jumps a {
+  font-size: var(--t-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: var(--s1);
+}
+.ui-jumps a:hover { color: var(--signal-text); }
+.ui-section {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: var(--s8);
+  padding-block: var(--s7);
+  margin-top: var(--s7);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--s5);
+}
+.ui-section-heading h2 { font-size: var(--t-lg); }
+.ui-section-heading p {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.ui-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
+}
+.ui-field-wide { grid-column: 1 / -1; }
+.ui-fields > * { min-width: 0; }
+.ui-empty-example {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s6);
+}
+.ui-empty-example h3 { font-size: var(--t-md); overflow-wrap: anywhere; }
+.ui-dialog { max-height: calc(100dvh - var(--s7)); overflow-y: auto; }
+
+@media (max-width: 760px) {
+  .ui-page { padding: var(--s6) var(--s4) var(--s8); }
+  .ui-section { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .ui-section-heading p { max-width: var(--w-read); }
+}
+@media (max-width: 440px) {
+  .ui-fields { grid-template-columns: minmax(0, 1fr); }
+}

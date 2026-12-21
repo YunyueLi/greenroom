@@ -1,0 +1,231 @@
+name: Deploy product to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Determine deployment scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.scope.outputs.build }}
+      unit: ${{ steps.scope.outputs.unit }}
+      pdf: ${{ steps.scope.outputs.pdf }}
+      ui: ${{ steps.scope.outputs.ui }}
+      worker: ${{ steps.scope.outputs.worker }}
+      deploy_pages: ${{ steps.scope.outputs.deploy_pages }}
+      deploy_worker: ${{ steps.scope.outputs.deploy_worker }}
+      app: ${{ steps.scope.outputs.app }}
+      business: ${{ steps.scope.outputs.business }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: scope
+        uses: ./.github/actions/ci-plan
+
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.deploy_pages == 'true' || needs.changes.outputs.deploy_worker == 'true'
+    # 配置或测试改动不会进入此并发组，也不会取消正在进行的生产发布。
+    concurrency:
+      group: greenroom-pages-production
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-v2/package-lock.json
+
+      # Sign-in config is baked into the bundle at build time (see app-v2/src/lib/auth.ts).
+      # Fail here rather than publishing a build that silently loses sign-in.
+      - name: Check sign-in config
+        if: needs.changes.outputs.deploy_pages == 'true'
+        env:
+          VITE_CLOUD_AUTH_URL: https://greenroom-api.ungetsu.net
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.GREENROOM_TURNSTILE_SITE_KEY }}
+        run: |
+          test -n "$VITE_CLOUD_AUTH_URL" && test -n "$VITE_TURNSTILE_SITE_KEY" || {
+            echo "::error::Set repository variable GREENROOM_TURNSTILE_SITE_KEY. Deployed sign-in must fail closed without the verified endpoint and widget."
+            exit 1
+          }
+
+      - name: Build Pages artifact
+        if: needs.changes.outputs.deploy_pages == 'true'
+        env:
+          VITE_CLOUD_AUTH_URL: https://greenroom-api.ungetsu.net
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.GREENROOM_TURNSTILE_SITE_KEY }}
+        run: bash scripts/build-pages.sh
+
+      # 简历是用户投入最多、也最不能静默丢失的数据。这组卡口读取真实导出文件并在
+      # 两个隔离浏览器上下文间往返同一份云端资料；任一保存、合并、删除标记或导出
+      # 退化，都必须在部署前失败，而不是等用户再次发现“几秒后回退”。
+      - name: Check sync convergence and incremental transfer
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.ui == 'true'
+        run: |
+          npm --prefix app-v2 run check:sync:snapshot
+          npm --prefix app-v2 run check:sync:egress
+
+      - name: Check resume Word export
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.pdf == 'true'
+        run: npm --prefix app-v2 run check:resume:docx
+
+      - name: Check sign-in callback and resume persistence
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.pdf == 'true'
+        env:
+          GR_AUTH_PROVIDER: cloudflare
+        run: |
+          npm --prefix app-v2 run preview -- --host 127.0.0.1 --port 5347 --strictPort >/tmp/greenroom-resume-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in 1 2 3 4 5 6 7 8; do
+            curl -fsS http://127.0.0.1:5347/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5347/ >/dev/null || {
+            cat /tmp/greenroom-resume-preview.log
+            exit 1
+          }
+          GR_BASE=http://127.0.0.1:5347 node scripts/check-cloud-auth-callback.mjs
+          GR_BASE=http://127.0.0.1:5347 npm --prefix app-v2 run check:resume:persistence
+          kill "$preview_pid"
+          wait "$preview_pid" 2>/dev/null || true
+          trap - EXIT
+
+      - name: Check resume PDF export and cloud merge
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.pdf == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          npm --prefix app-v2 run dev -- --host 127.0.0.1 --port 5348 --strictPort >/tmp/greenroom-resume-dev.log 2>&1 &
+          dev_pid=$!
+          trap 'kill "$dev_pid" 2>/dev/null || true' EXIT
+          for i in 1 2 3 4 5 6 7 8; do
+            curl -fsS http://127.0.0.1:5348/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5348/ >/dev/null || {
+            cat /tmp/greenroom-resume-dev.log
+            exit 1
+          }
+          npm --prefix app-v2 run check:resume:pdf-fonts -- --base http://127.0.0.1:5348
+          npm --prefix app-v2 run check:resume:pdf -- --base http://127.0.0.1:5348 --out ../reports/pdf-standard
+          GR_BASE=http://127.0.0.1:5348 npm --prefix app-v2 run check:resume:sync
+          kill "$dev_pid"
+          wait "$dev_pid" 2>/dev/null || true
+          trap - EXIT
+
+      # 版式回归不在这条路上了。它一轮要量 24 个视口 × 17 条路由，串行跑二十分钟，
+      # 占一次发布的八成时长——每次改一行数据层也照跑一遍，与它挡下的风险不成比例
+      # （2026.08.17：Actions 免费额度就是这么耗尽的，发布链整个停摆）。
+      # 改动了样式或版式就手动跑一次：Actions 里的 “Layout regression” 工作流，
+      # 或本地 `node scripts/check-layout.mjs --serve dist/pages --jobs 4`。
+      # 每一屏都打得开：把线上真崩过的脏存档种进去，逐屏走一遍产物。2026.08.16
+      # 连着两次事故都是「存档里一条脏数据，某一屏读它就崩」，且都是用户先撞上——
+      # 这一道就是为了让机器先撞。不通过就不发布。
+      - name: Check every screen opens on partial data
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.ui == 'true'
+        run: node scripts/check-screens.mjs --serve dist/pages
+
+      # 第二代代填那两只手：把任意页面读成带编号的清单、按编号动手。整条「任意网申页
+      # 都能填」都架在它们上面，而且它一退化不会报错，只会变成「这一页填不了」。
+      - name: Check the page reader and actor
+        if: needs.changes.outputs.deploy_pages == 'true' && needs.changes.outputs.ui == 'true'
+        run: node scripts/check-apply-agent.mjs
+
+      # 涉及共同契约时同时发布两端，数据库和 Worker 必须先上线。
+      # 未携带操作身份的旧页面会在执行与扣费前被明确要求刷新；
+      # Worker 成功、Pages 失败时应重试 Pages 部署，不能声称旧页面仍无缝可用。
+      - name: Deploy authentication service
+        if: needs.changes.outputs.deploy_worker == 'true'
+        working-directory: auth-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci
+          npx wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
+          npx wrangler deploy --config wrangler.production.jsonc
+
+      - name: Deploy Worker before Pages
+        if: needs.changes.outputs.deploy_worker == 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID before running this workflow."
+            exit 1
+          }
+          npm ci
+          # 账务与任务生命周期必须先升级。Wrangler 只执行未登记的迁移；失败即停止。
+          # 线上已核实 0001–0010 均有迁移记录，不重复执行历史账务变更。
+          npx --yes wrangler@4.124.0 d1 migrations apply DB --remote --env=""
+          npx --yes wrangler@4.124.0 deploy --env=""
+
+      - name: Verify the live Worker
+        if: needs.changes.outputs.deploy_worker == 'true'
+        run: |
+          api=https://greenroom-api.ungetsu.net/health/ready
+          for i in 1 2 3 4 5 6; do
+            if body=$(curl -fsS "$api") \
+              && BODY="$body" node -e 'const x=JSON.parse(process.env.BODY); process.exit(x.ready === true && x.apiVersion === "1" ? 0 : 1)'; then
+              echo "线上 Worker 已就绪，契约版本为 1。"
+              exit 0
+            fi
+            echo "第 $i 次未观测到新 Worker，5 秒后重试"
+            sleep 5
+          done
+          echo "::error::Worker 部署后的线上就绪检查未通过，停止发布 Pages。"
+          exit 1
+
+      - name: Deploy to Cloudflare Pages
+        if: needs.changes.outputs.deploy_pages == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID before running this workflow."
+            exit 1
+          }
+          npx --yes wrangler@4.124.0 pages deploy dist/pages --project-name=greenroom --branch=main
+
+      # 发完之后按真实请求验两件事，不通过就把这次发布标红：
+      #
+      # · 首页必须直接返回 200 带正文。它是靠 _redirects 里一条 200 改写接到 home.html
+      #   上的，而 Pages 会把指向 .html 的目标转成跳转——2026.08.18 就是这么让首页地址
+      #   当场变成 /home 的，构建全绿、产物完全正确，只有真实请求看得出来。
+      # · 应用内地址必须拿到空壳。首页正文一旦回到兜底页，每次打开应用都会先闪一屏
+      #   营销首页。构建那头有卡口，这里是它在真实路由下的复核。
+      #
+      # 边缘要几秒才铺开，所以多试几次再判死。
+      - name: Verify the live site
+        if: needs.changes.outputs.deploy_pages == 'true'
+        run: |
+          site=https://greenroom.ungetsu.net
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/home.html -w '%{http_code}' "$site/")
+            app=$(curl -s "$site/app/pipeline")
+            if [ "$code" = "200" ] \
+              && grep -q '<div data-prerender>' /tmp/home.html \
+              && ! printf '%s' "$app" | grep -q '<div data-prerender>'; then
+              echo "线上复核通过：首页 200 带正文，应用内地址拿到的是空壳。"
+              exit 0
+            fi
+            echo "第 $i 次没通过（首页 $code），10 秒后重试"
+            sleep 10
+          done
+          echo "::error::线上复核没过。首页要么不是 200（多半是 _redirects 那条改写又变成跳转了），要么应用内地址又带上了首页正文。"
+          exit 1

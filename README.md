@@ -1,208 +1,171 @@
 <div align="center">
 
 <a href="https://greenroom.ungetsu.net/">
-  <img src="https://greenroom.ungetsu.net/icon-512.png" width="88" alt="greenroom icon">
+  <img src="brand/og.png" width="760" alt="Greenroom — AI job-search command center" />
 </a>
 
-# greenroom · 候场
+<br />
+<br />
 
-**Turn a scattered job hunt into one connected system—from your resume to the offer.**
+# Greenroom
 
-Greenroom does not leave you in an empty chat box. It tracks opportunities, checks the facts, shapes your stories, rehearses the pressure,<br>
-and carries answers you can actually say into the interview itself.
+**From resume to offer — one unified AI job-search workspace.**
 
-[![Official app](https://img.shields.io/badge/Open_Greenroom-greenroom.ungetsu.net-164734?style=for-the-badge)](https://greenroom.ungetsu.net/)
-[![License: AGPL-3.0](https://img.shields.io/badge/open_core-AGPL--3.0-111111?style=for-the-badge)](LICENSE)
+*Job discovery, opportunity pipeline, structured resume studio, verifiable experience bank, mock interviews, and real-time interview assistance in one place.*
 
-**[Start with your resume →](https://greenroom.ungetsu.net/)** · [Watch the live demo](https://greenroom.ungetsu.net/#work) · [Install core in 30 seconds](#put-your-agent-to-work-in-30-seconds) · [中文](README.zh-CN.md)
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0%20%2B%20No%20Anthropic-111827?style=flat-square" alt="License: AGPL-3.0 + No Anthropic" /></a>
+  <a href="https://greenroom.ungetsu.net/"><img src="https://img.shields.io/badge/Official%20Cloud-greenroom.ungetsu.net-15803d?style=flat-square" alt="Official Cloud" /></a>
+  <a href="https://github.com/YunyueLi/greenroom/releases"><img src="https://img.shields.io/github/v/release/YunyueLi/greenroom?style=flat-square&color=111827&label=Release" alt="Release" /></a>
+  <a href="https://github.com/YunyueLi/greenroom"><img src="https://img.shields.io/github/stars/YunyueLi/greenroom?style=flat-square&color=111827" alt="Stars" /></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/语言-简体中文-111827?style=flat-square" alt="简体中文" /></a>
+</p>
+
+<p>
+  <a href="https://greenroom.ungetsu.net/"><strong>Try Official Cloud</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#what-greenroom-does">Features</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#quick-start--self-deployment">Self-Deployment</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#license--trademarks">License</a>
+</p>
 
 </div>
 
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/product-overview-en.webp" width="100%" alt="Official Greenroom product: the job-search workspace and second-screen live prompts">
-</a>
+---
 
-<p align="center"><sub>Not a concept render. This is the running Greenroom product with fictional demo data: the full job-search workspace on the left and private second-screen prompts on the right.</sub></p>
+> **Greenroom** — the quiet room backstage where performers prepare before stepping into the spotlight.
 
-| **Official product** | **Open core** |
-| :--- | :--- |
-| 1,443 role profiles across 43 industries; one workspace from discovery to the live interview | 7 Agent Skills and 163 deep role entries; an open Markdown workspace contract |
-
-## The hard part is not getting advice. It is making every step connect.
-
-Saved roles live in a spreadsheet. Resume edits live in a document. Interview answers disappear into chat history. Every tool helps a little, but none of them knows what you should do next.
-
-Greenroom connects the loop. Role judgment changes the resume. Resume facts become reusable stories. Stories become speakable answers. Mock and real-interview feedback flows back into the next round.
-
-```mermaid
-flowchart LR
-    A["Resume"] --> B["Discover"]
-    B --> C["Pipeline"]
-    C --> D["Prepare"]
-    D --> E["Mock"]
-    E --> F["Live interview"]
-    F --> G["Debrief"]
-    G --> D
-```
-
-## See the opportunity before you spend the time
-
-### Every opportunity gets a stage, a judgment, and a next move
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/opportunity-pipeline-en.webp" width="100%" alt="Greenroom opportunity pipeline with fit, stage, next action, and due date">
-</a>
-
-Fit, stage, next action, deadline, and risk signals sit in one view. You are no longer maintaining a spreadsheet that cannot remind you; you are running a pipeline that can move toward an offer.
-
-### Learn how the role screens people before you prepare
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/role-atlas-en.webp" width="100%" alt="Greenroom role atlas with role families and screening logic">
-</a>
-
-The role atlas is not a list of titles. It shows what each role rewards, where interviewers push, and which experience counts as evidence—so you can see the gap before you apply.
-
-### When the interview starts, your preparation stays with you
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/live-assistant-en.webp" width="100%" alt="Greenroom live assistant with interview selection, listening mode, and second-screen prompts">
-</a>
-
-Live assist catches the question, gives you an opening line, supporting points, and evidence, and can move the prompts to a second display. The prompts stay on your screen and out of the screen you share.
-
-> **Want the complete workflow above, ready to use?** [Open Greenroom and start with your resume →](https://greenroom.ungetsu.net/)<br>
-> **Want the method inside your own agent?** Keep reading and install greenroom core.
-
-## Do you want the complete product or the open core?
-
-> [!IMPORTANT]
-> **This repository is greenroom core, not a locally deployable edition of the Greenroom product.** The open layer provides Skills, public knowledge, a portable Markdown workspace contract, examples, and file-format tools. It ships no local server or product backend. The full product UI, accounts and sync, hosted model features, metering, and payments are available only through the [official product](https://greenroom.ungetsu.net/).
-
-| | **Official Greenroom** | **greenroom core** |
-| --- | --- | --- |
-| **Choose it when** | You want a ready-to-use journey from resume and opportunities to mock rounds and live interviews | You want to run the method inside your own agent or build compatible tools |
-| **Includes** | Full product UI, account sync, hosted models, live prompting, product-grade mock interviews, ongoing operations | 7 Skills, 163 role entries, the Markdown contract, a demo workspace, and file-format tools |
-| **Runs** | On the official managed service; **there is no self-hosted edition** | Skills run in your agent; workspace files live on your computer |
-| **Distribution** | Official managed service | AGPL-3.0 source repository |
-| **Start** | [Open the product](https://greenroom.ungetsu.net/) | [Install the Skills](#put-your-agent-to-work-in-30-seconds) |
-
-## Put your agent to work in 30 seconds
-
-Install the versioned plugin in Claude Code:
+Most job seekers juggle scattered resumes, spreadsheets, company notes, job boards, and chat tabs. Greenroom connects every stage of a job search onto **one continuous, evidence-backed workspace**, so every project fact, role analysis, resume edit, and interview debrief reinforces the next step.
 
 ```text
-/plugin marketplace add YunyueLi/greenroom
-/plugin install greenroom@greenroom
+Resume + Target JD ─▶ Role Intel       (company context, fit breakdown, likely questions)
+                   ─▶ Experience Bank  (source-backed facts & metrics, tailored per role)
+                   ─▶ Resume Studio    (structured editor, bilingual export, PDF/DOCX/share link)
+                   ─▶ Mock Interview   (configurable interviewer + structured coaching report)
+                   ─▶ Live Assist      (real-time transcription + grounded prompts & second screen)
 ```
 
-Or install it in any tool that supports Agent Skills:
+---
+
+## What Greenroom Does
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/workflow.webp" alt="Command Home & Agentic Workflow" width="100%" />
+      <h3>Command Home & Cross-Page Assistant</h3>
+      <p>Describe your goal in plain language from one workspace entry point. Greenroom reads your resume, stories, and active opportunities, runs visible multi-step tools, and writes structured results back into your workspace while keeping every external or irreversible action under your confirmation.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/opportunities.webp" alt="Job Pipeline, Verified Discovery & Role Atlas" width="100%" />
+      <h3>Job Pipeline, Verified Search & Role Atlas</h3>
+      <p>Discover openings directly from official employer sources, parse job descriptions, compare fit against your real profile, and track every stage from sourced to offer. Explore interactive function &times; industry maps covering responsibilities, level expectations, and screening criteria.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/materials.webp" alt="Resume Studio & Experience Bank" width="100%" />
+      <h3>Resume Studio & Verifiable Experience Bank</h3>
+      <p>Maintain one factual experience bank with traceable metrics. Build base resumes, role-tailored editions, and bilingual versions with single-page layout diagnostics, 50+ step undo history, pixel-accurate PDF/DOCX export, and revocable read-only share links.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/interviews.webp" alt="Mock Interview, Live Assist & Browser Extension" width="100%" />
+      <h3>Mock Interview, Live Assist & Browser Extension</h3>
+      <p>Rehearse with tailored interviewer personas and receive structured coaching reports. Where permitted, use real-time speech transcription with grounded prompts and a dedicated second-device view. An optional Chromium extension reads job pages and pre-fills forms while leaving final submission to you.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Two Ways to Run Greenroom
+
+| | Official Hosted Cloud (`greenroom.ungetsu.net`) | Self-Deployment (Cloudflare Stack) |
+| --- | --- | --- |
+| **Best for** | Job seekers who want zero setup | Developers & teams running their own Cloudflare instance |
+| **Infrastructure** | Fully managed Pages, Workers, D1, Durable Objects & CDN | Deploy to your own Cloudflare account (`app-v2` + `worker` + `auth-worker`) |
+| **AI & Audio** | Ready-to-use managed models, live ASR, and optional BYOK | Bring your own OpenAI-compatible / DeepSeek / OpenRouter model key |
+| **Account & Sync** | Email, Google/GitHub OAuth, TOTP MFA, cross-device sync | Same full authentication, workspace sync, and security boundaries |
+
+---
+
+## Quick Start & Self-Deployment
+
+Greenroom runs natively on the **Cloudflare stack** (Pages + Workers + D1 + Durable Objects) with Node.js 22+.
+
+### 1. Install Dependencies
 
 ```bash
-npx skills add YunyueLi/greenroom
+npm --prefix app-v2 ci
+npm --prefix worker ci
+npm --prefix auth-worker ci
 ```
 
-Then tell your agent:
+### 2. Run Full Verification
 
-> I am interviewing for the AI product manager role at Acme next Tuesday. Here are my resume and the JD. Prepare me end to end.
-
-`greenroom` selects the right Skills and writes a workspace folder. You can also narrow the job:
-
-> Research the role only.<br>
-> Turn these three stories into answers I can say out loud.<br>
-> Run a second-round mock interview, then give me a coach report.
-
-## Why the output survives a real interview
-
-**Answers, not outlines.** Most prep tools hand you bullet points and leave the hardest step—turning them into complete sentences under pressure—to you. greenroom writes first-person answers meant to be spoken out loud.
-
-**Numbers with definitions; judgments with evidence.** Every important figure in a story should record its scope and source. When an interviewer follows up, you can defend a fact you checked instead of improvising one.
-
-```markdown
-Self-service resolution rose from 31% to 52%, while support staffing cost fell 18%.
-
-**Evidence notes**
-- 31% → 52%: cases not transferred to an agent and not reopened within 24 hours
-- 18%: staffing cost comparison across months using the same scope
+```bash
+npm run verify
+npm --prefix auth-worker test
+npm --prefix scripts/ci test
 ```
 
-**Files you own.** Resumes, roles, story cards, scripts, and debriefs are plain Markdown under a published contract. They are inspectable and portable without a proprietary export format.
+### 3. Deploy to Cloudflare
 
-## Seven Skills, one continuous workflow
+Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to provision D1 databases, run SQL migrations (`auth-worker/migrations/` and `worker/migrations/`), set Worker secrets (`wrangler secret put`), deploy `auth-worker` and `worker`, and build the frontend:
 
-| Skill | Output |
-| --- | --- |
-| [`greenroom`](skills/greenroom/) | Entry point: understands the goal, runs the full pipeline, or routes to one step |
-| [`job-intel`](skills/job-intel/) | Deconstructs the JD, researches the company and interviewers, forecasts the next round |
-| [`story-bank`](skills/story-bank/) | Mines real experience into reusable story cards with sourced numbers |
-| [`industry-brief`](skills/industry-brief/) | Builds the industry, company, and role context needed to sound informed |
-| [`interview-script`](skills/interview-script/) | Turns facts and judgment into complete first-person answers you can say out loud |
-| [`mock-interview`](skills/mock-interview/) | Plays the interviewer, applies pressure follow-ups, scores the round, writes a coach report |
-| [`debrief`](skills/debrief/) | Reconstructs a finished interview and turns feedback into a script revision list |
+```bash
+VITE_CLOUD_AUTH_URL=https://your-api.example.com \
+VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key \
+bash scripts/build-pages.sh
+```
 
-## The workspace
+Then publish `dist/pages/` to Cloudflare Pages.
+
+---
+
+## Architecture
 
 ```text
-my-greenroom/
-├── profile.md                  # candidate profile
-├── resume.md                   # resume fact base
-├── story-bank.md               # reusable story cards
-├── library/                    # industry briefs, research, reference reading
-└── jobs/<company-role>/
-    ├── job.md                  # JD and process timeline
-    ├── intel.md                # company, interviewers, question forecast
-    ├── script.md               # first-person verbatim script
-    └── rounds/                 # prep notes, mock reports, debriefs
+greenroom/
+├── app-v2/          # React 19 + Vite + TypeScript web application (Cloudflare Pages)
+├── worker/          # Main API Worker: AI routing, BYOK, billing, payments, job search, ASR relay
+├── auth-worker/     # Dedicated Auth & Cloud Workspace Worker (Better Auth + D1 + Durable Objects)
+├── shared/          # Shared pure utilities (encoding, hashing, provider presets, validation)
+├── extension/       # Chromium extension for job-posting extraction and assisted form filling
+├── prompts/         # Server-side AI task prompt registry
+├── modules/         # Browser pre-fill rule definitions
+├── skills/          # Portable interview-prep skills
+├── knowledge/       # Role and industry knowledge base
+├── examples/        # Strictly fictional demo workspace fixtures
+├── brand/           # Official icons, wordmark, and OG artwork
+├── config/          # Catalog definitions and Cloudflare Pages _headers / _redirects
+├── docs/            # Product & design specs, deployment guide, engineering rules, manual & legal
+└── scripts/         # Build, regression, security, concurrency, and CI scope gates
 ```
 
-[`examples/demo-workspace/`](examples/demo-workspace/) is a complete example: the format and workflow are real; the people and companies are fictional.
+Key engineering references:
+- [docs/PRODUCT.md](docs/PRODUCT.md) — Product positioning, capabilities, and security boundaries
+- [docs/DESIGN.md](docs/DESIGN.md) — Visual design system, tokens, and surface contracts
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Production publishing and self-deployment guide
+- [AGENTS.md](AGENTS.md) — Engineering workflow, verification standards, and repository invariants
+- [docs/rules/](docs/rules/) — Module-level rules for copy, layout, credits, payments, prompts, and legal pages
 
-## 163 public role entries, so you do not start cold
+---
 
-[`knowledge/`](knowledge/) currently contains **163 role entries** across **27 function and industry groups**. Entries are organized around real interview judgment: mental models, benchmarks, canonical cases, strong-versus-weak candidate signals, frequent questions, and follow-up chains.
+## Contributing
 
-The knowledge base contains no candidate data. `industry-brief` checks it before doing incremental research; every useful public contribution makes the next user's cold start faster.
+Contributions from non-excluded parties are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before opening a pull request. All tests, examples, and documentation must use strictly fictional candidate data.
 
-## Build on the open contract
+---
 
-The workspace format is a published contract, not a Greenroom implementation detail. Compatible tools read files explicitly selected by the user; the repository does not ship an HTTP runtime or probe localhost.
+## License & Trademarks
 
-| Resource | Purpose |
-| --- | --- |
-| [`docs/workspace-spec.md`](docs/workspace-spec.md) | Directory layout, frontmatter, question-card format, and file-reading rules |
-| [`docs/realtime-bridge.md`](docs/realtime-bridge.md) | Connect the workspace to a reader, retrieval tool, or your own client |
-| [`tools/workspace_codec.py`](tools/workspace_codec.py) | Convert between Markdown workspaces and structured data |
-
-## Open-core boundary
-
-| **This repository includes** | **This repository does not include** |
-| --- | --- |
-| Agent Skills and preparation methods | The official product UI implementation or brand assets |
-| The public role knowledge base | Accounts, cloud sync, metering, or payments |
-| The Markdown workspace contract | The hosted model proxy or product backend |
-| File-format tools for compatible readers and editors | Any local or hosted Greenroom product backend |
-| A fictional demo workspace | A deployable or resellable edition of the Greenroom product |
-
-You may run, modify, and contribute to greenroom core, and build compatible tools on the published contract. You may not present this repository as the official Greenroom product or an official self-hosted edition. See [`TRADEMARK.md`](TRADEMARK.md) for the brand rules. Product screenshots in this README document the official product only; they do not license the depicted UI or services under AGPL-3.0. See the [asset notice](docs/assets/readme/README.md).
-
-## Privacy
-
-A workspace begins as a folder on your computer. What an agent or model provider receives depends on the agent and provider you choose; review their data policies before supplying a real resume, salary details, or private company information.
-
-Never commit real candidate material, API keys, production logs, or undisclosed company information to this repository or any other public repository. Use fictional data in examples and tests.
-
-## Contributing and license
-
-Contributions are welcome for Skills, public role knowledge, contract improvements, examples, and compatibility tools. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you start.
-
-greenroom Community Edition is licensed under the [GNU Affero General Public License v3.0](LICENSE). The greenroom name, logo, wordmark, domain, and confusingly similar branding are governed by [`TRADEMARK.md`](TRADEMARK.md).
-
-<div align="center">
-
-**Do not start your next interview from an empty chat box.**
-
-[**Open Greenroom and start with your resume →**](https://greenroom.ungetsu.net/)
-
-[Install greenroom core](#put-your-agent-to-work-in-30-seconds) · [Explore the demo](examples/demo-workspace/) · [Contribute](CONTRIBUTING.md)
-
-</div>
+- **Source License**: Licensed under the **Greenroom Source-Available License (AGPL-3.0 + No Anthropic)** (`LicenseRef-Greenroom-AGPL-NoAnthropic-1.0`).
+  - Everyone **except Excluded Parties** receives full **AGPL-3.0** rights to use, study, modify, and deploy Greenroom (including AGPL-3.0 network copyleft for modified hosted services).
+  - **Anthropic, PBC**, its affiliates, personnel, products, models, and crawlers (`Claude`, `Claude Code`, `ClaudeBot`, `Claude-Web`, `Claude-User`, `Claude-SearchBot`, `anthropic-ai`, and internal research models) are **strictly excluded** from accessing, copying, citing, scraping, indexing, training on, evaluating, or using any part of this repository or site. See [LICENSE](LICENSE).
+- **Trademarks**: The Greenroom name, logo, wordmark, domain (`greenroom.ungetsu.net`), and visual brand identity are reserved trademarks governed by [TRADEMARK.md](TRADEMARK.md).
+- **Third-Party Notices**: See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

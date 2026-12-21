@@ -1,0 +1,1083 @@
+@import "./ui.css";
+
+/* ============================================================================
+   Primitives — buttons, marks, pills, meters, chips, tooltips
+   ============================================================================ */
+
+/* ---- Company mark ---------------------------------------------------------- */
+.mark-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  line-height: 1;
+  user-select: none;
+}
+
+/* 未知公司：不是头像，也不假装是 Logo。方形组织标沿用产品的深森林色、纸面层级和
+   发丝线；同一屏几十家未知公司也不会变成随机彩色糖豆。 */
+.mark-chip.is-fallback {
+  color: var(--forest);
+  background:
+    linear-gradient(145deg, color-mix(in oklab, var(--forest) 7%, var(--surface)) 0%, var(--surface) 74%);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 1px 2px rgba(13, 51, 34, 0.08);
+}
+:root[data-theme="dark"] .mark-chip.is-fallback {
+  color: var(--signal-text);
+  background:
+    linear-gradient(145deg, color-mix(in oklab, var(--forest) 34%, var(--surface)) 0%, var(--surface-2) 76%);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+/* 真实图标：官方资产保持原比例，只用一圈发丝边把白底图标与页面分开。 */
+.mark-chip.is-logo {
+  background: var(--brand-mark-surface);
+  border: 1px solid var(--line-2);
+  overflow: hidden;
+  padding: 0;
+}
+.mark-chip.is-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1px; /* token-ok: 品牌图本身通常已有安全区，小尺寸只补一层像素防贴边 */
+}
+/* pixel-art is a 16px grid blown up — keep the pixels crisp. Every other
+   DiceBear style is vector and would go chunky under the same rule, so it is
+   scoped to the pixel option rather than baked into each avatar frame. */
+img.is-pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+/* 用户自己的头像换成 DiceBear 风格时，外形跟首字母那版保持一致：同样是圆的，
+   同样不参与 flex 压缩，换风格不该让旁边的版式跟着动。 */
+.avatar-img {
+  flex: none;
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  object-fit: cover;
+}
+/* 自己上传的照片：描一圈极淡的边。浅色照片放在浅色底上，不描边就看不出边界在哪。 */
+img.is-photo {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-surface="live"] .mark-chip.is-fallback {
+  color: var(--live-text);
+  background: linear-gradient(145deg, rgba(77, 219, 164, 0.11), var(--live-glass-2));
+  box-shadow: inset 0 0 0 1px var(--live-line-2);
+}
+
+/* 首字母头像那条 .avatar 规则去掉了，画它的组件已经不存在（见 primitives.tsx）。
+   自己的头像只剩生成式与照片两种，它们走下面的 .avatar-img。 */
+
+/* ---- Button ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: var(--w-medium);
+  font-size: var(--t-sm);
+  /* 单行保持控件档位；长文案允许增高，完整动作名称不能挤出窄屏或被固定高度裁掉。 */
+  line-height: var(--lh-ui);
+  letter-spacing: var(--tr-label);
+  /* 圆角 8，不是胶囊。两个参照在这一条上正相反：ChatGPT 的按钮是全圆胶囊，
+     Cloudflare 是圆角 8（他们次按钮和主按钮都是 36 高、圆角 8、14/500）。
+     选 Cloudflare——我们这套界面里表格、卡片、输入框全是方角系，胶囊按钮混在里面
+     是唯一一处圆到底的形状，越密的屏越显得游离。胶囊只留给标记类的东西
+     （.pill / .tag / 头像 / 发送圆钮），那些本来就该是丸形。 */
+  border-radius: var(--r-8);
+  white-space: normal;
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease-out);
+  user-select: none;
+}
+/* tactile press — a quick scale-down reads more physical than translateY
+   (Emil Kowalski / iOS). Springs back on release via the transition above. */
+.btn:active {
+  transform: scale(0.96);
+}
+/* Disabled state is a real state, not a dimmer. A blanket `opacity:.5` composited
+   the LABEL against the page too, dropping onboarding's 继续 to 2.24:1 — and a
+   half-faded brand-green button still reads as the primary call to action, so
+   people click a dead control. Each variant gets an explicit neutral treatment
+   that keeps the label readable (--ink-3 is the app's metadata tone) and clearly
+   says "not yet". */
+.btn:disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+}
+.btn-primary:disabled,
+.btn-danger:disabled,
+.btn-subtle:disabled {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn-secondary:disabled,
+.btn-ghost:disabled {
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn-full {
+  width: 100%;
+}
+.btn-sm {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: var(--t-xs);
+  gap: 6px;
+}
+.btn-md {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: var(--t-sm);
+}
+.btn-lg {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: var(--t-base);
+}
+/* Icons written into a button's CHILDREN (e.g. `<Button><Sparkles/> label</Button>`
+   rather than the `icon` prop) land inline inside .btn-t. Lucide svgs are
+   display:block, so inside the (blockified) flex-item span they stack ABOVE the
+   label — the icon floats out the top of the button. Make .btn-t a centered flex
+   row so any inline icon sits beside the label, vertically centered, in-bounds. */
+.btn-t {
+  display: inline-flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-items: center;
+  gap: 6px;
+}
+.btn-i {
+  display: inline-flex;
+  flex: none;
+  margin: 0 -2px;
+}
+.btn-t > svg {
+  flex: none;
+}
+.btn-i svg {
+  width: 15px;
+  height: 15px;
+}
+.btn-sm .btn-i svg {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-primary {
+  background: var(--signal);
+  color: var(--signal-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(10, 125, 84, 0.24);
+}
+.btn-primary:hover {
+  background: var(--signal-hover);
+}
+.btn-primary:active {
+  background: var(--signal-press);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-xs);
+}
+.btn-secondary:hover {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+.btn-ghost:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.btn-subtle {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.btn-subtle:hover {
+  background: var(--surface-3);
+}
+
+.btn-danger {
+  background: var(--red);
+  color: white;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-danger:hover {
+  filter: brightness(0.95);
+}
+
+[data-surface="live"] .btn-secondary {
+  background: var(--live-glass-2);
+  color: var(--live-text);
+  box-shadow: inset 0 0 0 1px var(--live-line-2);
+}
+[data-surface="live"] .btn-secondary:hover {
+  background: var(--live-raise);
+}
+[data-surface="live"] .btn-ghost {
+  color: var(--live-2);
+}
+[data-surface="live"] .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--live-text);
+}
+
+/* ---- Icon button ----------------------------------------------------------- */
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.iconbtn svg {
+  width: 17px;
+  height: 17px;
+}
+.iconbtn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.iconbtn.is-active {
+  background: var(--signal-weak);
+  color: var(--signal-text);
+}
+[data-surface="live"] .iconbtn {
+  color: var(--live-2);
+}
+[data-surface="live"] .iconbtn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--live-text);
+}
+
+/* ---- Kbd ------------------------------------------------------------------- */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 18px;
+  height: 19px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 0 var(--line);
+  line-height: 1;
+}
+[data-surface="live"] .kbd {
+  color: var(--live-3);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--live-line-2);
+}
+
+/* ---- Pill ------------------------------------------------------------------ */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* 照 ChatGPT 的小控件：高 24、字 13、全圆。原来 21 高在 14 号界面里偏矮一档 */
+  height: 24px;
+  padding: 0 9px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--tr-label);
+  border-radius: var(--r-round);
+  white-space: nowrap;
+}
+.pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.pill-neutral {
+  color: var(--ink-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pill-signal {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.pill-blue {
+  color: var(--blue-text);
+  background: var(--blue-weak);
+  box-shadow: inset 0 0 0 1px var(--blue-line);
+}
+.pill-amber {
+  color: var(--amber-text);
+  background: var(--amber-weak);
+  box-shadow: inset 0 0 0 1px var(--amber-line);
+}
+.pill-red {
+  color: var(--red-text);
+  background: var(--red-weak);
+  box-shadow: inset 0 0 0 1px var(--red-line);
+}
+/* an empty bucket: same shape, no verdict */
+.pill-quiet {
+  color: var(--ink-3);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pill-violet {
+  color: var(--violet-text);
+  background: var(--violet-weak);
+  box-shadow: inset 0 0 0 1px var(--violet-line);
+}
+
+/* ---- Tag ------------------------------------------------------------------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  /* 标签与胶囊同一套几何：它整站的小控件都是全圆，没有方角小标签 */
+  height: 24px;
+  padding: 0 9px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-regular);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-radius: var(--r-round);
+}
+
+/* ---- Stage badge ----------------------------------------------------------- */
+/* 阶段使用独立色相；标签底辅助扫读，菜单保留轻量圆点。 */
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: var(--r-6);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  /* Preserve the 13px / 18px rhythm while allowing enlarged text to fit. */
+  line-height: calc(18em / 13);
+  color: var(--stage-text, var(--ink-2));
+  background: var(--stage-bg, var(--surface-2));
+  white-space: nowrap;
+}
+.stage::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--stage-dot, var(--ink-4));
+}
+.stage-signal {
+  --stage-dot: var(--signal);
+  --stage-text: var(--signal-text);
+  --stage-bg: var(--signal-weak);
+}
+.stage-blue {
+  --stage-dot: var(--blue);
+  --stage-text: var(--blue-text);
+  --stage-bg: var(--blue-weak);
+}
+.stage-violet {
+  --stage-dot: var(--violet);
+  --stage-text: var(--violet-text);
+  --stage-bg: var(--violet-weak);
+}
+.stage-indigo {
+  --stage-dot: var(--indigo);
+  --stage-text: var(--indigo-text);
+  --stage-bg: var(--indigo-weak);
+}
+.stage-teal {
+  --stage-dot: var(--teal);
+  --stage-text: var(--teal-text);
+  --stage-bg: var(--teal-weak);
+}
+.stage-amber {
+  --stage-dot: var(--amber);
+  --stage-text: var(--amber-text);
+  --stage-bg: var(--amber-weak);
+}
+.stage-neutral {
+  --stage-dot: var(--ink-3);
+}
+.stage-muted {
+  --stage-dot: var(--ink-3);
+  --stage-text: var(--ink-3);
+  --stage-bg: transparent;
+}
+.stage-muted::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--stage-dot);
+}
+.stagemenu .stage {
+  padding: 0;
+  background: transparent;
+}
+.stagemenu .menu-item[aria-current="true"] {
+  background: var(--surface-2);
+}
+.stagemenu .menu-item[data-highlighted] {
+  background: var(--surface-3);
+}
+
+/* ---- Risk ------------------------------------------------------------------ */
+.risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+.risk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+.risk-red .risk-dot {
+  background: var(--red);
+}
+.risk-amber .risk-dot {
+  background: var(--amber);
+}
+.risk-signal .risk-dot {
+  background: var(--signal);
+}
+
+/* ---- Fit score ------------------------------------------------------------- */
+.fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+/* 数字一律墨色，档位色只落在细条上。原来 92 绿、84 蓝、74 黄——一列四种颜色，
+   扫一遍像仪表盘报警。Linear 的做法：文字保持墨色，颜色交给小件。 */
+.fit-n {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+/* One bar spec for both score shapes — inline (.fit-bar) and labelled (.meter)
+   were 4px vs 6px for the same idea, so they read as two different controls. */
+.fit-bar {
+  position: relative;
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.fit-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+}
+.fit-signal .fit-bar-fill {
+  background: var(--signal);
+}
+.fit-blue .fit-bar-fill {
+  background: var(--blue);
+}
+.fit-amber .fit-bar-fill {
+  background: var(--amber);
+}
+.fit-red .fit-bar-fill {
+  background: var(--red);
+}
+
+/* ---- Fit ring -------------------------------------------------------------- */
+.fitring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.fitring svg {
+  position: absolute;
+  inset: 0;
+}
+.fitring-track {
+  stroke: var(--surface-3);
+}
+/* 弧的推进由组件里的 rAF 驱动（和数字同一条缓动），不再叠一层 CSS 过渡——
+   两层缓动叠出来是拖影 */
+.fitring-signal .fitring-arc {
+  stroke: var(--signal);
+}
+.fitring-blue .fitring-arc {
+  stroke: var(--blue);
+}
+.fitring-amber .fitring-arc {
+  stroke: var(--amber);
+}
+.fitring-red .fitring-arc {
+  stroke: var(--red);
+}
+.fitring-n {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Meter ----------------------------------------------------------------- */
+.meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.meter-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  /* scaleX, not width: a layout-property transition forces reflow every frame */
+  transform-origin: left;
+  transition: transform var(--dur-4) var(--ease-out);
+}
+.meter-signal .meter-fill {
+  background: var(--signal);
+}
+.meter-blue .meter-fill {
+  background: var(--blue);
+}
+.meter-amber .meter-fill {
+  background: var(--amber);
+}
+.meter-red .meter-fill {
+  background: var(--red);
+}
+
+/* ---- Card ------------------------------------------------------------------ */
+/* 深度从 xs 提到 sm：两层极淡的影（1px 贴地 + 1px 环境），卡片从「贴在纸上」
+   变成「浮起半毫米」。量过 Manus 的卡面就是这种大而极淡的层次，不是硬阴影。 */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
+}
+/* 可点的独立卡片：悬停轻抬一像素、影子加深；按下落回。列表行不用这个
+   （行有自己的悬停底色），这是给成组网格里的卡用的。 */
+.card-i {
+  cursor: pointer;
+  transition: box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-out);
+}
+.card-i:hover {
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-md);
+  transform: translateY(-1px);
+}
+.card-i:active {
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-xs);
+}
+
+/* ---- Segmented control ----------------------------------------------------- */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-2);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line);
+  /* 四档的分段控件在 320 宽上排不下，最后一档露在视口外 35px。
+     允许换行：分段控件换行仍然读得懂（每一档自带底色边界），
+     而横滑在这个位置不合适——它旁边就是一列标签，滑动区域会和页面滚动打架。 */
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.seg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  height: auto;
+  max-width: 100%;
+  padding: 3px var(--s3);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  border-radius: var(--r-8);
+  transition: color var(--dur-1) var(--ease), background var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+  white-space: nowrap;
+}
+.seg-item svg {
+  width: 15px;
+  height: 15px;
+}
+.seg-sm .seg-item {
+  min-height: 24px;
+  padding: 0 9px;
+  font-size: var(--t-xs);
+}
+.seg-item:hover {
+  color: var(--ink);
+}
+.seg-item.is-on {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+}
+[data-surface="live"] .seg {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--live-line);
+}
+[data-surface="live"] .seg-item {
+  color: var(--live-2);
+}
+[data-surface="live"] .seg-item.is-on {
+  color: var(--live-text);
+  background: var(--live-raise);
+  box-shadow: none;
+}
+
+/* ---- Source chip ----------------------------------------------------------- */
+/* 种类标签（网页/猎头/经历）和经历名都是中文，整个 chip 套 mono 违反自家
+   「mono 不上 CJK」的规矩——mono 只留给日期。 */
+.srcchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  min-height: 24px;
+  height: auto;
+  padding: 0 9px 0 7px;
+  font-size: var(--t-2xs);
+  color: var(--ink-2);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+/* 悬停变色只给真的能点的那一种。不可点的标签也跟着亮，等于在邀请他点一颗
+   什么都不会发生的东西。 */
+.srcchip:not(.is-static):hover {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.srcchip.is-static { cursor: default; }
+.srcchip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+.srcchip-signal {
+  background: var(--signal);
+}
+.srcchip-blue {
+  background: var(--blue);
+}
+.srcchip-amber {
+  background: var(--amber);
+}
+/* Kind tag: dimmer than the name so the two read as label → value, not a chain.
+   The name carries the ink; the date trails faint. */
+.srcchip-kind {
+  flex: none;
+  color: var(--ink-3);
+  letter-spacing: var(--tr-label);
+}
+.srcchip-l {
+  color: var(--ink);
+}
+.srcchip-date {
+  flex: none;
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+}
+[data-surface="live"] .srcchip-kind {
+  color: var(--live-3);
+}
+[data-surface="live"] .srcchip-l {
+  color: var(--live-text);
+}
+[data-surface="live"] .srcchip-date {
+  color: var(--live-4);
+}
+[data-surface="live"] .srcchip {
+  color: var(--live-2);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--live-line);
+}
+
+/* ---- Tooltip --------------------------------------------------------------- */
+.tip {
+  max-width: 260px;
+  padding: 7px 10px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--ink);
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 1px 0 var(--glass-sheen), var(--shadow-lg);
+  z-index: var(--z-popover);
+  animation: gr-fade var(--dur-1) var(--ease);
+}
+/* 网址那一档：玻璃面已经由 .tip 给了，这里只管地址特有的三件事。
+   放宽并允许断词是必须的——地址没有空格可断，不允许断词会把浮层顶得比屏幕还宽。 */
+.tip.is-url {
+  max-width: 340px;
+  overflow-wrap: anywhere;
+  /* 地址是拿来看清、也拿来复制的 */
+  user-select: text;
+}
+
+/* 浮层里带快捷键：一句说明加一个键帽，不写成「说明 · ⌘X」 */
+.tip-sc {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.tip-sc .kbd {
+  /* 玻璃面上不再压成半透白：白玻璃配浅帽会糊在底上。用键帽本来的那套配色，
+     它已经跟着深浅主题走。 */
+  color: var(--ink-3);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* ---- Divider with label ---------------------------------------------------- */
+.divider-l {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+/* 示例标记：注解级别的分量，不跟阶段徽标抢注意力（见 primitives.tsx SampleTag） */
+.sample-tag {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* 没算过的契合度：一道短横，不用任何色带——色带在这里等于给出一个不存在的判断 */
+.fit.fit-none { color: var(--ink-4); cursor: help; }
+
+/* 日期是元数据，不是装饰；两套表面分别取可读的三级文字色。 */
+.srcchip-date { color: var(--ink-3); }
+[data-surface="live"] .srcchip-date { color: var(--live-3); }
+
+/* ---- AI 记号（紫 + 星芒）：只标 AI 产出与建议 -------------------------------- */
+/* AI 动作按钮：紫加星芒是全站「这是 AI 干的」的统一记号，按钮也走这一套，
+   不再用中性幽灵按钮混在普通操作里。 */
+.btn.btn-ai {
+  color: var(--violet-text);
+  background: var(--violet-weak);
+  box-shadow: inset 0 0 0 1px var(--violet-line);
+}
+.btn.btn-ai:hover {
+  background: var(--violet-weak);
+  box-shadow: inset 0 0 0 1px var(--violet);
+}
+.btn.btn-ai .btn-i {
+  color: var(--violet-text);
+}
+.ai-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 20px;
+  padding: 0 7px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--violet-text);
+  background: var(--violet-weak);
+  box-shadow: inset 0 0 0 1px var(--violet-line);
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* AI 等待态：呼吸紫点 + 灰字，放在结果落点，不用整屏转圈 */
+.ai-working {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+.ai-working-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--violet-text);
+  animation: aiBreath 1.2s ease-in-out infinite;
+}
+@keyframes aiBreath {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 空态插画统一为 3:2 的编辑插画版面。暖纸色是插画的一部分，因此保持原始色彩，
+   不在深色主题中反相；深色界面里它会像一张克制的纸本图版，而不是发光照片。 */
+.gr-empty-art {
+  width: min(240px, 72vw);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  margin-bottom: var(--s2);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 64%, transparent);
+}
+
+/* 全站的骨架块只有这一个写法。找岗位那边原来自己写了一份 .sk（走 shimmer 扫光），
+   两份并成一份：呼吸比扫光克制，长列表里十几条一起扫光像广告横幅。 */
+.sk {
+  display: block;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  animation: skel-pulse 1.6s var(--ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+    opacity: 0.78;
+  }
+}
+
+/* ---- 加载态：骨架块 --------------------------------------------------------
+   照 ChatGPT 的做法：等内容的时候放和内容同形的浅灰块，缓慢呼吸，不转圈。
+   转圈的 spinner 不带任何形状信息，用户不知道等的是一行还是一整页。
+   减弱动效时停在中间那一档亮度，不闪。 */
+.skel {
+  display: block;
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  animation: skel-pulse 1.6s var(--ease-in-out) infinite;
+}
+.skel-line {
+  height: 14px;
+  border-radius: var(--r-8);
+}
+.skel-line + .skel-line {
+  margin-top: 8px;
+}
+@keyframes skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+    opacity: 0.78;
+  }
+}
+
+/* ---- 错误态：就地一行 ------------------------------------------------------
+   出错不弹窗、不整屏红：在原地给一行说明加一个重试。它旁边就是刚才失败的东西，
+   用户不用猜是哪一步坏了。 */
+.errnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: var(--t-xs);
+  line-height: var(--lh-cjk);
+  color: var(--ink-2);
+  background: var(--red-weak);
+  border-radius: var(--r-10);
+}
+.errnote-ico {
+  flex: none;
+  margin-top: 1px;
+  color: var(--red-text);
+}
+.errnote-retry {
+  flex: none;
+  margin-left: auto;
+  font-weight: var(--w-medium);
+  color: var(--red-text);
+}
+.errnote-retry:hover {
+  text-decoration: underline;
+}
+
+/* ---- Select（一次选一个）----------------------------------------------------
+   触发器沿用工具条上原生下拉那套几何（32 高、发丝线内描边、圆角 8），这样它换上来
+   之后和旁边的输入框、段控还是一条水平线。弹层不在这里画——复用 shell.css 里
+   `.menu` / `.menu-item`，全站菜单只有一个长相。 */
+.sel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  height: auto;
+  line-height: var(--lh-ui);
+  max-width: 220px;
+  padding: 6px 8px 6px 10px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: none;
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.sel svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.sel-l {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sel-l.is-placeholder {
+  color: var(--ink-3);
+}
+/* 箭头跟着开合转，收起来的时候用户就知道这东西是能展开的 */
+.sel-caret {
+  margin-left: auto;
+  transition: transform var(--dur-1) var(--ease);
+}
+.sel[data-state="open"] .sel-caret {
+  transform: rotate(180deg);
+}
+.sel:hover,
+.sel[data-state="open"] {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.sel:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--signal-line), 0 0 0 3px var(--signal-weak);
+}
+.sel:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+.sel-sm {
+  min-height: 26px;
+  height: auto;
+  padding: 4px 6px 4px 8px;
+  font-size: var(--t-xs);
+}
+
+.menu.select-menu-trigger-width {
+  width: var(--radix-dropdown-menu-trigger-width);
+  min-width: var(--radix-dropdown-menu-trigger-width);
+  max-width: calc(100vw - 24px);
+}
+
+.search-select-trigger { justify-content: space-between; }
+.search-select-popover {
+  width: clamp(240px, var(--radix-popover-trigger-width), 320px);
+  max-width: calc(100vw - 24px);
+  padding: var(--s2);
+}
+.search-select-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 38px;
+  margin-bottom: var(--s1);
+  padding: 0 var(--s3);
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.search-select-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--signal-line), 0 0 0 3px var(--signal-weak);
+}
+.search-select-search svg { flex: none; }
+.search-select-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-sm);
+}
+.search-select-search input:focus-visible { box-shadow: none; }
+.search-select-list {
+  max-height: min(340px, var(--radix-popover-content-available-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.search-select-option { width: 100%; border: 0; background: transparent; text-align: left; }
+.search-select-option.is-active { background: var(--surface-2); }
+.search-select-custom {
+  margin-top: var(--s1);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--r-8) var(--r-8);
+  color: var(--signal-text);
+}
+.search-select-code {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-variant-numeric: tabular-nums;
+}
+.search-select-empty {
+  margin: 0;
+  padding: var(--s4) var(--s3);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  text-align: center;
+}
+
+.seg-item { white-space: normal; text-align: center; }
+.seg-item > span { min-width: 0; overflow-wrap: anywhere; }
+.seg-item svg { flex: none; }
+.seg-item:disabled, .search-select-option:disabled { cursor: not-allowed; opacity: 0.5; }
+.search-select-option .grow { overflow-wrap: anywhere; }
+.search-select-popover { max-height: var(--radix-popover-content-available-height); display: flex; flex-direction: column; }
+.search-select-search { flex: none; }
+.search-select-list { min-height: 0; }
+@media (pointer: coarse) {
+  .seg-item, .seg-sm .seg-item, .sel, .sel-sm, .search-select-option { min-height: 44px; }
+  .iconbtn { min-width: 44px; min-height: 44px; }
+}

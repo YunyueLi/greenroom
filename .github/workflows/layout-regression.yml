@@ -1,0 +1,50 @@
+name: Layout regression
+
+# 版式回归：24 个视口 × 全部路由 × 助手栏开关，量留白、横向溢出、被裁掉的内容、
+# 露在视口外的按钮、表格行高、主行动可达性。
+#
+# 2026.08.17 从发布链路里移出来，改成手动跑。原因是它一轮串行二十分钟，占一次发布
+# 的八成时长，而每次改一行数据层也照跑一遍——与它挡下的风险不成比例，Actions 的
+# 免费额度就是这么耗尽的（发布链整个停摆了半天）。
+#
+# 什么时候跑：改了样式、版式、新增了页面之后，合并之前跑一次。
+# 本地等价命令：node scripts/check-layout.mjs --serve dist/pages --jobs 4
+#   （注意：分片是给 CI 的独立 vCPU 准备的。在一台还在干别的活的笔记本上，
+#     四个 Chrome 互相抢 CPU 会比串行更慢——本地要么串行，要么 --jobs 2。）
+
+on:
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "只跑六个代表性视口（快，约四分之一时长）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: greenroom-layout-regression
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-v2/package-lock.json
+
+      - name: Build Pages artifact
+        env:
+          VITE_CLOUD_AUTH_URL: https://greenroom-api.ungetsu.net
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.GREENROOM_TURNSTILE_SITE_KEY || '1x00000000000000000000AA' }}
+        run: bash scripts/build-pages.sh
+
+      - name: Check layout across screen sizes
+        run: |
+          node scripts/check-layout.mjs --serve dist/pages --jobs 4 ${{ inputs.quick && '--quick' || '' }}

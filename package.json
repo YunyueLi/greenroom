@@ -1,0 +1,22 @@
+{
+  "name": "greenroom",
+  "version": "2.0.0",
+  "license": "LicenseRef-Greenroom-AGPL-NoAnthropic-1.0",
+  "private": true,
+  "description": "Greenroom AI job-search workspace (frontend, Cloudflare Workers, auth service, browser extension, and verification scripts).",
+  "scripts": {
+    "preview:auth-email": "node scripts/serve-auth-email-preview.mjs",
+    "preview:commerce-email": "node scripts/serve-commerce-email-preview.mjs",
+    "test:unit": "node scripts/check-account-cache-isolation.mjs && node scripts/check-sync-request-budget.mjs && node scripts/check-cloud-workspace-sync.mjs && node scripts/check-cloud-sync-lifecycle.mjs && node scripts/check-hosted-product-boundary.mjs && node scripts/check-linkify.mjs && node scripts/check-job-posting.mjs && node scripts/check-resume-merge.mjs && node scripts/check-resume-consumer-source.mjs && node scripts/check-docx.mjs && node scripts/check-embed-navigation.mjs && node scripts/run-check-tools.mjs && node scripts/check-artifact-boundary.mjs && node scripts/check-ai-operation-migration.mjs && node scripts/check-conversation-context.mjs && node scripts/check-tool-scheduler.mjs && node scripts/check-assistant-lifecycle.mjs && node scripts/check-agent-stop.mjs && node scripts/check-agent-cross-tab.mjs && node scripts/check-agent-timeouts.mjs && node scripts/check-agent-write-gates.mjs && node scripts/check-agent-recovery-boundaries.mjs && node scripts/check-job-import.mjs && node scripts/check-opportunity-intake.mjs && node scripts/check-paid-operation-client.mjs && node scripts/check-job-city-browser.mjs && node scripts/check-company-logo-browser.mjs && node scripts/check-ui-build.mjs && node scripts/check-ui-tokens.mjs && node scripts/generate-ui-inventory.mjs --check && node scripts/check-story-import.mjs && node scripts/check-story-import-browser.mjs",
+    "test:integration": "npm --prefix worker run test:integration && node scripts/check-gen.mjs",
+    "test:security": "npm --prefix worker run test:security",
+    "test:concurrency": "npm --prefix worker run test:concurrency",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:security && npm run test:concurrency",
+    "test:browser": "node scripts/check-share.mjs && node scripts/check-cn-jobs.mjs",
+    "check:build": "npm --prefix app-v2 run build",
+    "check:job-source-catalog": "node scripts/validate-job-source-catalog.mjs",
+    "check:pages": "bash scripts/build-pages.sh",
+    "verify": "npm run check:pages && npm run test:all",
+    "test:stories": "node scripts/check-story-import.mjs && node scripts/check-story-import-browser.mjs"
+  }
+}

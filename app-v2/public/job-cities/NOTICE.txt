@@ -1,0 +1,30 @@
+地名数据来源 / Location data sources
+
+This city directory is an adapted database offered under ODbL 1.0.
+The generated JSON shards in this directory are the machine-readable adapted database.
+The shard list is available in manifest.json. Source versions, snapshot checksum,
+and matching rules are recorded in SOURCES.json.
+
+CountryStateCity — Darshan Gada / contributors
+@countrystatecity/countries-browser 1.0.4
+https://github.com/dr5hn/countrystatecity-npm
+https://github.com/dr5hn/countries-states-cities-database
+ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Database Contents License: https://opendatacommons.org/licenses/dbcl/1-0/
+
+GeoNames — geographical names and contributors
+https://www.geonames.org/
+https://download.geonames.org/export/dump/cities15000.zip
+Snapshot retrieved 2026-09-08. Names and population used for aliases and ranking.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Aliases are joined to existing city identities only after matching country,
+name and coordinates; China uses unambiguous canonical names and pinyin.
+
+cn-division 2026.0.0 — canonical Chinese administrative names and codes
+https://www.npmjs.com/package/cn-division
+MIT License (reproduced in cn-division-LICENSE.txt).
+
+城市身份沿用原目录；中文目录保留原行政区代码。只有可靠匹配的城市才补充别名，
+未匹配的城市保留原有名称。别名覆盖并不代表所有城市均有中文译名。
+The directory retains source city identities. Alias coverage does not imply
+that every city has a Chinese translation. Data may contain errors or omissions.

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "greenroom-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "vars": {
+    "LAB_MODE": "service-only",
+    "AUTH_MODE": "verified-email",
+    "AUTH_BASE_URL": "https://greenroom-api.ungetsu.net",
+    "APP_ORIGIN": "https://greenroom.ungetsu.net",
+    "GOOGLE_CLIENT_ID": "788791291482-2vhu5oocj3f0i28rq4bbb4hiedfj6hsu.apps.googleusercontent.com",
+    "GITHUB_CLIENT_ID": "Ov23liiGlbmU2Bhv3c3e"
+  },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_SECRET", "GITHUB_CLIENT_SECRET", "TURNSTILE_SECRET_KEY"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "greenroom-workspace", "database_id": "9cdfd878-0e7f-444b-8448-100fa9fa184c" }],
+  "durable_objects": { "bindings": [{ "name": "CLIENT_SESSIONS", "class_name": "ClientSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ClientSession"] }],
+  "services": [{ "binding": "AUTH_MAILER", "service": "greenroom-cloud", "entrypoint": "AuthMailer" }],
+  "observability": { "enabled": true, "head_sampling_rate": 1, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": true } }
+}

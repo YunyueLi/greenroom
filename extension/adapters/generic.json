@@ -1,0 +1,70 @@
+{
+  "id": "generic",
+  "version": "2026.08.14",
+  "label": { "zh": "通用申请表", "en": "Generic application form" },
+  "note": "没有 match.host，所以每一页都用它垫底；站点专用的那几份排在它后面，认出来的字段盖掉它。这一份同时是槽位（want）的词表：Greenroom 网页按这些名字去工作台取值。",
+  "ready": { "any": ["form"], "timeoutMs": 20000 },
+  "blocked": [
+    {
+      "kind": "captcha",
+      "note": "只认真的摆出一道题的那种。隐形 reCAPTCHA 在背后打分，没有让人点的东西——按「有它就卡住」判，Greenhouse 上一次都用不了。所以要 vis。",
+      "when": {
+        "vis": true,
+        "sel": [
+          ".g-recaptcha",
+          ".h-captcha",
+          ".cf-turnstile",
+          "iframe[src*='recaptcha/api2/bframe']",
+          "iframe[src*='hcaptcha.com/captcha']",
+          "iframe[src*='challenges.cloudflare.com']"
+        ]
+      }
+    },
+    { "kind": "account", "when": { "vis": true, "sel": ["input[type='password']"] } },
+    { "kind": "closed", "when": { "text": "no longer accepting applications" } },
+    { "kind": "closed", "when": { "text": "this job is closed" } },
+    { "kind": "closed", "when": { "text": "该职位已停止招聘" } }
+  ],
+  "fields": [
+    { "want": "name.first", "when": { "name": "first[_-]?name|given[_-]?name" } },
+    { "want": "name.first", "when": { "label": "^\\s*first name|given name|^名字" } },
+    { "want": "name.last", "when": { "name": "last[_-]?name|family[_-]?name|surname" } },
+    { "want": "name.last", "when": { "label": "^\\s*last name|family name|surname|^姓氏?\\s*\\*?$" } },
+    { "want": "name.full", "when": { "name": "^(name|full[_-]?name|fullname)$" } },
+    { "want": "name.full", "when": { "label": "^\\s*(full name|name)\\s*\\*?$|^姓名" } },
+    { "want": "email", "when": { "name": "e-?mail|邮箱" } },
+    { "want": "email", "when": { "label": "e-?mail|邮箱|邮件地址" } },
+    { "want": "phone", "when": { "name": "phone|mobile|tel" } },
+    { "want": "phone", "when": { "label": "phone|mobile|电话|手机" } },
+    { "want": "location.city", "when": { "name": "city|location|address" } },
+    { "want": "location.city", "when": { "label": "city|current location|where are you (based|located)|所在城市|城市|现居" } },
+    { "want": "link.linkedin", "when": { "label": "linkedin" } },
+    { "want": "link.linkedin", "when": { "name": "linkedin" } },
+    { "want": "link.github", "when": { "label": "github|gitlab" } },
+    { "want": "link.github", "when": { "name": "github|gitlab" } },
+    { "want": "link.portfolio", "when": { "label": "portfolio|personal (web)?site|your website|个人网站|作品集" } },
+    { "want": "link.portfolio", "when": { "name": "website|portfolio|homepage" } },
+    { "want": "resume.file", "when": { "type": ["file"], "label": "resume|cv|简历" } },
+    { "want": "resume.file", "when": { "type": ["file"], "name": "resume|cv" } },
+    { "want": "cover.file", "when": { "type": ["file"], "label": "cover letter|求职信" } },
+    { "want": "cover.file", "when": { "type": ["file"], "name": "cover" } },
+    { "want": "cover.text", "when": { "type": ["textarea", "richtext"], "label": "cover letter|求职信|自我介绍" } },
+    { "want": "company.current", "when": { "label": "current company|current employer|公司|所在公司" } },
+    { "want": "title.current", "when": { "label": "current title|job title|your title|职位|岗位名称" } },
+    { "want": "school", "when": { "label": "school|university|college|学校|毕业院校" } },
+    { "want": "degree", "when": { "label": "degree|学历" } },
+    { "want": "major", "when": { "label": "discipline|major|field of study|专业" } },
+    { "want": "grad.year", "when": { "label": "graduat|毕业(时间|年份)" } },
+    { "want": "salary.expect", "when": { "label": "salary|compensation expectation|期望(薪资|年薪)|薪资要求" } },
+    { "want": "start.date", "when": { "label": "start date|when can you start|available|到岗|入职时间" } },
+    { "want": "visa.authorized", "when": { "label": "authorized to work|work authorization|legally (authorized|able) to work" } },
+    { "want": "visa.sponsor", "when": { "label": "sponsorship|require .*visa|需要.*签证" } },
+    { "want": "source.how", "when": { "label": "how did you (hear|find)|来源|从哪里(知道|了解)" } },
+    { "want": "referral", "when": { "label": "referr|推荐人" } },
+    { "want": "demographic.gender", "sensitive": true, "when": { "label": "gender|性别" } },
+    { "want": "demographic.race", "sensitive": true, "when": { "label": "race|ethnic|hispanic|民族|族裔" } },
+    { "want": "demographic.veteran", "sensitive": true, "when": { "label": "veteran|军人" } },
+    { "want": "demographic.disability", "sensitive": true, "when": { "label": "disability|残疾|残障" } }
+  ],
+  "submit": { "when": { "sel": ["button[type='submit']", "input[type='submit']"], "label": "submit|apply|投递|提交" } }
+}

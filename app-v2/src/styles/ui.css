@@ -1,0 +1,231 @@
+/* Shared fields and modal surfaces; loaded by primitives.css. */
+.dlg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(16, 20, 18, 0.32);
+  backdrop-filter: blur(2px);
+  animation: dlg-fade 160ms var(--ease-out);
+}
+.dlg {
+  position: fixed;
+  z-index: var(--z-modal);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px));
+  background: var(--surface);
+  border-radius: var(--r-16);
+  box-shadow:
+    var(--shadow-xl),
+    inset 0 0 0 1px var(--line);
+  animation: dlg-in 180ms var(--ease-out);
+}
+@keyframes dlg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.98);
+  }
+}
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s4) 18px 10px;
+}
+.dlg-title {
+  font-size: var(--t-lg);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.dlg-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-8);
+  color: var(--ink-4);
+}
+.dlg-x:hover {
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+.dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 18px var(--s1);
+}
+.dlg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dlg-l {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+/* 输入框高度收到 36——他们工具条上的输入是 36，我们别处也是 32／36／40 三档。
+   原来是 9px 内边距算出来的 39，不落在任何一档上。 */
+.dlg-input,
+.dlg-textarea {
+  width: 100%;
+  min-height: 36px;
+  height: auto;
+  line-height: var(--lh-ui);
+  padding: 8px 11px;
+  font-size: var(--t-sm);
+  color: var(--ink);
+  background: var(--surface-inset);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.dlg-input:focus,
+.dlg-textarea:focus {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--signal-line),
+    0 0 0 3px var(--signal-weak);
+}
+.dlg-textarea {
+  height: auto;
+  padding: 9px 11px;
+  resize: vertical;
+  line-height: var(--lh-ui);
+  font-family: inherit;
+}
+.dlg-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: 14px 18px var(--s4);
+}
+
+.ui-field {
+  min-width: 0;
+}
+.ui-field-hint,
+.ui-field-error,
+.ui-dialog-description {
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+  color: var(--ink-3);
+}
+.ui-field-error {
+  color: var(--red-text);
+}
+.dlg-input,
+.dlg-textarea {
+  min-width: 0;
+  caret-color: var(--signal-text);
+}
+.dlg-input::placeholder,
+.dlg-textarea::placeholder,
+.search-select-search input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.dlg-input:disabled,
+.dlg-textarea:disabled {
+  color: var(--ink-3);
+  background: var(--surface-2);
+  cursor: not-allowed;
+}
+.dlg-input[readonly],
+.dlg-textarea[readonly] {
+  background: var(--surface-2);
+}
+.dlg-input[aria-invalid="true"],
+.dlg-textarea[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.dlg-input:focus-visible,
+.dlg-textarea:focus-visible,
+.search-select-search:focus-within {
+  outline: 2px solid var(--signal-text);
+  outline-offset: 2px;
+}
+.ui-dialog-surface {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+.ui-dialog-surface > .dlg-head,
+.ui-dialog-surface > .dlg-foot {
+  flex: none;
+}
+.ui-dialog-surface > .dlg-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding-bottom: var(--s3);
+}
+.ui-dialog-surface .dlg-title {
+  overflow-wrap: anywhere;
+}
+.ui-dialog-surface .dlg-x {
+  flex: none;
+  color: var(--ink-3);
+}
+.ui-dialog-surface > .dlg-foot {
+  flex-wrap: wrap;
+}
+@media (pointer: coarse) {
+  .ui-dialog-surface .dlg-x {
+    width: 44px;
+    height: 44px;
+  }
+  .ui-field .dlg-input {
+    min-height: 44px;
+    font-size: var(--t-md);
+  }
+  .ui-field .dlg-textarea {
+    font-size: var(--t-md);
+  }
+}
+@media (forced-colors: active) {
+  :is(.btn, .iconbtn, .sel, .seg, .dlg-input, .dlg-textarea, .menu, .ui-dialog-surface) {
+    border: 1px solid ButtonText;
+  }
+  :is(.btn, .iconbtn, .sel, .seg-item, .menu-item, .dlg-input, .dlg-textarea):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .seg-item[aria-checked="true"],
+  .menu-item[aria-selected="true"] {
+    border: 2px solid Highlight;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--s4);
+  top: var(--s4);
+  z-index: calc(var(--z-modal) + 1);
+  padding: var(--s3) var(--s4);
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  transform: translateY(calc(-100% - var(--s6)));
+}
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--signal-text);
+  outline-offset: 2px;
+}
+
+/* The catalogue/Pipeline checkbox pattern is shared with review dialogs. */
+.ptbl-check {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--signal);
+  cursor: pointer;
+}

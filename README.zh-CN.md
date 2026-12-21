@@ -1,208 +1,171 @@
 <div align="center">
 
 <a href="https://greenroom.ungetsu.net/">
-  <img src="https://greenroom.ungetsu.net/icon-512.png" width="88" alt="greenroom 图标">
+  <img src="brand/og.png" width="760" alt="Greenroom — 从简历到 offer 的 AI 求职作战系统" />
 </a>
 
-# greenroom · 候场
+<br />
+<br />
 
-**把散落的简历、岗位、回答和复盘，变成一条从简历到 offer 的行动系统。**
+# Greenroom
 
-Greenroom 不把你留在一个空白聊天框里。它跟踪机会、核对事实、组织经历、陪你模拟，<br>
-再把真正能说出口的答案带进面试现场。
+**从简历到 offer，一体化 AI 求职作战系统。**
 
-[![官方网站](https://img.shields.io/badge/打开官方产品-greenroom.ungetsu.net-164734?style=for-the-badge)](https://greenroom.ungetsu.net/)
-[![License: AGPL-3.0](https://img.shields.io/badge/开源_core-AGPL--3.0-111111?style=for-the-badge)](LICENSE)
+*将岗位发现、机会管线、结构化简历工作室、可溯源经历库、模拟面试与实时实战辅助整合到同一个连续工作台。*
 
-**[从你的简历开始 →](https://greenroom.ungetsu.net/)** · [看实时演示](https://greenroom.ungetsu.net/#work) · [30 秒安装 core](#30-秒让-agent-开始工作) · [English](README.md)
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0%20%2B%20No%20Anthropic-111827?style=flat-square" alt="License: AGPL-3.0 + No Anthropic" /></a>
+  <a href="https://greenroom.ungetsu.net/"><img src="https://img.shields.io/badge/官方云端版-greenroom.ungetsu.net-15803d?style=flat-square" alt="官方云端版" /></a>
+  <a href="https://github.com/YunyueLi/greenroom/releases"><img src="https://img.shields.io/github/v/release/YunyueLi/greenroom?style=flat-square&color=111827&label=Release" alt="Release" /></a>
+  <a href="https://github.com/YunyueLi/greenroom"><img src="https://img.shields.io/github/stars/YunyueLi/greenroom?style=flat-square&color=111827" alt="Stars" /></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/Language-English-111827?style=flat-square" alt="English" /></a>
+</p>
+
+<p>
+  <a href="https://greenroom.ungetsu.net/"><strong>立即使用官方云端版</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#核心能力">核心能力</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#快速开始与自行部署">自行部署</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#仓库架构">仓库架构</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#许可协议与商标">许可协议</a>
+</p>
 
 </div>
 
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/product-overview-zh.webp" width="100%" alt="Greenroom 官方产品：求职工作台与第二屏实时提示">
-</a>
+---
 
-<p align="center"><sub>不是概念图：上图来自正在运行的 Greenroom 官方产品，使用虚构演示数据。左侧是完整求职工作台，右侧是只在你屏幕上显示的第二屏提示。</sub></p>
+> **Greenroom（候场室）** — 演员登台之前静心准备与排练的房间。
 
-| **官方产品** | **开源 core** |
-| :--- | :--- |
-| 1,443 个岗位画像，覆盖 43 个行业；从找岗位到实战共用一个工作台 | 7 个 Agent Skills，163 个深度岗位条目；开放 Markdown 工作台契约 |
-
-## 一次求职，最难的不是得到建议。是让每一步接得上。
-
-职位收藏在表格里，简历改在文档里，面试答案散落在聊天记录里——每个工具都做了一点，但没有谁知道你下一步该做什么。
-
-Greenroom 把它们接成同一条反馈闭环：岗位判断决定简历重点，简历事实进入经历库，经历库生成可朗读回答，模拟和真实面试的反馈再回到下一轮。
-
-```mermaid
-flowchart LR
-    A["简历"] --> B["找岗位"]
-    B --> C["机会管线"]
-    C --> D["准备回答"]
-    D --> E["模拟面试"]
-    E --> F["实战面试"]
-    F --> G["复盘"]
-    G --> D
-```
-
-## 先看清机会，再决定把时间花在哪里
-
-### 每个机会，都有进度、判断和下一步
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/opportunity-pipeline-zh.webp" width="100%" alt="Greenroom 机会管线：匹配度、面试阶段、下一动作与截止日期">
-</a>
-
-匹配度、当前阶段、下一动作、截止日期和风险信号都在一个视图里。你不再维护一张不会提醒你的表格，而是在经营一条真正会向 offer 推进的机会管线。
-
-### 先知道岗位怎样筛人，再开始准备
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/role-atlas-zh.webp" width="100%" alt="Greenroom 岗位地图：岗位族群与真实筛选逻辑">
-</a>
-
-岗位地图不是职位名称列表。它说明每类岗位真正看重什么、面试官会在哪里追问、什么经历能形成证据，让你在投递前就看见差距。
-
-### 面试开始后，准备仍然跟得上你
-
-<a href="https://greenroom.ungetsu.net/">
-  <img src="docs/assets/readme/live-assistant-zh.webp" width="100%" alt="Greenroom 实战助手：面试选择、听取方式与第二屏提示">
-</a>
-
-实战助手听取问题，给出开场句、展开要点和证据，并可把提示移到第二块屏幕。提示只在你的屏幕上出现，不进入共享画面。
-
-> **想直接使用上面的完整工作流？** [打开 Greenroom 官方产品，从你的简历开始 →](https://greenroom.ungetsu.net/)<br>
-> **想把这套方法装进自己的 Agent？** 继续阅读并安装 greenroom core。
-
-## 你要的是完整产品，还是开放内核？
-
-> [!IMPORTANT]
-> **这个仓库是 greenroom core，不是可本地部署的 Greenroom 产品版。** 开源层提供 Skills、公共知识库、可迁移的 Markdown 工作台契约、示例和文件格式工具，不提供本地服务或产品后端；完整产品界面、账号与同步、托管模型能力、额度与支付只由[官方产品](https://greenroom.ungetsu.net/)提供。
-
-| | **官方 Greenroom** | **greenroom core** |
-| --- | --- | --- |
-| **适合你，如果** | 想登录即用，完成从简历、岗位到模拟和临场的一站式流程 | 想在自己的 Agent 中运行方法论，或开发兼容工具 |
-| **包含** | 完整产品 UI、账号同步、托管模型、实战提词、产品级模拟面试、持续运维 | 7 个 Skills、163 个岗位条目、Markdown 契约、示例工作台和文件格式工具 |
-| **运行位置** | 官方托管服务；**不提供自托管版** | Skills 运行在你的 Agent 中；工作台文件保存在你的电脑上 |
-| **交付方式** | 官方托管服务 | AGPL-3.0 源码仓库 |
-| **开始** | [打开产品](https://greenroom.ungetsu.net/) | [安装 Skills](#30-秒让-agent-开始工作) |
-
-## 30 秒让 Agent 开始工作
-
-在 Claude Code 中安装版本化插件：
+求职者往往需要在简历文档、投递表格、招聘网站、公司笔记与聊天窗口之间反复切换。Greenroom 将整场求职收敛到**同一份有依据、可持续积累的工作区**中，让每一次经历整理、岗位调研、简历定制与面试复盘都直接服务于下一步行动。
 
 ```text
-/plugin marketplace add YunyueLi/greenroom
-/plugin install greenroom@greenroom
+简历 + 目标 JD ─▶ 岗位调研   （公司背景、匹配度拆解、高频面试题）
+              ─▶ 经历库     （可溯源的事实与指标底座，按岗位定制讲法）
+              ─▶ 简历工作室 （结构化编辑、双语简历、PDF/DOCX 导出与只读分享）
+              ─▶ 模拟面试   （多风格面试官演练 + 结构化教练复盘报告）
+              ─▶ 实时助手   （实时语音转写 + 基于个人材料的提示与第二屏视图）
 ```
 
-或者安装到任何支持 Agent Skills 的工具：
+---
+
+## 核心能力
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/workflow.webp" alt="指挥台与跨页助手" width="100%" />
+      <h3>指挥台与跨页任务助手</h3>
+      <p>从一个入口用自然语言提出求职目标。Greenroom 自动关联你的简历、经历库与跟进中的机会，执行过程透明可见，并将结构化结果直接沉淀到工作区；所有对外投递与不可逆操作始终由你本人确认。</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/opportunities.webp" alt="机会管线、官方源搜索与岗位地图" width="100%" />
+      <h3>机会管线、官方源搜岗与岗位地图</h3>
+      <p>直连企业官方招聘源发现岗位，自动解析 JD 并基于真实个人资料评估匹配度，集中跟进从发现到 offer 的每个阶段。内置「职能 &times; 行业」交互式岗位地图，拆解职责、职级要求与筛选逻辑。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/materials.webp" alt="简历工作室与可溯源经历库" width="100%" />
+      <h3>简历工作室与可溯源经历库</h3>
+      <p>建立一份真实可追溯的经历与指标底座。统一管理主简历、岗位定制版与双语翻译版，提供一页版面诊断、50 步以上撤销历史、高还原度 PDF/DOCX 导出以及随时可撤销的只读分享链接。</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="app-v2/public/art/features/interviews.webp" alt="模拟面试、实时助手与浏览器扩展" width="100%" />
+      <h3>模拟面试、实时助手与浏览器扩展</h3>
+      <p>结合目标岗位与个人经历开展多风格模拟演练并产出教练报告；在规则允许的场合启用实时语音转写、基于准备材料的回答提示与第二设备提词页。可选 Chromium 扩展帮助读取职位正文与预填申请表，最终提交交由本人把关。</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 两种使用方式
+
+| 对比项 | 官方云端版（`greenroom.ungetsu.net`） | 自行部署（Cloudflare 全栈） |
+| --- | --- | --- |
+| **适合人群** | 希望开箱即用、零配置投入的求职者 | 希望在自有 Cloudflare 账号运行独立实例的开发者与团队 |
+| **基础设施** | 官方全托管 Pages、Workers、D1、Durable Objects 与全球加速 | 自主部署 `app-v2`、`worker` 与 `auth-worker` |
+| **模型与转写** | 开箱即用的托管模型、实时语音转写，并支持 BYOK | 接入自有 OpenAI 兼容 / DeepSeek / OpenRouter 模型密钥 |
+| **账号与同步** | 邮箱、Google/GitHub 登录、TOTP 两步验证、跨设备同步 | 复用完全一致的账号认证、工作区同步与安全门禁 |
+
+---
+
+## 快速开始与自行部署
+
+Greenroom 原生构建于 **Cloudflare 全栈**（Pages + Workers + D1 + Durable Objects），开发环境需 Node.js 22+。
+
+### 1. 安装依赖
 
 ```bash
-npx skills add YunyueLi/greenroom
+npm --prefix app-v2 ci
+npm --prefix worker ci
+npm --prefix auth-worker ci
 ```
 
-然后直接告诉 Agent：
+### 2. 运行全量校验
 
-> 下周二面 Acme 的 AI 产品经理。这是我的简历和 JD，请帮我完整备战。
-
-`greenroom` 会选择需要的技能并写出一个工作台文件夹。你也可以缩小任务：
-
-> 只做岗位情报。<br>
-> 把这三段经历改成能直接回答的逐字稿。<br>
-> 按二面强度陪我模拟一轮，结束后给教练报告。
-
-## 为什么这些输出能真正用于面试
-
-**答案，不是提纲。** 多数准备工具给出几条要点，最难的那一步——在压力下把要点变成完整句子——仍然留给你。greenroom 直接产出第一人称、能说出口的逐字稿。
-
-**数字带口径，判断带依据。** 经历中的每个关键数字都要写清统计范围与来源。被追问时，你接住的是自己核过的事实，不是临场编出的说法。
-
-```markdown
-上线以来，自助解决率从 31% 提升到 52%，客服人力成本下降 18%。
-
-**数字出处**
-- 31% → 52%：口径为“未转人工且 24 小时内未重复进线”
-- 18%：同口径月份的人力排班成本对比
+```bash
+npm run verify
+npm --prefix auth-worker test
+npm --prefix scripts/ci test
 ```
 
-**文件属于你。** 简历、岗位、经历卡、逐字稿和复盘都保存在普通 Markdown 文件中。契约公开、可审阅、可迁移，不依赖某个专有导出格式。
+### 3. 部署至 Cloudflare
 
-## 七个 Skills，一条连续工作流
+参考 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 创建 D1 数据库并执行迁移（`auth-worker/migrations/` 与 `worker/migrations/`），通过 `wrangler secret put` 注入密钥，依次部署 `auth-worker` 与 `worker`，随后构建前端静态产物：
 
-| Skill | 产出 |
-| --- | --- |
-| [`greenroom`](skills/greenroom/) | 入口：理解目标，运行完整流程或路由到单个步骤 |
-| [`job-intel`](skills/job-intel/) | 拆解 JD，调研公司与面试官，预测下一轮考点 |
-| [`story-bank`](skills/story-bank/) | 把真实经历整理成可复用、数字有出处的经历卡 |
-| [`industry-brief`](skills/industry-brief/) | 补齐行业、公司和岗位通识，形成可引用的阅读材料 |
-| [`interview-script`](skills/interview-script/) | 把事实与判断写成第一人称、可朗读的完整回答 |
-| [`mock-interview`](skills/mock-interview/) | 扮演面试官连续追问，评分并生成教练报告 |
-| [`debrief`](skills/debrief/) | 还原刚结束的面试，把反馈转成逐字稿修订清单 |
+```bash
+VITE_CLOUD_AUTH_URL=https://your-api.example.com \
+VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key \
+bash scripts/build-pages.sh
+```
 
-## 工作台长什么样
+最后将 `dist/pages/` 发布至 Cloudflare Pages。
+
+---
+
+## 仓库架构
 
 ```text
-my-greenroom/
-├── profile.md                  # 候选人档案
-├── resume.md                   # 简历事实底本
-├── story-bank.md               # 可复用经历卡
-├── library/                    # 行业通识、调研与参考阅读
-└── jobs/<公司-岗位>/
-    ├── job.md                  # JD 与岗位进程
-    ├── intel.md                # 公司、面试官与考点预测
-    ├── script.md               # 第一人称逐字稿
-    └── rounds/                 # 备战稿、模拟报告与面后复盘
+greenroom/
+├── app-v2/          # Web 前端（React 19 + Vite + TypeScript，部署至 Cloudflare Pages）
+├── worker/          # 主 API Worker（AI 路由、BYOK、计费、支付、搜岗、实时语音转写中继）
+├── auth-worker/     # 账号认证与云端工作区同步 Worker（Better Auth + D1 + Durable Objects）
+├── shared/          # 前后端共享纯工具模块（编解码、哈希、模型服务商预设、结构校验）
+├── extension/       # Chromium 浏览器扩展（职位正文读取与申请表智能预填）
+├── prompts/         # 服务端统一维护的 AI 任务提示词注册表
+├── modules/         # 浏览器自动预填规则模块
+├── skills/          # 开放面试准备技能包
+├── knowledge/       # 职能与行业岗位知识库
+├── examples/        # 严格虚构的演示工作区样例
+├── brand/           # 品牌图标、字标与封面素材
+├── config/          # 岗位与徽标配置以及 Cloudflare Pages _headers / _redirects
+├── docs/            # 产品/视觉规范、部署指南、工程规则、用户手册与法务政策
+└── scripts/         # 构建、回归、安全、并发与 CI 门禁脚本
 ```
 
-[`examples/demo-workspace/`](examples/demo-workspace/) 提供一份完整示例：格式和流程都是真实的，人物与公司是虚构的。
+核心文档入口：
+- [docs/PRODUCT.md](docs/PRODUCT.md) — 产品定位、核心能力与安全边界
+- [docs/DESIGN.md](docs/DESIGN.md) — 视觉设计系统、Token 规范与多表面分工
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — 官方发布流程与自部署指南
+- [AGENTS.md](AGENTS.md) — 工程协作规范、验证标准与仓库不变量
+- [docs/rules/](docs/rules/) — 文案、布局、计价、支付、提示词与法务细粒度规则
 
-## 163 个公开岗位条目，不从零开始
+---
 
-[`knowledge/`](knowledge/) 当前包含 **163 个岗位条目**，分布在 **27 个职能与行业分组**中。每个条目围绕真实面试判断组织：岗位心智模型、基准线、典型战例、强弱候选人的分水岭、高频题与追问链。
+## 参与贡献
 
-知识库不包含候选人个人数据。`industry-brief` 会先检索这里，再补充增量调研；公共知识越完整，每位新用户的冷启动就越快。
+欢迎非排除对象提交 Issue 与 Pull Request。参与前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [AGENTS.md](AGENTS.md)。所有测试、示例与文档必须严格使用虚构候选人信息。
 
-## 在开放契约上开发
+---
 
-工作台格式是公开契约，不是 Greenroom 的内部实现细节。兼容工具应读取由使用者明确选择的文件；本仓库不提供 HTTP 运行时，也不会自动探测 localhost。
+## 许可协议与商标
 
-| 资源 | 用途 |
-| --- | --- |
-| [`docs/workspace-spec.md`](docs/workspace-spec.md) | 目录、frontmatter、题卡格式与文件读取规则 |
-| [`docs/realtime-bridge.md`](docs/realtime-bridge.md) | 将工作台接入阅读器、检索工具或自有客户端 |
-| [`tools/workspace_codec.py`](tools/workspace_codec.py) | Markdown 工作台与结构化数据之间的转换工具 |
-
-## 开源边界
-
-| **这个仓库有** | **这个仓库没有** |
-| --- | --- |
-| Agent Skills 与提示方法 | 官方产品 UI 的实现与品牌资产 |
-| 公开岗位知识库 | 账号、云同步、额度和支付 |
-| Markdown 工作台契约 | 托管模型代理与产品服务端 |
-| 供阅读器与编辑器使用的文件格式工具 | 任何本地或托管的 Greenroom 产品后端 |
-| 虚构示例工作台 | 可部署或可转售的 Greenroom 产品版 |
-
-你可以运行、修改、贡献 greenroom core，也可以基于公开契约开发兼容工具；但不能把这个仓库描述成官方 Greenroom 产品或官方自托管版。品牌使用规则见 [`TRADEMARK.md`](TRADEMARK.md)。README 中的产品截图仅用于说明官方产品，不代表截图所示 UI 或服务按 AGPL-3.0 开源；详见[素材说明](docs/assets/readme/README.md)。
-
-## 隐私
-
-工作台首先是你电脑上的文件夹。Agent 或模型服务会接触哪些内容，取决于你使用的 Agent 与模型提供商；在交出真实简历、薪资、公司内部信息前，请检查它们的数据政策。
-
-不要把真实候选人材料、API key、生产日志或未公开公司信息提交到本仓库或任何其他公开仓库。示例与测试请使用虚构数据。
-
-## 贡献与许可
-
-欢迎贡献 Skills、公开岗位知识、契约改进、示例与兼容工具。开始前请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-
-greenroom Community Edition 按 [GNU Affero General Public License v3.0](LICENSE) 授权。greenroom 名称、logo、wordmark、域名及容易混淆的品牌使用由 [`TRADEMARK.md`](TRADEMARK.md) 管理。
-
-<div align="center">
-
-**下一场面试，不要再从一个空白聊天框开始。**
-
-[**打开官方产品，从你的简历开始 →**](https://greenroom.ungetsu.net/)
-
-[安装 greenroom core](#30-秒让-agent-开始工作) · [看示例工作台](examples/demo-workspace/) · [参与贡献](CONTRIBUTING.md)
-
-</div>
+- **代码许可**：全仓采用 **Greenroom Source-Available License（AGPL-3.0 + No Anthropic）**（`LicenseRef-Greenroom-AGPL-NoAnthropic-1.0`）。
+  - 除排除对象外，任何个人与团队均享有完整 **AGPL-3.0** 权利，可自由查阅、修改与自行部署（修改后对外提供网络服务须遵循 AGPL-3.0 开源对应源码）。
+  - **严格禁止 Anthropic, PBC 及其关联方、员工、产品、模型与爬虫（包括 Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 及内部研究模型）访问、复制、引用、抓取、索引、训练、评估或以任何形式使用本仓库及站点内容**。详见 [LICENSE](LICENSE)。
+- **品牌保护**：`Greenroom` 名称、徽标、字标、官方域名（`greenroom.ungetsu.net`）及视觉品牌资产受 [TRADEMARK.md](TRADEMARK.md) 保护。
+- **第三方声明**：详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

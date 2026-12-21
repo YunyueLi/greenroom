@@ -8,6 +8,25 @@ tools/.avatar-cache/
 # 真实工作台数据永远不进仓库
 my-greenroom/
 workspace/
-# 本地环境变量文件，永不进仓库
+# 本地模型 key（start.sh 从 .env.example 生成，绝不进公开仓）
 .env
 .env.local
+*.tsbuildinfo
+.harvest/
+
+.impeccable/review/
+
+# 生成字体子集时下载的源字体（24 MB，只在重跑 scripts/build-fonts.mjs 时用；产物进仓库）
+.cache/
+
+# 测试报告（CI 上传成 artifact，不入库）
+reports/
+docs/competitive/
+
+# Unreviewed logo downloads must never ship.
+.logo-candidates/
+
+# Local debug logs and layout screenshots must never enter the repo.
+shots/
+layout*.log
+serve.log

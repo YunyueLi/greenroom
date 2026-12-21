@@ -1,0 +1,668 @@
+/* ============================================================================
+   机会管线 · 表格
+   ----------------------------------------------------------------------------
+   配 components/PipelineTable.tsx。样式单独一份不进 screens.css：那份九千行，
+   而这一屏正在做范式级替换，改动集中在一处才看得出改了什么。
+
+   两条硬规矩在这里最容易破，写在最前面：
+   · 页面左右留白全站只有一处定义（.page）。这一份里任何一层都不许再加横向内边距，
+     也不许把 .page 的留白归零后自己补。
+   · 表格比页面宽是常态，但**页面本身永远不许出现横向滚动条**。宽出去的部分由
+     .ptbl-scroll 自己横滑消化，它带 is-track 标记——check-layout 认这个标记，
+     意思是「这是一条有意做成可横滑的轨道」，不是失控的溢出。
+   ============================================================================ */
+
+.ptbl {
+  /* 选择列与操作列的宽度：JS 里 SELECT_W / ACT_W 与这里必须一致，
+     粘住左右两侧的格子靠它算偏移 */
+  --ptbl-sel-w: 36px;
+  --ptbl-act-w: 84px;
+  --ptbl-row-h: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- 工具条 --- */
+.ptbl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+  min-width: 0;
+}
+.ptbl-bar-l,
+.ptbl-bar-r {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+  min-width: 0;
+}
+/* 选中行之后整条工具条换成批量操作。不另叠一层浮条：那一层要么盖住内容，
+   要么把表往下推，而它出现的时候人正盯着表 */
+.ptbl-bar.is-bulk {
+  padding: 0;
+}
+.ptbl-bulk-n {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ptbl-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+.ptbl-name-i {
+  width: 180px;
+}
+
+/* ---------------------------------------------------------------- 表 ------ */
+.ptbl-scroll {
+  /* 这一层是唯一允许横滑的地方。overflow-x 一旦是 auto，同一元素的 overflow-y
+     就不能再是 visible（会被算成 auto），所以弹层一律走 Portal，不靠溢出显示 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--surface);
+}
+.ptbl-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+.ptbl-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: var(--r-2);
+}
+.ptbl-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ptbl-t {
+  /* 定宽布局：列宽由 colgroup 说了算，内容再长也不会把某一列撑爆。
+     border-collapse 保持 separate —— collapse 下粘住的格子在部分浏览器里
+     会连边框一起跟着滚，看着像一条鬼线 */
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: var(--t-sm);
+}
+
+/* ---- 列头 ---- */
+.ptbl-t thead th {
+  position: relative;
+  height: 34px;
+  padding: 0;
+  text-align: left;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  background: var(--surface-inset);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+.ptbl-th-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--s2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  min-width: 0;
+}
+.ptbl-th-btn:hover {
+  color: var(--ink);
+}
+.ptbl-th.is-sorted .ptbl-th-btn {
+  color: var(--ink);
+}
+.ptbl-th-i {
+  flex: none;
+  color: var(--signal-text);
+}
+/* 拖到这一列前面时给一条落点线，不做整列的位移动画——那会让人以为已经放下了 */
+.ptbl-th.is-over::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--signal);
+}
+/* 列宽把手：贴在格子右边界上，命中区比看得见的那条线宽，免得要瞄准 */
+.ptbl-grip {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 3;
+}
+.ptbl-grip:hover::after,
+.ptbl-grip:active::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 3px;
+  width: 1px;
+  background: var(--signal);
+}
+
+/* ---- 行 ---- */
+.ptbl-tr {
+  background: var(--surface);
+}
+.ptbl-tr:hover {
+  background: var(--surface-2);
+}
+.ptbl-tr.is-picked {
+  background: var(--signal-weak);
+}
+.ptbl-t td {
+  height: var(--ptbl-row-h);
+  padding: 0 var(--s2);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  /* 单元格一律截断而不换行：一张表的价值在于每一行等高、能横着扫。
+     截断的全文都挂在 title 上，也随时能把这一列拖宽 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ptbl-t tbody:last-child tr:last-child td {
+  border-bottom: none;
+}
+.ptbl-td-num {
+  text-align: right;
+}
+.ptbl-td-tight {
+  padding: 0 6px;
+}
+.ptbl-none {
+  color: var(--ink-4);
+}
+.ptbl-sub {
+  margin-left: 6px;
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.ptbl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- 粘住的两侧 ----
+   身份列跟着横滑走，滑到哪一列都还知道这是哪家公司；操作列同理，
+   不必横滑到最右才够得着「进作战室」。 */
+.ptbl-stick-l,
+.ptbl-stick-r {
+  position: sticky;
+  z-index: 2;
+  /* 底色跟着所在的行走（行有 hover 与选中两态），否则滑过去的内容会从底下透出来 */
+  background: inherit;
+}
+/* 列头那一行两处要盖过上面 `.ptbl-t thead th` 那条通则：
+   一是底色——表头没有 tr 级底色可继承，粘住的两列会在灰底里露出两块白；
+   二是定位——通则给了 position: relative（把手和落点线要一个定位参照），
+   它比 .ptbl-stick-* 的 sticky 更具体，于是 left: 36px 变成了「相对右移 36 像素」，
+   表头第一列整个错开一格。两条一起写在这里。 */
+.ptbl-t thead th.ptbl-stick-l,
+.ptbl-t thead th.ptbl-stick-r,
+.ptbl-t thead th.ptbl-cell-sel {
+  position: sticky;
+  background: var(--surface-inset);
+}
+.ptbl-cell-sel.ptbl-stick-l {
+  left: 0;
+}
+.ptbl-td.ptbl-stick-l,
+.ptbl-th.ptbl-stick-l {
+  left: var(--ptbl-sel-w);
+}
+.ptbl-stick-r {
+  right: 0;
+}
+/* 粘住的格子和从底下滑过去的内容之间给一条发丝线。只在真的横滑起来时才画
+   （is-xscroll 由组件量出来加），否则表里会凭空多出两条竖线 */
+.ptbl-scroll.is-xscroll .ptbl-td.ptbl-stick-l::after,
+.ptbl-scroll.is-xscroll .ptbl-th.ptbl-stick-l::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: var(--line);
+}
+.ptbl-scroll.is-xscroll .ptbl-stick-r::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.ptbl-cell-sel {
+  width: var(--ptbl-sel-w);
+  padding: 0 0 0 10px;
+  text-align: left;
+}
+
+.ptbl-cell-act {
+  padding: 0 6px;
+}
+.ptbl-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+/* 行动作平时压到很轻，鼠标搭上这一行才亮起来——十行按钮一起喊，一行也读不进去 */
+.ptbl-acts .iconbtn {
+  opacity: 0;
+}
+.ptbl-tr:hover .ptbl-acts .iconbtn,
+.ptbl-acts .iconbtn:focus-visible {
+  opacity: 1;
+}
+
+/* ---- 分组标题行 ---- */
+.ptbl-grouprow td {
+  height: 32px;
+  padding: 0;
+  background: var(--surface-inset);
+  border-bottom: 1px solid var(--line);
+  /* 里面那个标题要粘在左边，格子自己就不能是滚动容器（overflow 一旦不是 visible，
+     粘住的元素就以这个格子为参照，永远不动） */
+  overflow: visible;
+}
+.ptbl-group {
+  /* 横滑到第十列时也还看得见这一组是什么 */
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  min-width: 260px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+.ptbl-group:hover {
+  color: var(--ink);
+}
+.ptbl-group-l {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptbl-group-n {
+  color: var(--ink-4);
+  font-size: var(--t-2xs);
+}
+
+/* ---- 单元格里的几种控件 ---- */
+.ptbl-co {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.ptbl-co > .ls-opp-copy { flex: 1; min-width: 0; }
+.ptbl-co .ls-opp-title > strong { font-size: inherit; font-weight: var(--w-medium); }
+.ptbl-co-n {
+  font-weight: var(--w-medium);
+}
+.ptbl-co:hover .ptbl-co-n {
+  color: var(--signal-text);
+}
+.ptbl-fitwrap {
+  display: inline-flex;
+}
+/* 分数块自带一条讲色档的提示；这一格由外层接管悬停，所以让它不接鼠标，
+   否则两条提示一起弹出来还互相叠住 */
+.ptbl-fitwrap .fit {
+  pointer-events: none;
+}
+.ptbl-fittip-band {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: var(--t-2xs);
+  opacity: 0.7;
+}
+.ptbl-hintwrap {
+  display: block;
+  min-width: 0;
+}
+.ptbl-fittip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 260px;
+  text-align: left;
+  white-space: normal;
+}
+.ptbl-fittip-h {
+  font-size: var(--t-2xs);
+  opacity: 0.75;
+}
+.ptbl-fittip-l {
+  margin: 0;
+  padding-left: 14px;
+}
+.ptbl-fittip-gap {
+  font-weight: var(--w-medium);
+}
+
+/* 行内改：平时看不出是个控件，鼠标搭上去才浮出一层浅底，点下去变成输入框 */
+.ptbl-inline {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  border-radius: var(--r-6);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  min-width: 0;
+}
+.ptbl-inline:hover {
+  background: var(--surface-3);
+}
+.ptbl-inline.is-empty {
+  color: var(--ink-3);
+}
+.ptbl-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: none;
+  border-radius: var(--r-6);
+  box-shadow: inset 0 0 0 1px var(--signal-line), 0 0 0 3px var(--signal-weak);
+}
+.ptbl-input:focus {
+  outline: none;
+}
+
+.ptbl-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--r-6);
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.ptbl-due:hover {
+  background: var(--surface-3);
+}
+.ptbl-due.is-soon {
+  color: var(--amber-text);
+}
+.ptbl-due.is-late {
+  color: var(--red-text);
+}
+.ptbl-due-tag {
+  font-size: var(--t-2xs);
+}
+.ptbl-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- 弹层 ---- */
+.ptbl-pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s2);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+}
+.ptbl-pop-filter {
+  width: min(560px, calc(100vw - 32px));
+}
+.ptbl-pop-cols {
+  width: 220px;
+}
+.ptbl-pop-date {
+  width: 232px;
+}
+.ptbl-pop-empty {
+  margin: 0;
+  padding: 0 var(--s2) var(--s2);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.ptbl-pop-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s2);
+}
+.ptbl-pop-n {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+.ptbl-pop-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.ptbl-dateinput {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--s2);
+  font: inherit;
+  font-size: var(--t-sm);
+  color: var(--ink);
+  background: var(--surface);
+  border: none;
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* 一条筛选条件排成一行：字段、条件、值。放不下就整条换行，不横向挤 */
+.ptbl-cond {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding: 6px 34px 6px 6px;
+  border-radius: var(--r-8);
+  background: var(--surface-inset);
+}
+/* 钉在右上角，不参与换行 */
+.ptbl-cond-x {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.ptbl-cond-i {
+  width: 108px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ptbl-cond-days {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ptbl-cond-unit {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.ptbl-cond-vals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  min-width: 0;
+}
+.ptbl-vchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-round);
+  font-size: var(--t-2xs);
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ptbl-vchip:hover {
+  color: var(--ink);
+}
+.ptbl-vchip.is-on {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.ptbl-colrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 30px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-6);
+  font-size: var(--t-sm);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ptbl-colrow:hover {
+  background: var(--surface-2);
+}
+.ptbl-colrow.is-fixed {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ 窄屏换画法 --- */
+/* 表格排不下就整个交回卡片列表。一张十列的表在 375 宽上不是「小一点的表」，
+   是没法用的表。按页面自己的宽度判（.page 是容器查询容器），这样把助手栏拖宽
+   之后触发的时机和小屏一模一样。 */
+.ptbl-narrow {
+  display: none;
+}
+@container (max-width: 820px) {
+  .ptbl-wide {
+    display: none;
+  }
+  .ptbl-narrow {
+    display: block;
+  }
+}
+/* 容器查询靠 .page 上的 container-type 生效。落地页展示台那种把这一屏塞进
+   iframe 的场合没有那一层，退回按视口判，免得窄屏上落回表格。 */
+@media (max-width: 860px) {
+  .ptbl-wide {
+    display: none;
+  }
+  .ptbl-narrow {
+    display: block;
+  }
+}
+
+/* 竖屏手机：默认视图、分组、筛选、列与排序都是“怎么看这份管线”，放在同一条
+   可横向浏览的工具轨道里。创建、更新、删除视图属于桌面级管理工作，不抢手机首屏；
+   已保存的视图仍可从第一个下拉直接使用。 */
+@container (max-width: 520px) {
+  .ptbl-bar:not(.is-bulk) {
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--s2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ptbl-bar:not(.is-bulk)::-webkit-scrollbar {
+    display: none;
+  }
+  .ptbl-bar:not(.is-bulk) > .ptbl-bar-l,
+  .ptbl-bar:not(.is-bulk) > .ptbl-bar-r {
+    display: contents;
+  }
+  .ptbl-bar-r {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ptbl-bar-r::-webkit-scrollbar {
+    display: none;
+  }
+  .ptbl-bar-r > * {
+    flex: none;
+  }
+  .ptbl-bar:not(.is-bulk) > .ptbl-bar-r {
+    overflow: visible;
+    padding: 0;
+  }
+  .ptbl-bar:not(.is-bulk) > .ptbl-bar-l > *,
+  .ptbl-bar:not(.is-bulk) > .ptbl-bar-r > * {
+    flex: none;
+  }
+  .ptbl-view-admin {
+    display: none;
+  }
+  .ptbl-name {
+    flex: 1 1 auto;
+  }
+  .ptbl-name-i {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+/* 数字列的列头跟着值一起右对齐：一边靠左一边靠右，扫下去会看着像错了行 */
+.ptbl-th-num .ptbl-th-btn {
+  justify-content: flex-end;
+}

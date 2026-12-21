@@ -1,0 +1,264 @@
+/* Greenroom 门标记：几何尺寸固定，色彩全部由现有主题令牌推导。 */
+.aimk {
+  width: 132px;
+  height: 135px;
+  margin-bottom: var(--s4);
+
+  /* 结构色全部混到当前背景里，保持浅深主题下相同的重量关系且不产生异色色边。 */
+  --mk-line-strong: color-mix(in oklab, var(--ink) 54%, var(--bg));
+  --mk-line: color-mix(in oklab, var(--ink) 36%, var(--bg));
+  --mk-line-soft: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --mk-line-hair: color-mix(in oklab, var(--ink) 13%, var(--bg));
+  --mk-frame-hi: color-mix(in oklab, var(--surface) 76%, var(--ink));
+  --mk-frame-face: color-mix(in oklab, var(--ink) 9%, var(--bg));
+  --mk-frame-side: color-mix(in oklab, var(--ink) 16%, var(--bg));
+  --mk-door-hi: color-mix(in oklab, var(--surface) 86%, var(--ink));
+  --mk-door-face: color-mix(in oklab, var(--ink) 7%, var(--bg));
+  --mk-door-low: color-mix(in oklab, var(--ink) 12%, var(--bg));
+  --mk-panel-hi: color-mix(in oklab, var(--surface) 90%, var(--ink));
+  --mk-panel-low: color-mix(in oklab, var(--ink) 5%, var(--bg));
+  --mk-recess: var(--surface-3);
+  --mk-metal: color-mix(in oklab, var(--ink) 68%, var(--bg));
+  --mk-metal-hi: color-mix(in oklab, var(--surface) 45%, var(--ink));
+  --mk-shadow: var(--ink);
+
+  /* 信号色令牌会随主题翻转；这里只改变浓度，不另造一套固定绿。 */
+  --mk-light-core: var(--signal);
+  --mk-light-hot: color-mix(in oklab, var(--signal) 72%, var(--surface));
+  --mk-light-soft: color-mix(in oklab, var(--signal) 38%, var(--bg));
+  --mk-light-wash: color-mix(in oklab, var(--signal) 16%, var(--bg));
+  --mk-dust: color-mix(in oklab, var(--signal) 48%, var(--surface));
+}
+
+:root[data-theme="dark"] .aimk {
+  /* 深色下门洞回到内嵌表面，避免拿提亮的 surface-3 画出一块灰牌。 */
+  --mk-recess: var(--surface-inset);
+}
+
+.aimk svg {
+  display: block;
+  width: 132px;
+  height: 135px;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+
+/* 门框 1.45、门扇 1.15、线脚 0.68、细压线 0.4；远近不再共用一根一像素线。 */
+.aimk .mk-frame-outline {
+  stroke: var(--mk-line-strong);
+  stroke-width: 1.45;
+  stroke-linejoin: miter;
+}
+.aimk .mk-frame-mid {
+  stroke: var(--mk-line);
+  stroke-width: 0.92;
+}
+.aimk .mk-frame-bead,
+.aimk .mk-frame-mitre {
+  stroke: var(--mk-line-soft);
+  stroke-width: 0.62;
+}
+.aimk .mk-frame-hair,
+.aimk .mk-frame-hi {
+  stroke: var(--mk-line-hair);
+  stroke-width: 0.42;
+}
+.aimk .mk-jamb-face {
+  fill: var(--mk-frame-side);
+}
+.aimk .mk-jamb-line {
+  stroke: var(--mk-line-soft);
+  stroke-width: 0.72;
+}
+
+.aimk .mk-base-main {
+  stroke: var(--mk-line);
+  stroke-width: 0.88;
+}
+.aimk .mk-base-fine,
+.aimk .mk-base-return {
+  stroke: var(--mk-line-hair);
+  stroke-width: 0.46;
+}
+
+.aimk .mk-door-outline {
+  stroke: var(--mk-line-strong);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+.aimk .mk-door-edge {
+  fill: var(--mk-frame-side);
+}
+.aimk .mk-door-edge-line {
+  stroke: var(--mk-line);
+  stroke-width: 0.82;
+}
+.aimk .mk-panel-fill {
+  stroke: none;
+}
+.aimk .mk-panel-line {
+  stroke: var(--mk-line);
+  stroke-width: 0.68;
+  stroke-linejoin: round;
+}
+.aimk .mk-panel-bead {
+  stroke: var(--mk-line-soft);
+  stroke-width: 0.46;
+}
+.aimk .mk-panel-hi,
+.aimk .mk-grain {
+  stroke: var(--mk-line-hair);
+  stroke-width: 0.34;
+}
+
+.aimk .mk-hinge-leaf {
+  fill: var(--mk-frame-side);
+  stroke: var(--mk-line);
+  stroke-width: 0.52;
+}
+.aimk .mk-hinge-pin {
+  stroke: var(--mk-metal);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.aimk .mk-hinge-cut {
+  stroke: var(--mk-line-hair);
+  stroke-width: 0.38;
+}
+
+.aimk .mk-handle-plate {
+  fill: var(--mk-frame-side);
+  stroke: var(--mk-metal);
+  stroke-width: 0.64;
+}
+.aimk .mk-handle-hub {
+  fill: var(--mk-metal-hi);
+  stroke: var(--mk-metal);
+  stroke-width: 0.58;
+}
+.aimk .mk-handle-lever {
+  stroke: var(--mk-metal);
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aimk .mk-handle-glint {
+  stroke: var(--mk-metal-hi);
+  stroke-width: 0.42;
+  stroke-linecap: round;
+}
+.aimk .mk-keyhole {
+  stroke: var(--mk-line-strong);
+  stroke-width: 0.56;
+  stroke-linecap: round;
+}
+
+.aimk .mk-gap-rim {
+  stroke: var(--mk-light-core);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+.aimk .mk-threshold-main {
+  stroke: var(--mk-line-strong);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aimk .mk-threshold-fine {
+  stroke: var(--mk-line-soft);
+  stroke-width: 0.48;
+}
+
+/* 指挥台上原来也摆过这枚标记，2026.08.14 撤了：那一屏要的是招呼语和输入框，
+   门放在助手栏里就够。这里只留矮屏下的紧凑内边距。 */
+@media (max-height: 430px) {
+  .hw {
+    padding-block: var(--s3);
+  }
+}
+
+/*
+  入场总长 1480ms，按叙事分三段：
+  1. 结构 680ms：门框先落位，门扇在段内晚 100ms；
+  2. 门缝 520ms：从地面向上揭开，起点 440ms；
+  3. 地面光与空气 740ms：从门槛向外铺开，起点 740ms，浮尘只在末尾出现。
+*/
+.aimk .mk-frame-group,
+.aimk .mk-threshold,
+.aimk .mk-door-shadow {
+  animation: mkFrameIn 680ms var(--ease-out) both;
+}
+.aimk .mk-door-group {
+  animation: mkDoorIn 580ms var(--ease-out) 100ms both;
+}
+.aimk .mk-gap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mkGapIn 520ms var(--ease-out) 440ms both;
+}
+.aimk .mk-beam {
+  transform-box: fill-box;
+  transform-origin: 22% 4%;
+  animation: mkBeamIn 740ms var(--ease-out) 740ms both;
+}
+.aimk .mk-dust circle {
+  animation: mkDustIn 360ms var(--ease-out) both;
+}
+.aimk .mk-dust circle:nth-child(1) {
+  animation-delay: 1080ms;
+}
+.aimk .mk-dust circle:nth-child(2) {
+  animation-delay: 1140ms;
+}
+.aimk .mk-dust circle:nth-child(3) {
+  animation-delay: 1050ms;
+}
+.aimk .mk-dust circle:nth-child(4) {
+  animation-delay: 1120ms;
+}
+.aimk .mk-dust circle:nth-child(5) {
+  animation-delay: 1090ms;
+}
+
+@keyframes mkFrameIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes mkDoorIn {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+}
+@keyframes mkGapIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.08);
+  }
+}
+@keyframes mkBeamIn {
+  from {
+    opacity: 0;
+    transform: scale(0.12, 0.42);
+  }
+}
+@keyframes mkDustIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aimk .mk-frame-group,
+  .aimk .mk-threshold,
+  .aimk .mk-door-shadow,
+  .aimk .mk-door-group,
+  .aimk .mk-gap,
+  .aimk .mk-beam,
+  .aimk .mk-dust circle {
+    animation: none !important;
+  }
+}

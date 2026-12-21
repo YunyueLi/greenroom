@@ -1,0 +1,2811 @@
+{
+  "version": 1,
+  "approved": {
+    "01.ai": {
+      "asset": "01.ai.svg",
+      "sha256": "fce2eef3f661e102632e9d7753a0f56058f85f78b92d466c67ae1a61abc6f258",
+      "source": "@lobehub/icons-static-svg@1.94.0/icons/yi-color.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "163.com": {
+      "asset": "163.com.png",
+      "sha256": "1c4a9364efe50a6719867b6600f89ba87f19fd0c2779405140f3d338ca2a70d5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "5ycap.com": {
+      "asset": "5ycap.com.png",
+      "sha256": "12bac25d4da89f1534a4439395e715bd6d41fa84bd80b7c992c3c6aa0e544b4a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "a16z.com": {
+      "asset": "a16z.com.png",
+      "sha256": "2febb16c12d3e6e7b2f5af8e21805fafcbf2fb88297ec4fd6823dc17f8a8a4b2",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "abchina.com": {
+      "asset": "abchina.com.svg",
+      "sha256": "e03e4efa750723b3a13bd9f54e8c94488bcbae5a8f34cf357f4fbd5a05a73bba",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/ABC.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "accenture.com": {
+      "asset": "accenture.com.svg",
+      "sha256": "90ab4306d4f57792786a7c03f3e5212a192458abe4b5c3191aa94499a0e5fce5",
+      "source": "simple-icons@16.30.0/accenture; https://www.accenture.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "addorcapital.com": {
+      "asset": "addorcapital.com.png",
+      "sha256": "f6bb80b9ece2e4ea3441ee3f87abb4393680ad8c767adec63a0fcf02717ed172",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "adobe.com": {
+      "asset": "adobe.com.png",
+      "sha256": "0eec3b8998201b88807fd0635efb322f06e405e924fcafed0914fb2242ed2c01",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "affirm.com": {
+      "asset": "affirm.com.png",
+      "sha256": "fd7f411c28d3922575ca43f840ee11b1be126c95ff033c6844ad7acd62581438",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "airbnb.com": {
+      "asset": "airbnb.com.png",
+      "sha256": "aa1f7e37645629492d9af205dc3ef4a13d36c9f1a8d28f7c878bc1e191a19c0b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "airtable.com": {
+      "asset": "airtable.com.svg",
+      "sha256": "752f03ea13cc75d90de50fc09abf60b6144d1382da4c8881f51abdbde599572a",
+      "source": "simple-icons@16.30.0/airtable; https://airtable.com/newsroom",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "alibaba.com": {
+      "asset": "alibaba.com.png",
+      "sha256": "b540d6fb1f16cab44ab273dfc6981bd970568f572ba857f4a4473f895b6e07f0",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "aliyun.com": {
+      "asset": "aliyun.com.svg",
+      "sha256": "73ea97baf919edb3d888a77cd45b21574e190a80124a59e199ea6953a28a959c",
+      "source": "@lobehub/icons-static-svg@1.94.0/icons/alibabacloud-color.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "amap.com": {
+      "asset": "amap.com.png",
+      "sha256": "44f1a33059188d1846b7a66eb22c446bee0b99e4992002a7931bbc65c95ea611",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "amazon.com": {
+      "asset": "amazon.com.svg",
+      "sha256": "00168f6b1c36a7061976f6c38e59d1a2f07048e14488a6c8eb258bc687445190",
+      "source": "simple-icons@14.15.0/amazon; https://www.amazon.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "amd.com": {
+      "asset": "amd.com.png",
+      "sha256": "ccc5adb85f7a0e22cd46905591152567f3ee732af0c165f6fdc2658db1f39179",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "antgroup.com": {
+      "asset": "antgroup.com.png",
+      "sha256": "20f7600c0b7647c7eeef3ddf36ca71807f2c8ff863b5f28423a65a3787c24437",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "anthropic.com": {
+      "asset": "anthropic.com.png",
+      "sha256": "258428840735deb4b14353e764f8b27094f13327154eac44afe8e32832f8533c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "apple.com": {
+      "asset": "apple.com.svg",
+      "sha256": "cbc36e6e70deb9764f033108a090de80df021a665b6209e4cf44f8bad06fd8db",
+      "source": "simple-icons@16.30.0/apple; https://www.apple.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "arm.com": {
+      "asset": "arm.com.png",
+      "sha256": "4cc80178218e10e0d998858e39c7e3d4b2fdd3398c7392cbf6b83f22c660eb2d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "arxiv.org": {
+      "asset": "arxiv.org.png",
+      "sha256": "b27c85bfc94e64fcf3cf8838e94d8d1bd5860dc3cb99752632a7b6c299bcad60",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "asana.com": {
+      "asset": "asana.com.png",
+      "sha256": "e6da5acb63de0b3022ef96df9d99512f4f672a22c0cd4dacee336e23c8f146ba",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ashbyhq.com": {
+      "asset": "ashbyhq.com.png",
+      "sha256": "dd588d45dd67e2d397fb80c54d90c0f1b4107e0374c1636d7017a3c0ae0cae4b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "atlassian.com": {
+      "asset": "atlassian.com.svg",
+      "sha256": "5b2b712e8a9bb65fc7207f8273f586c325507f3f7c79b2a04e31da1dedd5f3b4",
+      "source": "simple-icons@16.30.0/atlassian; https://atlassian.design/resources/logo-library",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "autodesk.com": {
+      "asset": "autodesk.com.svg",
+      "sha256": "78dca91e8d3882ec36e763a86da73b7716e59823a8d171aedc0bae783f3febc7",
+      "source": "simple-icons@16.30.0/autodesk; https://brand.autodesk.com/brand-system/logo",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "aws.amazon.com": {
+      "asset": "aws.amazon.com.png",
+      "sha256": "581b00677d3ef55fa493e438f44a55377fe5e7308054e40a0d1e2b851651698c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "baichuan-ai.com": {
+      "asset": "baichuan-ai.com.svg",
+      "sha256": "7d49311206402734850ed9dc112759780429bb363dcee31eccb5a92f428532a6",
+      "source": "@lobehub/icons-static-svg@1.94.0/icons/baichuan-color.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "baidu.com": {
+      "asset": "baidu.com.png",
+      "sha256": "9e13751ca4e436dbb09f65b9c8cabfd4317b5a6dcd1d3852635dba6d5f9fd5e3",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bain.com": {
+      "asset": "bain.com.png",
+      "sha256": "802aaec4ed17ffb260ca1d0805fd7e09ef472a3e43826a5f3ec387c6ccfb023a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bank.pingan.com": {
+      "asset": "bank.pingan.com.png",
+      "sha256": "81ce4cf12cfa3c7c8773ba5683774d76a8da875599ba7291f04b23a4e0b8ba66",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bankcomm.com": {
+      "asset": "bankcomm.com.png",
+      "sha256": "a3d5cfcf1cdbc90597cd4f7c044bf6fa95e0d974b6e6427ed9c8a94be10e894d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "barclays.com": {
+      "asset": "barclays.com.png",
+      "sha256": "9ba31e1e0d71c2b15fc2bfb39dae65add66d700360b41dffddcd32cb6d2f6ee7",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bcg.com": {
+      "asset": "bcg.com.png",
+      "sha256": "f1a3efe8d1d6f9f19788bfcfe068a58c0b82c43f9ce6dcfaa1d37c549e4b6a53",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "behance.net": {
+      "asset": "behance.net.png",
+      "sha256": "0d3a32c129ddf63dcdc609b6a041d67232d4d457290c576ea9ce86e935116f8a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bilibili.com": {
+      "asset": "bilibili.com.svg",
+      "sha256": "b765d3899f1d4ffa4b9be5fb6f4ef41b3d9c5e6905f174c29e92b43409483d24",
+      "source": "simple-icons@16.30.0/bilibili; https://www.bilibili.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bing.com": {
+      "asset": "bing.com.svg",
+      "sha256": "0690e17df0de27573b4a5aab62a7d1fa35bc2210577147c2553b1a8c041b4fd9",
+      "source": "@lobehub/icons-static-svg@1.94.0/icons/bing-color.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bitbucket.org": {
+      "asset": "bitbucket.org.svg",
+      "sha256": "cbefef6f884299fdded5aedcde3c6fa3164702a24ecdfe11549374b03eaaddb0",
+      "source": "simple-icons@16.30.0/bitbucket; https://atlassian.design/resources/logo-library",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "blackstone.com": {
+      "asset": "blackstone.com.png",
+      "sha256": "2883da6d73469efaffb715dccbd2901e58d0719c0711c1e8a0d17f1c89e4a22d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "block.xyz": {
+      "asset": "block.xyz.png",
+      "sha256": "73bb0a3ec072f6e821558a7a5b4c31d3c76dabf1327e5babb1919b50559d1e7c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "boc.cn": {
+      "asset": "boc.cn.png",
+      "sha256": "b527cf684f62e3a29a505fbd9bad272b88f343803741d8a975f110e65b314822",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "booking.com": {
+      "asset": "booking.com.png",
+      "sha256": "63579b168be5cb571481eac7e8f1870763231caf768b86e75a5c1878c5515757",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bosch.com": {
+      "asset": "bosch.com.png",
+      "sha256": "da35645831e67c701e2b45275e38d940794fd22a660210a4e9188d91e7112286",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "brex.com": {
+      "asset": "brex.com.svg",
+      "sha256": "b2e035a483a3108b65a1de65ecbbe7137e4ab0cbcc9d50d2a80f9b4b5fdfd223",
+      "source": "simple-icons@16.30.0/brex; https://www.brex.com/journal/press",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "broadcom.com": {
+      "asset": "broadcom.com.svg",
+      "sha256": "e429118cbf176c9f64079369592db84c9698101b0857c882be30accf414e8ff4",
+      "source": "simple-icons@16.30.0/broadcom; https://www.broadcom.com/support",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "byd.com": {
+      "asset": "byd.com.svg",
+      "sha256": "b40c4048bef6e431c38884a30213428cb9556acc2f26d7f03b146b4e222a7bf2",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/automotive/byd.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "bytedance.com": {
+      "asset": "bytedance.com.png",
+      "sha256": "daf12831c4bed94195ff05146cb13db9d0dd24934841541473afe8b593a63c31",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "calendly.com": {
+      "asset": "calendly.com.svg",
+      "sha256": "70270b7654e9f2bcf1c38549585537f7b4156e2d12e60dd7f2abef587a61f9b1",
+      "source": "simple-icons@16.30.0/calendly; https://calendly.com/newsroom",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "canva.com": {
+      "asset": "canva.com.png",
+      "sha256": "95a09e844e787d27b1356f19b9e9b22cd7642c7a0753ab83e15e3c092c26df8f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "carlyle.com": {
+      "asset": "carlyle.com.png",
+      "sha256": "df09cb7ee47eaa48aa2d3157e7cbef84ff18a887644c7200581fbcc59eaf7852",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "catl.com": {
+      "asset": "catl.com.png",
+      "sha256": "317a1f463ed0b9d44e52d1a732234ce8401367254a6395f74f2d8d17eea79c43",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ccb.com": {
+      "asset": "ccb.com.svg",
+      "sha256": "38d580c6017e04e0285a5ecfd0ded2800c0b22f019866ef6406eb91a27946a80",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/CCB.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "cdhfund.com": {
+      "asset": "cdhfund.com.png",
+      "sha256": "32db7ffddd036d32f2e8d8c82fa6284f449000c8e988a2348507d686ba90b042",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "character.ai": {
+      "asset": "character.ai.png",
+      "sha256": "02bc4584ae552f5249955dc3f992cba53d1e871af14891c3f9a6de93db96d9d6",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "chinalife.com.cn": {
+      "asset": "chinalife.com.cn.svg",
+      "sha256": "502ce8daaecf6ab06f688ad0ed1c46c31a8c2ec6a612618ee41f09c59427fdcf",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/company/chinaLife.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "chinastock.com.cn": {
+      "asset": "chinastock.com.cn.png",
+      "sha256": "bfc6ec061b0c8ec84030e02e455700dea7a6835b25d2c516d3bdd9d346500710",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cib.com.cn": {
+      "asset": "cib.com.cn.svg",
+      "sha256": "e2c96408e3adc80445cd9720f89bc19e8c392e857a8ebbba963a33e52b9669c3",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/CIB.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "cicc.com": {
+      "asset": "cicc.com.png",
+      "sha256": "c5213fccf9141e2d84a6f2ca025745a92f3474069a23ba289255083effdb8793",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "citadel.com": {
+      "asset": "citadel.com.png",
+      "sha256": "388dd1e1bff88094706b9815fb04945c71e0d4d39cffdbed09af2f31f44cca8d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "citi.com": {
+      "asset": "citi.com.png",
+      "sha256": "8eb7135925b49cb3ab892d1b1bcdc1417ba3c46a56fedc5857d520d32e796baa",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "citicbank.com": {
+      "asset": "citicbank.com.svg",
+      "sha256": "6e3733382f788fbda9c1a35fa1b9bd8cfae621f30ae969daf109c66e6cf3babf",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/CITIC.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "claude.ai": {
+      "asset": "claude.ai.png",
+      "sha256": "0cd21f08f85c28126b6191f9de5de3ff465a7ad20e6c58d4c5059bf76036a69d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cloudflare.com": {
+      "asset": "cloudflare.com.png",
+      "sha256": "b7905e25ae640ad4beccb3b1c37fae08a3aa69f8e8a2c67efa3e78f63df48322",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cloudwalk.com": {
+      "asset": "cloudwalk.com.png",
+      "sha256": "f3d06ae66f2e86e2fb53aac9a977b1ef72b197519986db909417f716ea4449cb",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cmbchina.com": {
+      "asset": "cmbchina.com.svg",
+      "sha256": "7cc6dd9ffdf32b1ad3308ba65ecf5c817bf42d96b81aed97de0abb59cedaac26",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/CMB.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "coatue.com": {
+      "asset": "coatue.com.png",
+      "sha256": "f97d6f31f252539d29f127a78e2268aa24bc56e00340311dd5b58329640f5831",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "codeforces.com": {
+      "asset": "codeforces.com.png",
+      "sha256": "e743ba36b3bf1bea3cb7d04901d9d706b09c2a15583d8b4121a6aa03a1633a89",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "codepen.io": {
+      "asset": "codepen.io.png",
+      "sha256": "c7940f2a3a4e0cbcda170f91a2d7a22c14533d5aefc0562f1999e46a4b878952",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cohere.com": {
+      "asset": "cohere.com.png",
+      "sha256": "1dc1e5a18c336e849a84d98b608c2d30f1c5030becaeca921676fb108cdc28f3",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "coinbase.com": {
+      "asset": "coinbase.com.png",
+      "sha256": "212e2aa25db77f73dd092b1fa922ba662aded3444a775d306ca946a49f478d75",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "confluent.io": {
+      "asset": "confluent.io.png",
+      "sha256": "8844b6a2d47d108a057874d95ffc6465bfc053f6ad51a03489a285e128f363c1",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "csdn.net": {
+      "asset": "csdn.net.svg",
+      "sha256": "66cdcdeef70563c70cff95b0ea9a8b370f998762d8223af6ff20656606b42f5d",
+      "source": "simple-icons@16.30.0/csdn; https://www.csdn.net/company/index.html",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "cursor.com": {
+      "asset": "cursor.com.png",
+      "sha256": "c9beb02efd3d5f23edef9c4559d63555ed025dac1a5ac631851ef98595810c2a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "databricks.com": {
+      "asset": "databricks.com.svg",
+      "sha256": "cdb01580e2098562d976473baead2a72c56e1b052dd86070e091e6a7e2b10a49",
+      "source": "simple-icons@16.30.0/databricks; https://www.databricks.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "datadoghq.com": {
+      "asset": "datadoghq.com.png",
+      "sha256": "57fe0c5f1f23def7a3509f902bbf0f1959cf556f55be97e2b6f88f73ce758937",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "deel.com": {
+      "asset": "deel.com.png",
+      "sha256": "4fd7edb41061786852f7e641629fbfaae0d7694aa3c71582704dafdd0e259a85",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "deepmind.com": {
+      "asset": "deepmind.com.png",
+      "sha256": "e838264ece5719fb0f647483d465f837e61f7a0b8483c2db370d83edef77d9d0",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "deepseek.com": {
+      "asset": "deepseek.com.png",
+      "sha256": "3f5fc8b1d85996aa8f46250eeacfe009daf24f70a44093a7f62a11d0f5ec3136",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "deloitte.com": {
+      "asset": "deloitte.com.png",
+      "sha256": "8a876372a03da967d7fc03d88127111083fcc66caa128a7d1436996fb0546ba5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dev.to": {
+      "asset": "dev.to.png",
+      "sha256": "51aa2260b1aee4b4d3e25f1408eee8adadfbfd095b8515974df6ed04da392691",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dianping.com": {
+      "asset": "dianping.com.svg",
+      "sha256": "84c20af72524a678f11393c22a7722e5408b984333090a8c3e5099761828b829",
+      "source": "simple-icons@16.30.0/dazhongdianping; https://www.meituan.com/media",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dingtalk.com": {
+      "asset": "dingtalk.com.svg",
+      "sha256": "c92d0103c58971e82749e62032f1fa7135254cd3f7d3bc60d91c32f556176b9d",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/dingDing.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "discord.com": {
+      "asset": "discord.com.png",
+      "sha256": "3eb1b3f5cace29a691afbd282a1009945792eda322d4bfb3d5d8ac24109a04ca",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dji.com": {
+      "asset": "dji.com.png",
+      "sha256": "0f69c90d57a6aae2429f4ea5f7c28a0780aff2fa0956663b9d97a0174de5f914",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "docker.com": {
+      "asset": "docker.com.png",
+      "sha256": "c35ce32dd6b849ade364747e3195c4ec04e238d46c37681af69c7fda460f476d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "doordash.com": {
+      "asset": "doordash.com.svg",
+      "sha256": "e20dcdb67abbdbdebf0506e05fefce874b5b9bbdf1e37fd4f7437241d86fe524",
+      "source": "simple-icons@16.30.0/doordash; https://www.doordash.com/about/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "douban.com": {
+      "asset": "douban.com.svg",
+      "sha256": "87a0a1b6247b74a85703664e8441c4e0b96559565939e152339d9ad9d548a0f4",
+      "source": "simple-icons@16.30.0/douban; https://www.douban.com/about",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "douyin.com": {
+      "asset": "douyin.com.png",
+      "sha256": "fda4763dee4bc3faf5848d6ec43bdb0e32b7eb90e98b214d969528cb06e22eed",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "douyu.com": {
+      "asset": "douyu.com.svg",
+      "sha256": "b704ce0b0e30f3a1fe19a400af61649caee5abe1d3dbfcdc069e79844f8d8ead",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/douYu.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dribbble.com": {
+      "asset": "dribbble.com.png",
+      "sha256": "f39aa78ac94e4090563197b055cbecaaec6ac616234459f90d14c4329dc3c3f0",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "dropbox.com": {
+      "asset": "dropbox.com.svg",
+      "sha256": "7dd6ef19801075e4132c8bee85c914da218248bf2fdc53a1c0ae5899ac9c151e",
+      "source": "simple-icons@16.30.0/dropbox; https://www.dropbox.com/branding",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "duolingo.com": {
+      "asset": "duolingo.com.png",
+      "sha256": "9f8fbb7adc52cc7bf8a3de14487ae8947c664ca181cf7e6b9f08cdb97b33f697",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ebay.com": {
+      "asset": "ebay.com.svg",
+      "sha256": "4f7e56c62a82e464de70b405e09eb7bc9d5c2036aef069acfcfae9f3efcf53fa",
+      "source": "simple-icons@16.30.0/ebay; https://go.developer.ebay.com/logos",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "elastic.co": {
+      "asset": "elastic.co.png",
+      "sha256": "0a3e7340840a2ebbb51d9f20c18ea5482a02cb31b1aba22884ef3d18d84dc823",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ele.me": {
+      "asset": "ele.me.png",
+      "sha256": "c59ee0a4f6b835d19f562877703bb6fbb1a2d2fae33518b5e001ca5d3f22a7fc",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "elevenlabs.io": {
+      "asset": "elevenlabs.io.png",
+      "sha256": "6d2ad72d534eb508972d118282a5e1c23e80669d56a9cd29bc286e3d0138975b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "expedia.com": {
+      "asset": "expedia.com.svg",
+      "sha256": "a83ff3e3aa86e6da776829e4457ef9abb077f2a2ebb4f7dd134d6f63651faa87",
+      "source": "simple-icons@16.30.0/expedia; https://brandfolder.com/portals/brand-expedia",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "fastly.com": {
+      "asset": "fastly.com.svg",
+      "sha256": "5aa08abd88c3607dec94481043c3f5568d030a5ee812e91de1b910aca5d7bd9c",
+      "source": "simple-icons@16.30.0/fastly; https://assets.fastly.com/style-guide/docs/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "feishu.cn": {
+      "asset": "feishu.cn.png",
+      "sha256": "e40febdeac5f0cee87cba801a6e551e49d8917d29165c8381e1ebc7dbbd0d2a7",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "figma.com": {
+      "asset": "figma.com.png",
+      "sha256": "2e5052c053c2a04430f798f2bec5e21bd825662ded257f7baf26d1f9576321a2",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "foundersfund.com": {
+      "asset": "foundersfund.com.png",
+      "sha256": "6aba06e23a3d22b3d086d35af3dcab9204aed0b3c2a1e06a162788e6090bcc3d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gaorongvc.com": {
+      "asset": "gaorongvc.com.png",
+      "sha256": "ac2365825a6abb7152139eb73a5c64a5ddd25a0fd5a069941a9e504e441c775e",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "generalcatalyst.com": {
+      "asset": "generalcatalyst.com.png",
+      "sha256": "0933da76c72dd45ef94b10c18b8ab5654723f124782f538f7ece74d9b5c51929",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ggvc.com": {
+      "asset": "ggvc.com.png",
+      "sha256": "0b50a1e90cee28e893c29cfbc765b75a6cfd7514ea3cf5dd77df1d1aba064137",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gic.com.sg": {
+      "asset": "gic.com.sg.png",
+      "sha256": "b1ffd1b9f4d5fbe6a08c0266ab814d2d34f864c9c7347872d9c4b56311bd07c8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gitee.com": {
+      "asset": "gitee.com.png",
+      "sha256": "bf6990d6655498ac4986d0a98220079cb0d2e79fb4d6258532a807f6206fdfd2",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "github.com": {
+      "asset": "github.com.png",
+      "sha256": "b9149ddc61cc2d33a632559ccf0767c2eec4c733affd8601bb46892aeb92cf86",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gitlab.com": {
+      "asset": "gitlab.com.png",
+      "sha256": "c88d6e2f8eed5c4688c5bf3d395d14304433e11a3801dfc6e04a5c378cdb3f02",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "glassdoor.com": {
+      "asset": "glassdoor.com.svg",
+      "sha256": "c842a6262c83d4f75b20d7819429eebbbe1a7dd938c579ffb74f69da55892fb3",
+      "source": "simple-icons@16.30.0/glassdoor; https://www.glassdoor.com/about/newsroom",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "goldmansachs.com": {
+      "asset": "goldmansachs.com.png",
+      "sha256": "b349a63600cc335620684a101ce387df50050df924fe814c99f304420ae0bc25",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "google.com": {
+      "asset": "google.com.png",
+      "sha256": "c1f5a1c4419cea1ac9631d293d166a140d05bc0f2830a2b44dc7cb96ca092c71",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "grafana.com": {
+      "asset": "grafana.com.png",
+      "sha256": "6adb8f156a4d81aec9b392125a9f5c046323fb5c8c03b5a2da664a1ac48510d6",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "grammarly.com": {
+      "asset": "grammarly.com.svg",
+      "sha256": "0401e9d1c63cf4673088939c4d2546bd77a6f55dbd3cfdcc766b13804227c16d",
+      "source": "simple-icons@16.30.0/grammarly; https://www.grammarly.com/media-assets",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gree.com": {
+      "asset": "gree.com.png",
+      "sha256": "3dc338fd43b2b148a04f566d3d3a792c818817ade1f9024fc92466b206994b3e",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "greenhouse.io": {
+      "asset": "greenhouse.io.png",
+      "sha256": "f1c3c6373dd74bb4a92b6a797b3fd99b4dd71179b1f2237ff3267fee81f7b54d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "gusto.com": {
+      "asset": "gusto.com.png",
+      "sha256": "9a92f459b46a20a6b1b37da4bf05c71625b5f3f6965b364bd3ee84699d920877",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hackerrank.com": {
+      "asset": "hackerrank.com.png",
+      "sha256": "0a6c05ffb855cfeacaf87f6a9f5330f182e20bb9603880f41215e53cab7b257b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hashicorp.com": {
+      "asset": "hashicorp.com.png",
+      "sha256": "4c6d745edefd780abe2a04311be5529cfc05adb3dddcf3f74f3422d0e942f4cf",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "high-flyer.cn": {
+      "asset": "high-flyer.cn.png",
+      "sha256": "e752a44ac68e7ffaa2272d696d5d6504559a6d363105a2dc9c2ab60186467275",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hihonor.com": {
+      "asset": "hihonor.com.png",
+      "sha256": "62eafba92bac2f81f556b3729d5362c4711ef0617e7b9290c755ad03692537a1",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hillhousecap.com": {
+      "asset": "hillhousecap.com.png",
+      "sha256": "21596bb2efe76e7bb0b7d28d0e57db55e609645a7e938fe52648db86328dc2a9",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hongshan.com": {
+      "asset": "hongshan.com.png",
+      "sha256": "119fab97e8e39e38201279849cbdd85508bfacc00cd3d94a98528cedd19a5103",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hoyoverse.com": {
+      "asset": "hoyoverse.com.png",
+      "sha256": "a5c218dfe78aba30c6290159974bc5b44944bd0f187e73c60f9d8bb7a8456b9c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hsbc.com": {
+      "asset": "hsbc.com.png",
+      "sha256": "529bfd07128b702ed553f1f8ab59d2b2e14061c40d1abad7eb4be50e90247b2f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "htsc.com.cn": {
+      "asset": "htsc.com.cn.png",
+      "sha256": "03f4dc8b3c2c9edfda00200f9ff6ca76cd35008ab82ab4e8de8091536fdc45c1",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "huawei.com": {
+      "asset": "huawei.com.png",
+      "sha256": "cb2f57a9f45cc4db6ad43c6b294db6e6117957ce258b32378a3bb34d9c44a4a7",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "hudsonrivertrading.com": {
+      "asset": "hudsonrivertrading.com.png",
+      "sha256": "6b927e7ff57f86651b8bc1ea6c017a492c31a23510969ddaa4063f07982af86c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "huggingface.co": {
+      "asset": "huggingface.co.png",
+      "sha256": "ac191d1a16a69c85fae2dc307efe86f066c5e0ff97b731d6ac3d8818b5b30a5f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "huya.com": {
+      "asset": "huya.com.svg",
+      "sha256": "c8910d2642118d1790358a72a2d2e8f9ebfb7e4466263e8e6e3f6614e935d452",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/huYa.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ibm.com": {
+      "asset": "ibm.com.png",
+      "sha256": "2db4dea6ecabbf805c5203d46ab23ff20d523768091edefd2218bde162d027ef",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "icbc.com.cn": {
+      "asset": "icbc.com.cn.png",
+      "sha256": "0b42d2aaa667633f0973a9ecfc6aed3afab779835a34fe7cb04ed0b51068e888",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "icims.com": {
+      "asset": "icims.com.png",
+      "sha256": "92600fd5d08df2d2dac867beec1da9a2a598687d66d6c23fe656092e572d330c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "idgcapital.com": {
+      "asset": "idgcapital.com.png",
+      "sha256": "6a4df747022a11e5661ba357f1410c319e3ad4fb526befa016fd0901b82cfc35",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "imc.com": {
+      "asset": "imc.com.png",
+      "sha256": "11f99086b1c41b6373df2ba3e9a94da194056ba823eb5e92fd3643cda198e41a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "indeed.com": {
+      "asset": "indeed.com.svg",
+      "sha256": "0dfe89f394b13cb5b2443008e0de606e2c38ab49460967e8beb4ab59f7c7b4a9",
+      "source": "simple-icons@16.30.0/indeed; https://indeed.design/resources",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "indexventures.com": {
+      "asset": "indexventures.com.png",
+      "sha256": "cccc8357d118d0cf862f87139c10a101641b885c07357f97d01cec95384627f4",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "infoq.cn": {
+      "asset": "infoq.cn.png",
+      "sha256": "34947508fe70256ad36556bea091302cf8688481748205487d2f2ae91818721b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "insightpartners.com": {
+      "asset": "insightpartners.com.png",
+      "sha256": "32745b68c47547446c9d6e96013adee795fda53a1bdf8177a942f80c5719367d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "instacart.com": {
+      "asset": "instacart.com.png",
+      "sha256": "91a9cfcf95000f676273b509ca2d66537df06ff835a35857ce3dbb2f9b575e1c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "instagram.com": {
+      "asset": "instagram.com.png",
+      "sha256": "4617a4966363bb4cee1ff255b998be667cd496544c142efd75038125a8f16eb8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "intel.com": {
+      "asset": "intel.com.svg",
+      "sha256": "1aaabc290721962add2932064d9a235cfdcaa6763b1e2c774daf3ff34416df98",
+      "source": "simple-icons@16.30.0/intel; https://www.intel.com/content/www/us/en/newsroom/resources/press-kits-intel-overview.html",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "intercom.com": {
+      "asset": "intercom.com.svg",
+      "sha256": "9e08625c57d0ed7592619f9f6f5ef0a8fb17e9a41c8ec2127f3a741febcdaccf",
+      "source": "simple-icons@16.30.0/intercom; https://www.intercom.com/press",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "intercom.io": {
+      "asset": "intercom.io.svg",
+      "sha256": "9e08625c57d0ed7592619f9f6f5ef0a8fb17e9a41c8ec2127f3a741febcdaccf",
+      "source": "simple-icons@16.30.0/intercom; https://www.intercom.com/press",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "jd.com": {
+      "asset": "jd.com.svg",
+      "sha256": "6593f85af01993f6509e2adf61ee42e9a4770572e2664b399d10eca314dd2fa4",
+      "source": "https://companieslogo.com/img/orig/JD-ae0e9dac.svg?t=1783690851; JD wordmark checked against JD brand page https://jdrdl.jd.com/Brand-Logo.html",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "jianshu.com": {
+      "asset": "jianshu.com.png",
+      "sha256": "71311a662b1ddf60d3f04c379cd995fa62205e05fe45d8426d0efa4d0d4f3c1a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "jobicy.com": {
+      "asset": "jobicy.com.png",
+      "sha256": "3720b10e9022b0404cc3501c1f7c27d887d615f787f75fedf75e11b7545f5d63",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "jobvite.com": {
+      "asset": "jobvite.com.png",
+      "sha256": "c4d0f4b92f169e648f2e8f1d166ba3d031b45ff0ebb793fe1be10ef410876172",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "jpmorgan.com": {
+      "asset": "jpmorgan.com.png",
+      "sha256": "57099e149380b1703a93b29a8ffc2ecefc44f22a12e29e541582ca2c4e4d3adc",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "juejin.cn": {
+      "asset": "juejin.cn.png",
+      "sha256": "703638084212f65ba338b1d53aec3d667dd14a149dbdea251e03d1a72170ed4d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "k2vc.com": {
+      "asset": "k2vc.com.png",
+      "sha256": "fa29615c30b7b4bd5b40a8799255e3fbfbfc2fea8a095b98ffc678f4c6ac6e1b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "kaggle.com": {
+      "asset": "kaggle.com.svg",
+      "sha256": "21649ce1fb59ff25ebfef416d9c46f654e1b9b1f273e2fdfdd7e2f4498fb58f5",
+      "source": "simple-icons@16.30.0/kaggle; https://www.kaggle.com/brand-guidelines",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "kearney.com": {
+      "asset": "kearney.com.png",
+      "sha256": "49c460b5e129cb2dfd42c4150fe14fbc2113df557bd8ff2c3dcc2d80b0686bba",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "kkr.com": {
+      "asset": "kkr.com.png",
+      "sha256": "93ccc881e20c9d715fc4ca51206a10d077c37eec88ff75f9a64a1b1657de9aeb",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "klarna.com": {
+      "asset": "klarna.com.png",
+      "sha256": "a01de7b800b7f215e5d4705547d1475d612384036a083dd44a65be7ed195da09",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "kuaishou.com": {
+      "asset": "kuaishou.com.svg",
+      "sha256": "ed951f8f64841ba35688a28ab3b88d65ce9b25db0f06157c60e8cb6e7125e7f1",
+      "source": "simple-icons@16.30.0/kuaishou; https://www.kuaishou.com/official/material-lib",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "langchain.com": {
+      "asset": "langchain.com.png",
+      "sha256": "b6b1e909b9360ed04ccc8cff29b3998083e6e5d96821dcc630a44d3c1671fcb8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "larksuite.com": {
+      "asset": "larksuite.com.png",
+      "sha256": "88b01df32bc3810b701b8214385db0d92b5e5b3a9b9b7a9db08baa5269bb0d16",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "leetcode.cn": {
+      "asset": "leetcode.cn.svg",
+      "sha256": "502916c6e55724652ecda969e0d4b7281a1aabec26e7f5ac3d15356408496c21",
+      "source": "simple-icons@16.30.0/leetcode; https://leetcode.com/store",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "leetcode.com": {
+      "asset": "leetcode.com.svg",
+      "sha256": "502916c6e55724652ecda969e0d4b7281a1aabec26e7f5ac3d15356408496c21",
+      "source": "simple-icons@16.30.0/leetcode; https://leetcode.com/store",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "lenovo.com": {
+      "asset": "lenovo.com.svg",
+      "sha256": "3c9f6d789731619ff915008f1aaaae26ea1e0df453acecc53a68fc54103bc8e8",
+      "source": "simple-icons@16.30.0/lenovo; https://news.lenovo.com/press-kits/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "levels.fyi": {
+      "asset": "levels.fyi.png",
+      "sha256": "74beb5a31a5f91749c5b503f57590ebcc62fff33103fd43a6650b508467704a7",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "linear.app": {
+      "asset": "linear.app.png",
+      "sha256": "d40a5ddb3d695ed6619386bf4b5e1dd55f7b8366167bed4d611921641b640ef5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "linkedin.com": {
+      "asset": "linkedin.com.svg",
+      "sha256": "ac8c9e0426de08e1f0ae7ca0d4f7551c89a011071c6dfe2ff926fa6b7dfd0942",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/238195660bfabfd730e5c92b262b0baae85878d8/static/library/linkedin.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "lixiang.com": {
+      "asset": "lixiang.com.png",
+      "sha256": "08065129290d4777cb56fd1a1c3c87614312ae0f705ae1efabdf8b7fe893e1ff",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "loom.com": {
+      "asset": "loom.com.png",
+      "sha256": "332fe4584df4755f0c9d7ffd58387ce7d485b34f85d3aa3c85a6123725b69b2f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "lsvp.com": {
+      "asset": "lsvp.com.png",
+      "sha256": "36aca31df3a5350d52215049edfaa26f631662e9b8554ba9c598cbdc1f194ae2",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "lyft.com": {
+      "asset": "lyft.com.png",
+      "sha256": "1138859dcf6bad7aa42f832b508f7cc488947ea26569813138de9309f12fcecd",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "maimai.cn": {
+      "asset": "maimai.cn.svg",
+      "sha256": "5d0280ce3f8647bf60a7202d5022e8776b86d0b29693cd4b8258347c2c93873b",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/maiMai.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mckinsey.com": {
+      "asset": "mckinsey.com.png",
+      "sha256": "488ef297d3171d29485dfa1650a2d96bb466463f717e57eeddd2bb468a4895f4",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "medium.com": {
+      "asset": "medium.com.png",
+      "sha256": "997621761fb1fa752a1b1429b2604b5e2cab6d394c04769967f7e245286f9ad4",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "meituan.com": {
+      "asset": "meituan.com.svg",
+      "sha256": "8bc0ff935c53dee45e7d393c1db0b3548f969b2ca7fde3bbab527c2b0976e648",
+      "source": "https://www.meituan.com/media; official AI/PNG brand pack https://s3plus.sankuai.com/v1/mss_f5ecef526b384cbaa1117230d53b4bd6/smart/22c45b30-80ba-4aa5-bfad-2bfaed7beb4e.zip; isolated original square icon paths from PDF-compatible AI with pdftocairo",
+      "reviewedAt": "2026-09-08",
+      "review": "Official black lettering on yellow; original vector paths preserved, 28/40px light/dark and 1x/3x visual review"
+    },
+    "meta.com": {
+      "asset": "meta.com.png",
+      "sha256": "25e5d64f3c5daa11c8b0cf81d6e740877906487be22b0b387d829304025a3f22",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mi.com": {
+      "asset": "mi.com.png",
+      "sha256": "0ea9b87e745f2bab3a68d8aba45717da94bcb897b453aa9e2732fc7f526023ce",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "microsoft.com": {
+      "asset": "microsoft.com.png",
+      "sha256": "6bd556372968872b7f2c38e615e88c4aac1e279445d39c17958380a85d2d2814",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "midea.com": {
+      "asset": "midea.com.svg",
+      "sha256": "ebc52235751ee235dd3c7cdade2247fb2c814ab9ef639b8005fabde5078b2426",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/company/Midea.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "midjourney.com": {
+      "asset": "midjourney.com.svg",
+      "sha256": "c0f15a669e914abceaf34eeefa213516029e9f27807a3b1eb87ad4bf252c805f",
+      "source": "@lobehub/icons-static-svg@1.94.0/icons/midjourney.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mihoyo.com": {
+      "asset": "mihoyo.com.svg",
+      "sha256": "2220200a2bacfb249808be95ca0fb72583dd5a7693e165bc00a0cd16019aaaca",
+      "source": "simple-icons@16.30.0/mihoyo; https://en.wikipedia.org/wiki/File:MiHoYo.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "minimax.io": {
+      "asset": "minimax.io.svg",
+      "sha256": "e514235f472e335f8bb0094ddcc2762b7e38e0dca66225893294457081cc6abf",
+      "source": "simple-icons@16.30.0/minimax; https://github.com/MiniMax-AI/MiniMax-01/blob/57cf223b177e99636c7711a0f179e9fdc9c38e8a/figures/minimax.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "miro.com": {
+      "asset": "miro.com.png",
+      "sha256": "6787e3f521a5661822e8694178d7420be8298e085c53872f30f4a37c71f00c77",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mistral.ai": {
+      "asset": "mistral.ai.png",
+      "sha256": "fa5428a5ce5c4de1ca8bb16092365388a4d43a34c66b0fb716d98922e95f532c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "modelbest.cn": {
+      "asset": "modelbest.cn.png",
+      "sha256": "bbdf32442a18f2243a6b281650d11acf9ad63f6d21557384e5a6537c1adb1a38",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mongodb.com": {
+      "asset": "mongodb.com.svg",
+      "sha256": "cf259f556e99f2df9056e60f34ef0eed3eeb4d096dec34f251b0f7a3a5c76fdd",
+      "source": "simple-icons@16.30.0/mongodb; https://www.mongodb.com/pressroom",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "monster.com": {
+      "asset": "monster.com.svg",
+      "sha256": "52b42b8a377b0e3d89e96ac50b51ccb012ddfc25d8643b5e68754597cf46206b",
+      "source": "simple-icons@16.30.0/monster; https://www.monster.com/press/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "monzo.com": {
+      "asset": "monzo.com.png",
+      "sha256": "59a84d117c8613a7187569283750f01db2f33c4869894e15b34bdf5822496cb5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "moonshot.cn": {
+      "asset": "moonshot.cn.svg",
+      "sha256": "e6f3d99e3a7149d410d9ea99e8053b2179b64a4f8d5caa29caa0250f26335499",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "morganstanley.com": {
+      "asset": "morganstanley.com.png",
+      "sha256": "60d9a63a4c4d302e4cae1590dd9c17faf78ff34d5676b5ab51411ca58cc0c7c5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "mthreads.com": {
+      "asset": "mthreads.com.png",
+      "sha256": "c01a87dab6adf317446d70f71644e3b424ba6cae9e8a1321c68f12b79dd9e3f1",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "nbcb.com.cn": {
+      "asset": "nbcb.com.cn.png",
+      "sha256": "1193e831590d2132c7bb911a5e7546b547e26cf93b91fa74322c862025fb63d5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "netflix.com": {
+      "asset": "netflix.com.png",
+      "sha256": "bc131d799f98684964af6333896d2fe89d84b1fdb27ed8a4907efcd56bf4b25b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "netlify.com": {
+      "asset": "netlify.com.png",
+      "sha256": "5a42d774f8dba6c42767ffb30b3dd0fa5fa0542d75089bb5537f2ce7b7af8d09",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "nio.com": {
+      "asset": "nio.com.png",
+      "sha256": "4fd60854163ba50e3e7b656b4ad19e1c8820070bec507d14dea9d38cd4135021",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "nlvc.com": {
+      "asset": "nlvc.com.png",
+      "sha256": "f3169b63576a193b02e7f510f02263fbec556d607935f3d39c8feb9ce43bac88",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "nomura.com": {
+      "asset": "nomura.com.png",
+      "sha256": "86922bdc3a9676cc5f10047e9c8b901a5a988255dba74d04a4b9aa211d7b1a21",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "notion.so": {
+      "asset": "notion.so.png",
+      "sha256": "2279888507a1d8eb40cf1de24af39920be09d178eec72b96454db84bccca9e52",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "nvidia.com": {
+      "asset": "nvidia.com.svg",
+      "sha256": "db04aa87719392f22aa280fa0c9086d70d9e805024749747676fea820f7b00b4",
+      "source": "simple-icons@16.30.0/nvidia; https://www.nvidia.com/en-us",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "okta.com": {
+      "asset": "okta.com.svg",
+      "sha256": "c0d39f09920a50aec44c2a69e4daab5174ac76b936bc27b83713676af0d428ee",
+      "source": "simple-icons@16.30.0/okta; https://www.okta.com/press-room/media-assets/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "openai.com": {
+      "asset": "openai.com.png",
+      "sha256": "a9df8a52149bbca7a825a70e1dfca3f18a36d16aecedc042af1df5880464ce06",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "oppo.com": {
+      "asset": "oppo.com.svg",
+      "sha256": "ab421915ee077573ff8bd59e52fbcdfba8fff8a78fa52742e6c63e44f74c0e94",
+      "source": "simple-icons@16.30.0/oppo; https://www.figma.com/community/file/832815970641696814/OPPO-Media-Kit",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "optiver.com": {
+      "asset": "optiver.com.png",
+      "sha256": "123597d452df58465cd16671a53b6744679179e20c2531d07836682e5ef571b8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "otta.com": {
+      "asset": "otta.com.png",
+      "sha256": "8770f6a27e242d793987119af1f5a33f76e346886ac9b4ec4453398390d4da00",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "palantir.com": {
+      "asset": "palantir.com.svg",
+      "sha256": "f4d07e961cc941a530f8bbf0a14b20bd7d982274d811a0121c36fe9578249f7a",
+      "source": "simple-icons@16.30.0/palantir; https://github.com/palantir/conjure/blob/1b0d450dc52c4822b4c9d1da8c61ad7f78855fe5/docs/media/palantir-logo.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "paypal.com": {
+      "asset": "paypal.com.png",
+      "sha256": "04a202c090e46be56bae29a7f8a1a56ebf89a1e6fecd1918bcc8e54c2af8570f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "perplexity.ai": {
+      "asset": "perplexity.ai.png",
+      "sha256": "41e9a7d40ee702d138f296ede60b98f86ae056b0b9847a244ef8fc2b3801adcf",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "personio.de": {
+      "asset": "personio.de.png",
+      "sha256": "0f3ca48574e1ea9ac80ff1d186508b80838c44a2745128000341de2989bd84bd",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "pingan.com": {
+      "asset": "pingan.com.png",
+      "sha256": "1f8d12cf384ece977398b2f160a81bad78cac4303f3e4f5370b1d8ff7ee73f46",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "pinterest.com": {
+      "asset": "pinterest.com.png",
+      "sha256": "8cd77d7936cf79db0c8c0d5b267d5307484214b8d45db90656e7f30fadc7b4e4",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "plaid.com": {
+      "asset": "plaid.com.png",
+      "sha256": "070407bac156ac69411c19d68bc6047de4e231786cbc1e6d1213118a4ac452ae",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "postman.com": {
+      "asset": "postman.com.png",
+      "sha256": "c8312c2ca7da0d11acbc636c480f0266934edc89c8c934664c00f2350e4b568d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "psbc.com": {
+      "asset": "psbc.com.png",
+      "sha256": "b4b23dfc703c2645ef629e60075c27efd9337ae358de8ada6c8489064363a94d",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "pwc.com": {
+      "asset": "pwc.com.png",
+      "sha256": "7f56c370955743a7d26bfd7d172b8479d1871bc6e486456fff44b6695607f4ac",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "qualcomm.com": {
+      "asset": "qualcomm.com.svg",
+      "sha256": "0d266a490ef678e446af5eb8b18255b2d0d22c2b541b57456faf9ab395257ed1",
+      "source": "simple-icons@16.30.0/qualcomm; https://www.qualcomm.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "reddit.com": {
+      "asset": "reddit.com.png",
+      "sha256": "de4d953ecf80f1e4cc3bcd442f30ca5bd73f2e7fa60a7bbbba3b1d7c77a73e5b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "remoteok.com": {
+      "asset": "remoteok.com.png",
+      "sha256": "e721ab41e5e0f65abf8c25c8ea8ae078a7376671bd0a247ccc28764244337146",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "replit.com": {
+      "asset": "replit.com.png",
+      "sha256": "dae4267b5679827e896d265cb63f48bd5266cc02f900082734eeab790e99ded3",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "retool.com": {
+      "asset": "retool.com.png",
+      "sha256": "5589ca4bcf62fbbc17ddaefc1d8b3cf566dbce431e77766c4b4bf158adda7bdb",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "revolut.com": {
+      "asset": "revolut.com.png",
+      "sha256": "84bf303d1f5bc1a18e3a56ea94fc34d375c09b9fde5ac87733a91daa1e781794",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "rippling.com": {
+      "asset": "rippling.com.png",
+      "sha256": "af1421f41d2c7b67e3773c8fb91fdb15c0160ed4c16a4866d23ed0856975258c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "robinhood.com": {
+      "asset": "robinhood.com.png",
+      "sha256": "2d367522bc3a35224b4134b488493550cb643a4eec1b4f6c4b236bf8745175a4",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "roblox.com": {
+      "asset": "roblox.com.png",
+      "sha256": "1b34c93cc262b66482f740c183f828aacf73d15f56b56eed516c0bf8b96a81b8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "rolandberger.com": {
+      "asset": "rolandberger.com.png",
+      "sha256": "50d9b3e84f4081197f800bbd9928d0327526a914e57a0e0cd7c49940ecc11108",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "runwayml.com": {
+      "asset": "runwayml.com.png",
+      "sha256": "50242fdaaf724af5e2ba90b5db32ac854d98a41ae78b8b86462b7d6856f6c21b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "salesforce.com": {
+      "asset": "salesforce.com.svg",
+      "sha256": "aa6d730bbb164c2df9ab8355731a8b5c327b54640ae9f9a6a25527785dda5682",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/238195660bfabfd730e5c92b262b0baae85878d8/static/library/salesforce.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "samsung.com": {
+      "asset": "samsung.com.svg",
+      "sha256": "f187e2e69fcdc4f119707652bcd97a1516d796442d7790e8d7a129f771c1e36e",
+      "source": "simple-icons@16.30.0/samsung; https://www.samsung.com/us/about-us/brand-identity/logo/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sap.com": {
+      "asset": "sap.com.png",
+      "sha256": "517628a7f3fe641f5e46fa758ad078de65446c18682dac7202e4d2dd96c4f682",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "scale.com": {
+      "asset": "scale.com.png",
+      "sha256": "d6c27bbe12a9a292a8213d9174458aaa136c2659b6af83253c1195ab79640b9b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sentry.io": {
+      "asset": "sentry.io.svg",
+      "sha256": "24ac56868a3b5dd440c4de2a3cf8f6864591ba81067eedd8d6be0b0690b136eb",
+      "source": "simple-icons@16.30.0/sentry; https://sentry.io/branding/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sequoiacap.com": {
+      "asset": "sequoiacap.com.png",
+      "sha256": "755fdef303b98ba6db3903e48bd242ebd2c3cc0cdb5a9f7f783c9ab4d9a31e1b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "shopify.com": {
+      "asset": "shopify.com.svg",
+      "sha256": "73b7faee1aa8969eba999c3d6622ece507a6415039592185e85ce7bb6244ddc2",
+      "source": "simple-icons@16.30.0/shopify; https://www.shopify.com/brand-assets",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "siemens.com": {
+      "asset": "siemens.com.png",
+      "sha256": "804f6c016a64fc2ad574b44d9b685346268cf2bcf6ed4cf802131f5dd9421011",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sina.com.cn": {
+      "asset": "sina.com.cn.png",
+      "sha256": "5c6a58083e0bbea9fa41d9ead6538386d2fed91d03d64bfbf3261cfb622dbe9c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "slack.com": {
+      "asset": "slack.com.svg",
+      "sha256": "29734796b3a85f9d0e03150d53142fab0b7f994ae80c7e3e1efd0bef52c12f5d",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/238195660bfabfd730e5c92b262b0baae85878d8/static/library/slack.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "smartrecruiters.com": {
+      "asset": "smartrecruiters.com.png",
+      "sha256": "8a91fc08cf7fa493969959f74d437c11b8b119d35f1025f91bdcc4e10e738e65",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "snap.com": {
+      "asset": "snap.com.png",
+      "sha256": "3b50ca9bf14cdd3875422679c699fbf9decec984ab3e27826283d97ad552dc87",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "snowflake.com": {
+      "asset": "snowflake.com.png",
+      "sha256": "582d3e5b2675c0013ab8cefcfc66df7e7e1cf5c83295f2495b68237e2f7d03a8",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "softbank.com": {
+      "asset": "softbank.com.png",
+      "sha256": "2b7f39247f6a543c8d6dd22bdeada43ee71a53407d99013481789d39df6052ec",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sony.com": {
+      "asset": "sony.com.svg",
+      "sha256": "8ac2b3a7c8b8b13ad3913457729dc10d1ad56b5839fa6dd2a12aec2a582bb940",
+      "source": "simple-icons@16.30.0/sony; https://www.sony.com; black variant for light surface",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "spacex.com": {
+      "asset": "spacex.com.svg",
+      "sha256": "9d9bb986fdf63ebbaf375321d6f2a2b98a167a78164f705cea6329f732f9b955",
+      "source": "simple-icons@16.30.0/spacex; https://www.spacex.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "spdb.com.cn": {
+      "asset": "spdb.com.cn.svg",
+      "sha256": "410c622ed17d66f75de2dd4dca4d49d161d79aed2d694bd285646febdfa38ce3",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/pay/SPDB.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "spotify.com": {
+      "asset": "spotify.com.svg",
+      "sha256": "366bb7f8086dd7c7e0d9edc4c54b0b47fd3b003f6d10a04d83c4ccff8e6f4bf5",
+      "source": "simple-icons@16.30.0/spotify; https://developer.spotify.com/documentation/general/design-and-branding/#using-our-logo",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "sspai.com": {
+      "asset": "sspai.com.png",
+      "sha256": "0944ebfa1cb6052e0f98df98088c75bcb81a1bdc5c40c87a851399e777f4d844",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "stability.ai": {
+      "asset": "stability.ai.png",
+      "sha256": "22c089df8672d2f854f66a2e3edaa508a03e7b67982d0e628cf5ecbe29638f5f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "stackoverflow.com": {
+      "asset": "stackoverflow.com.png",
+      "sha256": "21ec297a64306f33e3e6689d9297caa0090df6d0bd90d99b1dce534a624b78aa",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "stepfun.com": {
+      "asset": "stepfun.com.png",
+      "sha256": "67f12b8b506044c5c2c0ca7954b99a18080cc90ffc95896a9a1e12bacba33062",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "stripe.com": {
+      "asset": "stripe.com.png",
+      "sha256": "f4864d7d792c41afab0c9dfe2221712b8cee2f4693e33ebe6a16cb985b9a0505",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "substack.com": {
+      "asset": "substack.com.svg",
+      "sha256": "b758908a43fb2de75d8fdd940dc46389a3bfce38233c944ee2bd8b9af3f0908d",
+      "source": "simple-icons@16.30.0/substack; https://on.substack.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "supabase.com": {
+      "asset": "supabase.com.png",
+      "sha256": "ffb78f7f6d66e0ffdd9eb6a3dc675ba7cf8f6480981983fbc784e3cd22f03f14",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "temu.com": {
+      "asset": "temu.com.png",
+      "sha256": "bd5df129ff017d3de453b5a62c6fceb62ff9d09df7bb96ed2bfe6cf92e7aa246",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "tencent.com": {
+      "asset": "tencent.com.svg",
+      "sha256": "ce841d8d0052ead5d4fa151e4f4d71ea023fd19c9274549f129d407db9b358f6",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "tesla.com": {
+      "asset": "tesla.com.png",
+      "sha256": "3ddc3850add2ac8c248bed4d4970f1209231d5d4dbfeb07974f5cb9e0010f582",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "themuse.com": {
+      "asset": "themuse.com.png",
+      "sha256": "0089044b6a4d022b578263b498f66f55f76d70188df277d16464f7aa67acd920",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "thrivecap.com": {
+      "asset": "thrivecap.com.png",
+      "sha256": "c83eda9f42873ea6fa38e3c73a0ffc4a42e30d60ab80b0e3691c1d98261dbd94",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "tigerglobal.com": {
+      "asset": "tigerglobal.com.png",
+      "sha256": "9750643673b3554e2ed2c6a29d0e018b61f9e5919b724a9ac634d0f7ed6b40a5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "tiktok.com": {
+      "asset": "tiktok.com.png",
+      "sha256": "7693361260f450ceba9b0a5c081d752d3a6bbdbb0394168affe3380257bc03b2",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "trip.com": {
+      "asset": "trip.com.svg",
+      "sha256": "27d24a064951f74c66c5e697a12706e3177d9779eb056d96f869692f94b1ba6d",
+      "source": "simple-icons@14.15.0/tripdotcom; https://careers.trip.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "tujia.com": {
+      "asset": "tujia.com.png",
+      "sha256": "b2d65effc1f046c9fe35cd87974d91c71b67a8890d06587573b607f1bd57ebf1",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "twilio.com": {
+      "asset": "twilio.com.svg",
+      "sha256": "16de11fe08c106fc52a984b8204ea2e5a51f50b2193d4411212c57e35e9bd4be",
+      "source": "https://raw.githubusercontent.com/pheralb/svgl/238195660bfabfd730e5c92b262b0baae85878d8/static/library/twilio.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "twitch.tv": {
+      "asset": "twitch.tv.png",
+      "sha256": "c8424572f4116e59fd621f9758e1297e3a4a9eebb9d1ec52a1c7bd0be95ce931",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "twitter.com": {
+      "asset": "twitter.com.png",
+      "sha256": "b5748e227a9471c196afad4e466a34ace6824272ebc2d0843bcb6fe564d9711a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "twosigma.com": {
+      "asset": "twosigma.com.png",
+      "sha256": "035b154d417fe5b9a1f472d5674df756b8dddd478dfcea36768b2259665f48fe",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "uber.com": {
+      "asset": "uber.com.png",
+      "sha256": "588591fce9a7e94b57a1240e7b5d5391da48a06401d9990d24069d496c3360de",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ubs.com": {
+      "asset": "ubs.com.png",
+      "sha256": "d11bfd3a9610de2bbb8fa14d6eca963d3ccbc1b75c16d7ab09d984547b8a14a6",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "unity.com": {
+      "asset": "unity.com.svg",
+      "sha256": "5c317fe35384d13653685a3a8e019a2286616140b62270c9588caaabed57e6a8",
+      "source": "simple-icons@16.30.0/unity; https://brand.unity.com; black variant for light surface",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "vercel.com": {
+      "asset": "vercel.com.png",
+      "sha256": "f860c149c37852ff5677a44c15755ae615f375281b37f065d5d454f9bf293a53",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "vivo.com": {
+      "asset": "vivo.com.svg",
+      "sha256": "a51642915344085261ade98d2b8e0372676fe75da00486de3d0ab6505498ef99",
+      "source": "simple-icons@16.30.0/vivo; https://www.vivo.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Visual inspection at 40px and enlarged detail; self-contained vector"
+    },
+    "wandb.ai": {
+      "asset": "wandb.ai.png",
+      "sha256": "842fa3474edb03ef0ba32c3108e863a2466a7d72408ee973b74e9020788adb2e",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "warburgpincus.com": {
+      "asset": "warburgpincus.com.png",
+      "sha256": "902ec1daa73d6542da7b451ae6a7a79d2738fd970a9f4a4a66978b929240455b",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "webflow.com": {
+      "asset": "webflow.com.svg",
+      "sha256": "cbd85813c626c03120d3ad66e17ca98a57c1efb3065b567e0054b54bcd2f1943",
+      "source": "simple-icons@16.30.0/webflow; https://brand-at.webflow.io/resources#logos",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "weibo.com": {
+      "asset": "weibo.com.svg",
+      "sha256": "fe16c587061b86d50a90620d63d6e46cc7e4b1487e8d886f1b7fbf425dc8c1f8",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/weiBo.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "weixin.qq.com": {
+      "asset": "weixin.qq.com.svg",
+      "sha256": "b6084b78be6e81aa1911463438ec1ce80b7977166dc78c2ab9bae3d0e78806a3",
+      "source": "https://raw.githubusercontent.com/HeyHuazi/SVGLOGO/142498f527ac2dd3116cc1feccb9670879839f74/static/library/social/weiXin.svg",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "wellfound.com": {
+      "asset": "wellfound.com.svg",
+      "sha256": "49f4601ccb9077158ade7409744a288629753123870da5fbd5b40ea8046ff9ef",
+      "source": "simple-icons@16.30.0/wellfound; https://wellfound.com/logo",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "weworkremotely.com": {
+      "asset": "weworkremotely.com.png",
+      "sha256": "2f0a394b87d1662269c9626c1f097a1207dfe75f6c38e378ac19e742e71844d9",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "whatsapp.com": {
+      "asset": "whatsapp.com.png",
+      "sha256": "d1b69595a3ed944f20ff2f7bbec43a1d069bbfd38983ba099851a8fa81342eaa",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "wikipedia.org": {
+      "asset": "wikipedia.org.png",
+      "sha256": "be105f4c611c1288c1671ae793a559dc6f0aa5290c0113fb31bcc924a540fe4c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "wise.com": {
+      "asset": "wise.com.png",
+      "sha256": "8b7a89aba8977764107d7ad9726750c92ca1ca4debe58c0fdde8791f0f8a983f",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "workable.com": {
+      "asset": "workable.com.png",
+      "sha256": "e69d20e885d8861ca5a8cfe7164a787ddb046a76bb0702a315d4e6518bec0bd6",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "x.com": {
+      "asset": "x.com.png",
+      "sha256": "b5748e227a9471c196afad4e466a34ace6824272ebc2d0843bcb6fe564d9711a",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "xd.com": {
+      "asset": "xd.com.png",
+      "sha256": "e4ca27bcddaabe5d4f3af1629eb7ca4900fc579cecf6e29b89562ba4be7a0489",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "xiaohongshu.com": {
+      "asset": "xiaohongshu.com.svg",
+      "sha256": "24899793d87812763308a96e69b3fcbfe4e3d9629288a1a10940f328d2da2013",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "xiaomi.com": {
+      "asset": "xiaomi.com.png",
+      "sha256": "b3dde0d9c167698968458f5bd57ff413f473332c7ddc65e240afd447b59af3fd",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "xiaopeng.com": {
+      "asset": "xiaopeng.com.png",
+      "sha256": "b6b37cf31f5621d88a062cb567f8c0a17872c31b1f868e4ced502ec78a11acef",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ycombinator.com": {
+      "asset": "ycombinator.com.png",
+      "sha256": "6af84bd2ba39b13b8a90505307fd5e90f72d91cadfc3f840edefba08e469f3be",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "youtube.com": {
+      "asset": "youtube.com.png",
+      "sha256": "3e0205c254dcb3271b823fad821ac74874d64d0f8a0341b961ea0976f92f5811",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "yuque.com": {
+      "asset": "yuque.com.png",
+      "sha256": "57bbd91042e4c55ceda4fa75f6995304e9bb4f35df6cfce8614923e8b3be662c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zapier.com": {
+      "asset": "zapier.com.png",
+      "sha256": "b82aae94f91ee9db134792173623d20710172c735dcd004365cc8d444b6ebc09",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zendesk.com": {
+      "asset": "zendesk.com.png",
+      "sha256": "acc97cc06fe8c3cfba3960155a37da5de77e844101dc574970346e6bd7afb92c",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zhihu.com": {
+      "asset": "zhihu.com.svg",
+      "sha256": "99322d6c81830bb28a5cc83abbf960182feb57d01aed33e5ec1831318ecdb3df",
+      "source": "simple-icons@16.30.0/zhihu; https://www.zhihu.com",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zhipin.com": {
+      "asset": "zhipin.com.png",
+      "sha256": "76cccf1508d7969cd9d9000070ebfe9085b7a50c50dcc8a7731561790452eda2",
+      "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/18/f2/91/18f2917d-452a-a2fa-87d7-37012a288cab/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg (official App Store listing 887314963)",
+      "nativeSize": [
+        512,
+        512
+      ],
+      "reviewedAt": "2026-09-08",
+      "review": "Official app icon, no promotional badges; native 512px source, no enlargement; square display visual review"
+    },
+    "zhipuai.cn": {
+      "asset": "zhipuai.cn.png",
+      "sha256": "e987cc7c81f3c7938956beec47bebc994f67336d48239d7748191020e8315c31",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zhongdingcapital.com": {
+      "asset": "zhongdingcapital.com.png",
+      "sha256": "8c328f88944920a07b1648f19b3acce6ffd05eb5c9cf27199cd2f66504385c4e",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "ziprecruiter.com": {
+      "asset": "ziprecruiter.com.png",
+      "sha256": "bd609defa3c6ed436bb702a5266651d31a2cc0f0751f3fc7259e85d5f2a547d5",
+      "source": "Existing bundled asset; original source not recorded",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    },
+    "zoom.us": {
+      "asset": "zoom.us.svg",
+      "sha256": "101db982d3eee311fdf91182f0de8fbb3ffd6eea46c86e860b71c9d68715c7a5",
+      "source": "simple-icons@16.30.0/zoom; https://brand.zoom.us/media-library/",
+      "reviewedAt": "2026-09-08",
+      "review": "Full library visual inspection; actual display size and enlarged detail"
+    }
+  },
+  "rejected": [
+    {
+      "asset": "qualcomm.com.png",
+      "sha256": "c1f59322e3e8ce83dab476230c7b48487d0ad2ca70613c7d7d8f16895fc992cc",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "bing.com.png",
+      "sha256": "eafcb96e0c889263b31ec49bcc7913d3670aa945f04f5be27475cbe4ad2fff7b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "cmschina.com.png",
+      "sha256": "bf4486bc572b54a4f72acecbf041bcb119d7b452d47b49b40f909be8d1d5b09b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "sony.com.png",
+      "sha256": "57ca0508126df2d7817356bdd6f25e9af0cc79a0d3155e05c48c34d659ad75f3",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "tencent.com.png",
+      "sha256": "fb8f244112220e59b7ec9389f672a9716cd52d2905e0149d2a3d0bbaf119a18f",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "cib.com.cn.png",
+      "sha256": "627a0efaa2bdc2ab62a6364bc76b634ed204c7edac43163b4e3806ed7f558fe1",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "janestreet.com.png",
+      "sha256": "191fbb742fed059b7433ae55e4f8678dba37d7b1f8d14d072b001c918e90c66d",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "jd.com.png",
+      "sha256": "d9bf1685ec9411f42108c38f8e5c825b8dd80f2099467dc206dcd434874ae1fc",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "databricks.com.png",
+      "sha256": "de1c1c0867a598dbfce8c332b6fb6ecfc072c2cd845aafb1194c7d93e4456f6c",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "kuaishou.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "newchinalife.com.png",
+      "sha256": "42d046df6a123e50e25ab156750a37755c0328bb7ec40f3e640bfd3cc9ebfe32",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "sentry.io.png",
+      "sha256": "6ed22bda2c6e9b4a8af0bdc2543b44103a47ea597b672aac52e2e8386d3ec60e",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zuoyebang.com.png",
+      "sha256": "25bc166327d2f927b205367e5fc41a205290949af415f69fd4c9013a983342f1",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "atlassian.com.png",
+      "sha256": "42ea689f3160b4d4ddbe1129d5d8a27f4ea0b1216d1e5edfb48cdf707a57a1db",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "monster.com.png",
+      "sha256": "849619de3d656fa5dd128d419abc2326714157131d6f141b8dd82a1067e5d33f",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "lever.co.png",
+      "sha256": "7cbf570f86105ac4f76f9a22b24f14631f623037947bd446081d9879f7732d67",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "37.com.png",
+      "sha256": "a9ab60bbbfef5e9abb82644a6e39a7278dbf3f33ae2a6e342695139cffea6203",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "bitbucket.org.png",
+      "sha256": "38aded903176561cab9b8870f7f9f3518e1f8d9bcd12fd1f3d8f1cbfdffc40f8",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "doordash.com.png",
+      "sha256": "e16dd8de92472392aa1224b294d24ec2dbfac4bc7e31beaa47ff75bfafed0737",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "autodesk.com.png",
+      "sha256": "a3bb72d041ec8bfcb588e4d4ea40988a9d981d40e3c39f9af7f8fad57e075e20",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "dingtalk.com.png",
+      "sha256": "8ccd3a582d945ddc083130fe04e7400d4500aaf619e06ec7862f5b8c0fd7a2fe",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "samsung.com.png",
+      "sha256": "0c610a403b436fc7780a656f72320fef0fb7ccbf4fa783c3698d0dc4c6b85a51",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "csdn.net.png",
+      "sha256": "4a2b4ad396d12001340fbb1f7995da10ff404900cbe5fecaf662bea7040edfaa",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "airtable.com.png",
+      "sha256": "53ec718d3abcac2d406e6a329a3c58506a7c3affb2d076e89e7a6d4809de9f7d",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zhaopin.com.png",
+      "sha256": "790e78b9584b0eb6cf9ecbdb7a0fb4ca57b4035a2cf224fe23ad6d054be41d9f",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "liepin.com.png",
+      "sha256": "35569844ef8cb0aa0cee71c12348a37d7a9cd57377c5f57d025a23ce07c1c9a1",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "pinduoduo.com.png",
+      "sha256": "4e7951dac84b4b91a2d2332745b69a72d280c470f53e879584e4a62b621b4203",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "minimax.io.png",
+      "sha256": "c6b881818029efae5e0339c837ee2bcf7b1d7eea9d8763cba9001deb33ec11ce",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "spotify.com.png",
+      "sha256": "a3b03897a92aba443e96e0be3f292fe17a423f07f1b215cb973790d4265d44f5",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "slack.com.png",
+      "sha256": "b092508a65c9af7021c37a9e834abb90ff11443b5490d9eff71996b71b7fc9a6",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "amazon.com.png",
+      "sha256": "20e0fcc0badd229ea90d66edc7771a43557fc127c656d3481c71421ea41e1590",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "pinecone.io.png",
+      "sha256": "d01552e165e9c6a8f4fcb29071dc81381e5e76cf1361d6560718b49c3d308b70",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "36kr.com.png",
+      "sha256": "f4689d3723d9ec87947cb1028b297293e2355441b1c181a4d1fb45846daeee68",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "workday.com.png",
+      "sha256": "b47fd722c7d4628fedb06c6896854775fb1a90c890c28109bd4ce7a287cc98a6",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "51job.com.png",
+      "sha256": "ac425feb602a8d38aba1c68f13629224a986eacf747d5bf562859587e7e5b400",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "oppo.com.png",
+      "sha256": "328e30b80699bdd842277f6c95d099d2c90365b86c636440244466107da4dc5e",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zhihu.com.png",
+      "sha256": "efd83b38982ec457aa14ead1c0de7381262c0303750ba7357bfc89f12e4dc887",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "meituan.com.png",
+      "sha256": "30e59d1610d75146aa724c472b659ad60766d61c8239d68a86f66c51f81a3e8e",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "cpic.com.cn.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "tuhu.cn.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "sensetime.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "calendly.com.png",
+      "sha256": "8c6e7780660e5b728ea90d3a5fa7607278e8126c62c5fb8172cb7e1084cfcab1",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "eastmoney.com.png",
+      "sha256": "c22c6733d670b93d1551768b065da4e92e5ca677260bfdbc2b0d747e9fdcb182",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "dropbox.com.png",
+      "sha256": "2fa8e4a4dfbe791bd9630396f32887b03b342bdcc9e930ad243f60f8ea8abb20",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "oliverwyman.com.png",
+      "sha256": "1e82f3adf4a40a966341a48d328f7b654f9aed4bd21de04bd94bc6cb37a78a13",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "temasek.com.sg.png",
+      "sha256": "511c5663ded64da8d8d8b61aa44a3212c0848f8f1c85384d1c8d8a2224312750",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "ubiquant.com.png",
+      "sha256": "400563d03f3a689bfdd11380c743d11f2e07d2f94393866c84e276a588f33642",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "yfc.cn.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "oracle.com.png",
+      "sha256": "2993e3d0965e07c2f7c06815d18bdb62ec6afb92d76d69ba587c20aa73bfa7d2",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "teamblind.com.png",
+      "sha256": "56121f5b5c193b9a7767f420aa07cd23bd9c90bedd3076c2b9634e41f09b0b56",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "mongodb.com.png",
+      "sha256": "449916e5e5750aa15d9f2e84836c57f1b7b87b359a7a034224c35db9233d0f8d",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "kpmg.com.png",
+      "sha256": "3552600494f9615e484a0f239994023e43cbcf7b99c77c5f46d5a121e71dff9a",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "wellfound.com.png",
+      "sha256": "ba6377981b573444c8dffe1cf982e9fcf4b75b4100d98e341eb7bcaf378cd926",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "weixin.qq.com.png",
+      "sha256": "6fe09887d9c61949bb940753d853e59f5e982660297874c605ac8fb73a42000c",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "apple.com.png",
+      "sha256": "4eb06321b509b86afc4576c63f6b3f26ece4f6aaf19fef2450c35c06bf36007f",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "weibo.com.png",
+      "sha256": "43f34c0810f974a582f22741f08e4b118b0825fae1ef192c608368bc919128fe",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "breezy.hr.png",
+      "sha256": "febc140de5b70416860aea04973ff7171c29ba3cf2ce72fe304fddf3b22ff34c",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "byd.com.png",
+      "sha256": "c208d7b96e63ebc62ed1c512ce48df191e91d4880b3418d24e15a50b17efb25b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "palantir.com.png",
+      "sha256": "3da80a8914ef8d07bd74bad14a72483c7a5ac77b44c5a83dac1fd4b1fd0be8b1",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "ctrip.com.png",
+      "sha256": "2d469bf2b39cdc78055cc13887f00c1433d0d0f5ac10bdc28a8ec9351fe2e1ff",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "futuhk.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "glassdoor.com.png",
+      "sha256": "ef1e15b724f70e03e5e380739a9396cfd00908937849f8f0213a5107688261f7",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "brex.com.png",
+      "sha256": "c3c411e0417d6c761c88e2a99a7e06e125e5fbd033b5777e617deadce710b0e7",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "bamboohr.com.png",
+      "sha256": "55752b97c5602d02a6ff3ed8fad0a521cb2a8b22d8c14d184f1128332f5d088b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "enflame-tech.com.png",
+      "sha256": "fa0a4880d2b7b9e972725ec5f4192ee9e06860d5ebe1b3c705bf6f9a6bfd3000",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "sohu.com.png",
+      "sha256": "d6e643dea7d88f122f4dfed8789196e40b321373e35d15b0890eb94085c357d9",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "yuanfudao.com.png",
+      "sha256": "7ffc9dfabe798eaa485425960ccc5a7fc94307111d56578369e9a2bffd310e82",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "bvp.com.png",
+      "sha256": "18f4d07980773473ef2182a027ad3901d2da12dba5e4dd5e6d6167e17d8d48d8",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "shunwei.com.png",
+      "sha256": "4c581e02851c92bd00fc7c6f334910574edbb6ef8a912024bb54235df0c0ae30",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "substack.com.png",
+      "sha256": "df96a3beac577e390890e183978527b34429e3bb101220bce032433759175ca7",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "sinovationventures.com.png",
+      "sha256": "9bcd2be3a73f2b202051c9b007340b629558ea55103794575cb60702012e08c0",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "shixiseng.com.png",
+      "sha256": "a927c9c3d47a076e172041708f479a9c225b51a23cd30b22c3c25654969096f5",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "maimai.cn.png",
+      "sha256": "053bc129f8d3a82b2dd0895221f9d77ef3dd8b5ccff57f7852ee939f024c710f",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "grammarly.com.png",
+      "sha256": "6ad9e9ac95696a3d6bc438609b53e2c7535229fd0767b84a42edd3d6b91b31f8",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "spdb.com.cn.png",
+      "sha256": "696254d087f0baa253c2d4179c4c0713b502bed50dde996d680e14f39edd3959",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "wps.cn.png",
+      "sha256": "96de4db2636c44b22ce677259835b89c78c9bd67f52ef6387faf6b2f98816fda",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "salesforce.com.png",
+      "sha256": "822006a4849ac4366058f2bff8c4391fb5566b1f35eb8e976db13d97d797154b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "nvidia.com.png",
+      "sha256": "6f562625e080482ecae366704c27019a779238349cef38908c595c3ce1421f58",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zhipin.com.png",
+      "sha256": "d6c014d97dfc082bf92668be331d98554bb1cf915f5702c2fa0bb28033b3c3b6",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "dianping.com.png",
+      "sha256": "a0775c9812ac7377d994f55ad54282cc11dcd78c80cfba80d9529c6a8390ea5a",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "linkedin.com.png",
+      "sha256": "6b57a92bd4a1817b4a68e11ea7f6cb758a6ce0418db24b9d6459190c7973193e",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "cambricon.com.png",
+      "sha256": "de8436c1392cb113253e39b0319ac96df8d977ff867e2edc713d05baa241653b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "twilio.com.png",
+      "sha256": "67f787d76b843bfd43b14900dbf9bd52859c3fe1c0478b56b78369483a2a3280",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "expedia.com.png",
+      "sha256": "a2d33c18dd7a4bd1f45a7e2386c91b1a31b316f5de8e8086885cb9081168252b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "midjourney.com.png",
+      "sha256": "259c16f3a967956f35c0353972f19bebd58d132613b5571225b080a13c707f01",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "nowcoder.com.png",
+      "sha256": "c230c0bac2b35ed62d5223defa78d73082b5c45f858d0c9d78c9bf7c1b8e2e45",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "moonshot.cn.png",
+      "sha256": "f4ffe7de7b548b535b5bb9e49adecc5bda938d188eae56832498eb838373dc71",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "didiglobal.com.png",
+      "sha256": "e8fc98f8113238f3823a4bef02887f1056e9a0fb4738fbcbbfc8b54b0bcafe1e",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "lenovo.com.png",
+      "sha256": "eadcd44052a869d2b9449ad2c36b07d5ce0fabf109edd00b3b0cb9984ed6bdb9",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "qimingvc.com.png",
+      "sha256": "b7d82c3cbcc191a753c30e4dc5fd6dd23cd1401a38e5240ca6380e8320c1990b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "ymm56.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "gtja.com.png",
+      "sha256": "2a549775058574f541b3a9337ef4db87f95072d9f1cf227f5c691f387bff32b1",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "indeed.com.png",
+      "sha256": "c7a4991b86ba3af4af6e9b12ec95f21dca9740068ada3a700cf11c06cd9d9945",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "xiaohongshu.com.png",
+      "sha256": "3db67c55a2d33d5d46ee35466f962a6d3805d65641863904093876638571e908",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "unity.com.png",
+      "sha256": "4c142927297dfd618d292568a2c2aaf9949c72c723f88b61d8efe93dec76e18b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "bilibili.com.png",
+      "sha256": "e52ae369c1eea9e65f4f0e9158d23eb8f7298b0bd2b1486e552d8ea4f6cd09ec",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "lilith.com.png",
+      "sha256": "a3341712d5f25f4033843a9333c4955034f05055c1d4490dfbec15d57a9e7a24",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "leetcode.cn.png",
+      "sha256": "fbbbcc9c3749d4b73d7abc6a2726fc830f54b3cc728cabd2798bfcd147c4b9d0",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "kingsoft.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "shopify.com.png",
+      "sha256": "41c13c25cf0545a41eb0f77d18835ed96ab9f0101b91d307e3510ce20c1e4f3b",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "intel.com.png",
+      "sha256": "47bccf5331ff6e6df7e1591281046c644c2d3aabc9b67ce9479cd611ff8c8d7d",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "webflow.com.png",
+      "sha256": "872d2932b6ea4c9222eaa5b9c7d4fa78415a34d5aa244b562bd92b55e28501a6",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "chinalife.com.cn.png",
+      "sha256": "98e0c53c48f357bc1710d8bce72e6bbc7b2edfc99bbdd0025055329832e2a968",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "fastly.com.png",
+      "sha256": "db741ed59d7fdf1cd231a85fe745668973ece0c293784f2acba3fe6316a04af9",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "douyu.com.png",
+      "sha256": "032a44a1961a529c75df02b384d8f4f06919f95c0c91fe2c2711bf373c511634",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "iflytek.com.png",
+      "sha256": "022e0e38b3345eac790a3a00d58815594762eb81b4165d2f32dca0d5dc005642",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "douban.com.png",
+      "sha256": "e997d8e07e43a95b2a8538a67fa61781dffa516dfcf852dbaa537500345b3fb2",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "okta.com.png",
+      "sha256": "39e3f83c084d1a71d11f6e463fe967139f900565916904be0c2bbc3e3dad5462",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zoom.us.png",
+      "sha256": "8ebc651e5f26f495449d687e4800c797cfef3c40537c7a22ccef63412dc9161a",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "huya.com.png",
+      "sha256": "d90b0d431b2bdf5c2366300ba5a29634196f15f661c18238d74c184518b2656c",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "segmentfault.com.png",
+      "sha256": "7601d935f4e3db8ac66f1ed784d2dd7b383d8c8bfbeace724ba7f293022558c0",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "ey.com.png",
+      "sha256": "ef5c4239b01b86b71fe3c8792314d2942301f4b17af85288461741507de2e5cd",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "legendcapital.com.cn.png",
+      "sha256": "0d9fcf559aa082131fced22c78c21e957e6a6fd84fa54b06f03d4706050553ac",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "01.ai.png",
+      "sha256": "3ffd84fe5c941ad874e3bc2385261e1c988fc48c23c26fc0e5f174f387b96604",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "birentech.com.png",
+      "sha256": "8b99496ab77340441deaa630003b7ae18f26b75d42dae398b240a0b12f09269b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "ebay.com.png",
+      "sha256": "b6454ecc9f46c9bce25b681b8f24b6df99dde660be52c39ed6a5cdf3f3e4a04f",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "zhenfund.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "vip.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "remotive.com.png",
+      "sha256": "8373372bfb123ce6a347b6c30285649080510d59e38128299a022c72d9e59d0b",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "accenture.com.png",
+      "sha256": "2a3c2f4d8510d591637c79994b97af2a76d1310089fec50e825490b053c978cf",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "aliyun.com.png",
+      "sha256": "26b6c4d52f5ff9870aae254800d634f40ca2654bb0b0b96e08a82272a9a751ea",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "accel.com.png",
+      "sha256": "a71e6df42b3396b58e5411358b4a109172c314e085ae83b6bc98c44c28721572",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "cainiao.com.png",
+      "sha256": "0ad33fcfd23c292dca230aeb1e9c361549cdd3528fd83583333f6b4d53672a21",
+      "reason": "Visual audit rejected: low detail, blur, placeholder, or unrelated artwork"
+    },
+    {
+      "asset": "spacex.com.png",
+      "sha256": "28f3ec00ec74801b10980fcbfa18294c0277cb8a742dd7150bed37b541297b2a",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "trip.com.png",
+      "sha256": "6d42fea5d6e35cc5e108b5adee38fd68602c11a91a8abfd39a234f1e35c6f54e",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "kaggle.com.png",
+      "sha256": "65a93172144bdd535df310b3368e86e4b07c866f876e74580af041f053e296f8",
+      "reason": "Replaced by reviewed vector"
+    },
+    {
+      "asset": "gf.com.cn.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Identical bytes to rejected bitmap"
+    },
+    {
+      "asset": "ke.com.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Identical bytes to rejected bitmap"
+    },
+    {
+      "asset": "segment.com.png",
+      "sha256": "67f787d76b843bfd43b14900dbf9bd52859c3fe1c0478b56b78369483a2a3280",
+      "reason": "Identical bytes to rejected bitmap"
+    },
+    {
+      "asset": "zte.com.cn.png",
+      "sha256": "571b5ffc83dc7f80015af382897aed21dafd68d5370e750ecf02f870919f8330",
+      "reason": "Identical bytes to rejected bitmap"
+    },
+    {
+      "asset": "intercom.com.png",
+      "sha256": "48446e027875cb671db73c233a6475621891d67b547a9c0402a28e83e47d3cef",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "leetcode.com.png",
+      "sha256": "21543274999ec1fc2c90d91363d3e726b0d40c71a6088f359d4a021530a01ea4",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "vivo.com.png",
+      "sha256": "275ba0f293c36344ae8431c7e717a74a7ea8c68dc243027a4dedb595e1ec3f03",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "broadcom.com.png",
+      "sha256": "264e4fa64f0ab12ebd9b8b780a36492b79985554af86e6b24564cce0a77dc777",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "mihoyo.com.png",
+      "sha256": "993b190c6e6909625e55d71826467febe86405b1420a27d3f566a35bbc4000f5",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "baichuan-ai.com.png",
+      "sha256": "c6af96326a5e69459cb2f8aa8d46cf99c6d5b199646efc2dc3b42c9863567c94",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "abchina.com.png",
+      "sha256": "010794a5a9ab7eb3fa4763b2ac80834fab2c7646bfb288e2f03df79f39a2315f",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "ccb.com.png",
+      "sha256": "5adb63c2979dfa3113a2883b60b8b9760eb00ba2917f5613751b7e517b754a3c",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "citicbank.com.png",
+      "sha256": "2ccd934373854ef27d8740de8f7b60c240d2ebabe045d1154597f228080e146d",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "cmbchina.com.png",
+      "sha256": "338518005d8ef96c9175b989b5b2b7f86927f4ff011e69dbafe147fbe45c74ae",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "midea.com.png",
+      "sha256": "1a4cc908c7ff3a2fe60806d677f8b085ab2c3b32c5ace80b95d09ee78dfcd423",
+      "reason": "Replaced by reviewed vector during full library quality audit"
+    },
+    {
+      "asset": "citics.com.png",
+      "sha256": "e20fdb05ef841cf0eeac25b0ff9a2de0eada15ab04317489ecf7dd63850251ec",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "cnblogs.com.png",
+      "sha256": "3e2e3c3008b817de457b2c32e3a533a656b9e4e7cc644f95440f0fc89163ea4f",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "csc108.com.png",
+      "sha256": "10aab1502a13eeadd5c7aa2d1f8ecdc4585b004f6a8c321617742dde665729eb",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "dewu.com.png",
+      "sha256": "bcf229ad31f439dd45ecf48a20326f4b2ae09841bd43ebf4a8c51d1b4817d157",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "greylock.com.png",
+      "sha256": "3c7eb7dcf83e0ce9c41db3fe5798a345debded4b5fe610800728255392e3c9b8",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "megvii.com.png",
+      "sha256": "8081ca58d7d1e9a9d3dd5a9b3182d89016e93ebee2f59a7844308075daff9928",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "sf-express.com.png",
+      "sha256": "e17f37e322878a000adf0c295dbbad4daf89ad33c84baba7339b2d583bfadf74",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "youdao.com.png",
+      "sha256": "65306f176784e818139281e8c053c734f702fc15ed0a1a3b223c4ac583091676",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "ztgame.com.png",
+      "sha256": "735ac4e42f4cebbb683acd75f57a1d65b3a6e81ae58d261bf7c0a1214391489b",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "ramp.com.png",
+      "sha256": "bb40433c237ff8f370867571996abfa5a9f0164f92d04268179cfc64401e433a",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "recruitee.com.png",
+      "sha256": "183ce4187962f5a533fa5de163f53a54018945b3e62d8c1aba7aef318b66ffdf",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "teamtailor.com.png",
+      "sha256": "e6bbee1a70261d1565bc27d4ef4003dc0563fbd422470a3a910b4446d82a3e1f",
+      "reason": "Second visual pass: insufficient detail at display size"
+    },
+    {
+      "asset": "meituan.com.svg",
+      "sha256": "c030f195b10a59303cce3e32c0e11c4e16b7bf6806a280cf88ede1702103303b",
+      "reason": "Production visual acceptance: white lettering on yellow background has insufficient small-size contrast"
+    }
+  ]
+}

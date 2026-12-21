@@ -1,0 +1,48 @@
+name: Plan scoped checks
+description: Validate workflow policy and classify the complete change set.
+outputs:
+  build:
+    description: Whether this change requires build.
+    value: ${{ steps.scope.outputs.build }}
+  unit:
+    description: Whether this change requires unit.
+    value: ${{ steps.scope.outputs.unit }}
+  pdf:
+    description: Whether this change requires pdf.
+    value: ${{ steps.scope.outputs.pdf }}
+  ui:
+    description: Whether this change requires ui.
+    value: ${{ steps.scope.outputs.ui }}
+  worker:
+    description: Whether this change requires worker.
+    value: ${{ steps.scope.outputs.worker }}
+  deploy_pages:
+    description: Whether this change requires deploy_pages.
+    value: ${{ steps.scope.outputs.deploy_pages }}
+  deploy_worker:
+    description: Whether this change requires deploy_worker.
+    value: ${{ steps.scope.outputs.deploy_worker }}
+  app:
+    description: Whether this change requires app.
+    value: ${{ steps.scope.outputs.app }}
+  business:
+    description: Whether this change requires business.
+    value: ${{ steps.scope.outputs.business }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '22.21.1'
+    - name: Validate workflow syntax and routing policy
+      shell: bash
+      run: |
+        npm ci --ignore-scripts --prefix scripts/ci
+        npm test --prefix scripts/ci
+        bash scripts/ci/lint-workflows.sh
+    - name: Select checks and deployment targets
+      id: scope
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: node scripts/ci/plan.mjs

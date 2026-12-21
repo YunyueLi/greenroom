@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Greenroom 浏览器扩展 — 安装完成</title>
+    <link rel="stylesheet" href="tokens.generated.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" width="20" height="20" />
+        <span>Greenroom 浏览器扩展</span>
+      </div>
+
+      <h1>安装完成</h1>
+      <p class="lede">
+        本扩展受 Greenroom 调用，代为填写招聘网站的申请表，并读取你已打开的邮箱页面中的投递进展。
+        它不会自行运行，也不会代你提交。
+      </p>
+
+      <ol class="steps">
+        <li>
+          <span class="no">1</span>
+          <div>
+            <b>代填申请表在 Greenroom 网站上发起</b>
+            <p>
+              在管线中选定一条机会并点击「投递」，扩展随即打开该职位的申请页并逐项填写。
+              填写完成后，页面交还给你，提交由你本人完成。
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="no">2</span>
+          <div>
+            <b>工具栏中的图标用于收取当前页面</b>
+            <p>
+              在招聘页面上，可将该页收入管线；在邮箱页面上，可将该页交由 Greenroom 读取投递进展。
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="no">3</span>
+          <div>
+            <b>仅在你发起时执行</b>
+            <p>没有后台自动投递，也没有批量操作。同意条款与验证码一律由你本人填写。</p>
+          </div>
+        </li>
+      </ol>
+
+      <section class="act">
+        <p>本扩展目前没有任何网页的访问权限。请先完成授权，以免首次使用时中断。</p>
+        <button id="go" class="btn" type="button">授权访问网页</button>
+        <p id="msg" class="msg" hidden></p>
+      </section>
+
+      <div class="foot">
+        <p>授权后可随时在浏览器的扩展设置中撤销。撤销后代填与邮件进度更新将停止，其余功能不受影响。</p>
+        <a id="app" href="https://greenroom.ungetsu.net/app/pipeline">前往 Greenroom 管线</a>
+      </div>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>

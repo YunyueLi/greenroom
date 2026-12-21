@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Greenroom 浏览器扩展</title>
+    <link rel="stylesheet" href="tokens.generated.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img class="logo" src="icons/icon-48.png" alt="" width="20" height="20" />
+      <span class="name">Greenroom 浏览器扩展</span>
+      <span class="ver" id="ver"></span>
+    </header>
+
+    <!-- 还没授权时摆在最上面。这是「点了没反应」这类抱怨的头号来源，
+         把它说出来比藏起来强得多。见 popup.js 的 init。 -->
+    <section class="need" id="need" hidden>
+      <p class="need-say">本扩展尚未获得网页访问权限，代填与邮件读取均无法使用。</p>
+      <button class="btn primary" id="needgo" type="button">前往授权</button>
+    </section>
+
+    <section class="now">
+      <div class="kind" id="kind">读取中</div>
+      <div class="title" id="title"></div>
+    </section>
+
+    <div class="acts">
+      <button class="btn primary" id="collect">保存本页</button>
+      <button class="btn" id="open">打开 Greenroom</button>
+    </div>
+
+    <p class="msg" id="msg" hidden></p>
+
+    <footer class="foot">
+      <p id="queued" hidden></p>
+      <p class="rule">申请表由本扩展填写，提交由你本人完成。</p>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

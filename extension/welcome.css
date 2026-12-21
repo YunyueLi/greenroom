@@ -1,0 +1,160 @@
+/* 安装完成后的第一屏。
+   ----------------------------------------------------------------------------
+   为什么不复用 grant.css：授权页只有一句话加一颗按钮，套一张卡就够；这一页要摆三件
+   事的顺序、一个必须做的动作、一段小字，层级比它多一层。两页共用一份样式的结果是
+   哪边都不合身——首屏挤成一列没有主次的段落。
+
+   配色由 tokens.generated.css 从 Web token 源生成，跟着系统浅色深色走。 */
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 56px 20px 72px;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--t-md)/var(--lh-relaxed) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+/* ---- 头 ---- */
+/* 一行身份，克制：图标加名字，不放版本号——用户在这一页不关心版本 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 26px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.brand img {
+  border-radius: var(--r-6);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: var(--t-2xl);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tr-head);
+  font-weight: var(--w-semibold);
+}
+
+.lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
+/* ---- 三件事 ---- */
+/* 编号而不是圆点：这三条是有顺序的（在哪儿发起 → 工具栏做什么 → 它永远不做什么），
+   圆点把顺序抹平了。数字用衬线体，和正文拉开质感，不抢读。 */
+.steps {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 14px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.steps li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.steps .no {
+  color: var(--signal-text);
+  font: var(--w-semibold) var(--t-md)/var(--lh-snug) var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.steps b {
+  display: block;
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--tr-head);
+}
+.steps p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+/* ---- 那一个动作 ---- */
+/* 整页只有这一件事要他做，所以给它自己的一块底色，别混在正文里 */
+.act {
+  margin-top: 30px;
+  padding: 22px 24px;
+  border-radius: var(--r-16);
+  background: var(--signal-weak);
+}
+.act p {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: var(--t-sm);
+}
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-8);
+  padding: 11px 20px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--signal-hover);
+}
+.msg {
+  margin: 14px 0 0;
+  font-size: var(--t-sm);
+}
+.msg.is-ok {
+  color: var(--signal-text);
+}
+.msg.is-no {
+  color: var(--danger-text);
+}
+
+/* ---- 小字 ---- */
+/* 小字和那条链接分成两行。挤在一行上，链接会被读成句子的一部分 */
+.foot {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.foot p {
+  margin: 0 0 12px;
+  max-width: 62ch;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+.foot a {
+  color: var(--signal-text);
+  font-size: var(--t-xs);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+/* 双层焦点环在浅色、暗色和带底色的授权提示中都保持可见；outline 支持强制颜色模式。 */
+:where(button, a):focus-visible {
+  outline: 2px solid var(--signal-text);
+  outline-offset: 2px;
+  box-shadow: var(--ring-focus);
+}

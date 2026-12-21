@@ -1,0 +1,14 @@
+{
+  "csc": "@countrystatecity/countries-browser@1.0.4",
+  "china": "cn-division@2026.0.0",
+  "geonames": {
+    "url": "https://download.geonames.org/export/dump/cities15000.zip",
+    "retrieved": "2026-09-08",
+    "textSha256": "a8d68fe8adbec1c44280e5a7e42c5175f723c2ad97dd91d66f0ba103cef43528",
+    "license": "CC BY 4.0"
+  },
+  "matching": "Same country, shared normalized name and <=2km; China canonical names/pinyin require one unambiguous GeoNames record. Unmatched cities retain source names.",
+  "count": 149179,
+  "enriched": 22822,
+  "bytes": 18189604
+}

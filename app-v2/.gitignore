@@ -1,0 +1,22 @@
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+.DS_Store
+
+dist-layout/
+
+# 条款与隐私页是从 docs/legal/*.md 渲染出来的产物（scripts/build-legal.mjs），
+# 源在那边，这里不留第二份
+public/legal/
+# 使用手册同理：源在 docs/manual/*.md，产物由同一个脚本渲染。
+public/manual/
+
+# 那两页的顶栏要用方标和字标。发布时 build-pages.sh 把仓库根的 brand/ 铺到站点根，
+# 开发服务器得在这儿有一份，同一个脚本顺手复制过来；源在仓库根的 brand/
+public/brand/
+
+# 连接器那些按需下载的模块是从仓库根的 modules/ 编译出来的产物（scripts/build-modules.mjs），
+# 源在那边，这里不留第二份
+public/modules/

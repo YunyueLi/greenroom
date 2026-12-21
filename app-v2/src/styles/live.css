@@ -1,0 +1,1410 @@
+/* ============================================================================
+   Live — the star. Premium dark-glass overlay, cockpit, second device.
+   Glass recipe: rgba panel + backdrop-blur + hairline light border +
+   deep shadow + inner top highlight. Not cheap glassmorphism.
+   ============================================================================ */
+
+.live-root {
+  position: fixed;
+  z-index: var(--z-overlay);
+  color: var(--live-text);
+  will-change: transform;
+}
+.live-root[hidden] {
+  display: none;
+}
+.live-collapsed,
+.live-answer {
+  /* Spawn above the bottom composer bar so the pill never collides with it. */
+  right: 22px;
+  bottom: 118px;
+}
+.live-cockpit {
+  inset: 0;
+  margin: auto;
+  width: min(920px, calc(100vw - 48px));
+  height: min(566px, calc(100dvh - 96px));
+}
+
+/* ---- Listening indicator --------------------------------------------------- */
+.live-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.live-listen-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--live-signal);
+  box-shadow: 0 0 0 0 var(--live-signal-dim);
+  animation: gr-ring 1.8s var(--ease-out) infinite;
+}
+/* 没在听：点不亮也不跳，旁边一句话说清为什么。装作在听比不听更糟 */
+.live-listen.is-mute .live-listen-dot {
+  background: var(--live-4);
+  box-shadow: none;
+  animation: none;
+}
+.live-listen-why {
+  font-size: var(--t-2xs);
+  color: var(--live-3);
+  white-space: nowrap;
+}
+.eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+/* 柱子高度由 --eq 决定，那是真实音量（见 live/listen.ts）。原来是一段 CSS 动画，
+   不管有没有在听都一直跳，看着像在听其实什么也没听 */
+.eq i {
+  width: 2px;
+  height: 100%;
+  border-radius: var(--r-2);
+  background: var(--live-signal);
+  transform: scaleY(var(--eq, 0.18));
+  transform-origin: center;
+  transition: transform 90ms linear;
+}
+.eq:not(.is-on) i {
+  transform: scaleY(0.18);
+  opacity: 0.5;
+}
+
+/* ---- Collapsed pill -------------------------------------------------------- */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 var(--s2) 0 13px;
+  border-radius: var(--r-round);
+  background: var(--live-glass);
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--live-shadow);
+  font-size: var(--t-sm);
+}
+.live-pill-main,
+.live-head-main,
+.cockpit-head-main {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.live-pill-main,
+.cockpit-head-main {
+  gap: 10px;
+}
+.live-head-main {
+  gap: var(--s2);
+}
+.live-drag-surface {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.live-drag-surface:active {
+  cursor: grabbing;
+}
+.live-pill-role {
+  max-width: 130px;
+  color: var(--live-2);
+  font-weight: var(--w-medium);
+}
+.live-pill-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--live-line-2);
+}
+.live-assist {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-round);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: #06170f;
+  background: var(--live-signal);
+}
+.live-assist .kbd {
+  background: rgba(0, 0, 0, 0.18);
+  color: #06170f;
+  box-shadow: none;
+}
+.live-pill-time {
+  font-size: var(--t-xs);
+  color: var(--live-3);
+}
+.live-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--live-3);
+}
+.live-x:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--live-text);
+}
+
+/* ---- Answer card ----------------------------------------------------------- */
+.live-card {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-16);
+  background: var(--live-glass);
+  backdrop-filter: blur(34px) saturate(1.7);
+  -webkit-backdrop-filter: blur(34px) saturate(1.7);
+  box-shadow: var(--live-shadow);
+  overflow: hidden;
+}
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 10px 10px 10px var(--s2);
+  border-bottom: 1px solid var(--live-hair);
+}
+.live-grip {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--live-4);
+  cursor: grab;
+}
+.live-grip:active {
+  cursor: grabbing;
+}
+.live-pill-grip {
+  margin-left: -7px;
+}
+.live-listen.sm .eq {
+  height: 10px;
+}
+.live-head-role {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--live-2);
+}
+.live-hbtn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-8);
+  color: var(--live-3);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.live-hbtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--live-text);
+}
+.live-hbtn-end:hover {
+  background: rgba(242, 102, 93, 0.18);
+  color: var(--live-red);
+}
+
+.live-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  max-height: 60dvh;
+  overflow-y: auto;
+}
+.live-q {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.live-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px var(--s2);
+}
+.live-q-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+}
+.live-q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--live-3);
+}
+.live-q-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--live-signal);
+}
+.live-q-text {
+  font-size: var(--t-md);
+  font-weight: var(--w-medium);
+  color: var(--live-2);
+  line-height: var(--lh-ui);
+}
+.live-q-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-xs);
+  color: var(--live-3);
+}
+.live-q-edit:hover { color: var(--live-signal); }
+.live-q-edit:disabled { opacity: 0.45; cursor: not-allowed; }
+.live-q-generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-8);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--live-signal);
+  background: var(--live-signal-dim);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.live-q-generate:hover:not(:disabled) {
+  color: #06170f;
+  background: var(--live-signal);
+}
+.live-q-generate:disabled {
+  opacity: 0.62;
+  cursor: wait;
+}
+.live-q-generate .is-spin {
+  animation: gr-spin 0.9s linear infinite;
+}
+.live-oneliner {
+  font-size: var(--t-lg);
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--tr-label);
+  line-height: var(--lh-snug);
+  color: var(--live-text);
+}
+.live-oneliner.is-preparing,
+.sd-oneliner.is-preparing {
+  font-size: var(--t-sm);
+  font-weight: var(--w-regular);
+  color: var(--live-3);
+}
+/* 模型判定只是寒暄或噪音时它回「（继续听…）」——那不是答案，别按答案的字号摆 */
+.live-oneliner.is-listening {
+  font-size: var(--t-sm);
+  font-weight: var(--w-regular);
+  color: var(--live-3);
+}
+
+/* 输入问题。转写还没做，这条是人把面试官的话敲进来的入口 */
+.live-askbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.live-askbar-in {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--r-8);
+  font: inherit;
+  font-size: var(--t-sm);
+  color: var(--live-text);
+  background: var(--live-glass-2);
+  box-shadow: inset 0 0 0 1px var(--live-line);
+}
+.live-askbar-in::placeholder {
+  color: var(--live-3);
+}
+.live-askbar-in:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--live-signal);
+}
+.live-err {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  color: var(--live-red);
+}
+.live-err button {
+  flex: none;
+  color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.live-history {
+  border-top: 1px solid var(--live-hair);
+  padding-top: var(--s3);
+}
+.live-history > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: var(--t-xs);
+  color: var(--live-3);
+  list-style: none;
+}
+.live-history > summary::-webkit-details-marker,
+.live-history-item > summary::-webkit-details-marker { display: none; }
+.live-history > summary svg,
+.live-history-item > summary svg {
+  flex: none;
+  transition: transform var(--dur-2) var(--ease);
+}
+.live-history[open] > summary > svg,
+.live-history-item[open] > summary > svg { transform: rotate(180deg); }
+.live-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: var(--s3);
+  border-top: 1px solid var(--live-hair);
+}
+.live-history:not([open]) > .live-history-list,
+.live-history-item:not([open]) > .live-history-answer {
+  display: none;
+}
+.live-history-item {
+  border-bottom: 1px solid var(--live-hair);
+}
+.live-history-item > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s2);
+  padding: 10px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.live-history-time {
+  font-size: var(--t-2xs);
+  color: var(--live-4);
+}
+.live-history-q {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--live-2);
+}
+.live-history-item[open] .live-history-q {
+  white-space: normal;
+}
+.live-history-answer {
+  padding: 0 20px var(--s3) 2px;
+}
+.live-history-a,
+.live-history-item li {
+  margin-top: var(--s2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--live-3);
+}
+.live-history-item ul { padding-left: 16px; }
+.live-points strong {
+  font-weight: var(--w-semibold);
+  color: var(--live-text);
+}
+.live-sec-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.live-sec .eyebrow {
+  color: var(--live-3);
+}
+.live-conf {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-2xs);
+  color: var(--live-signal);
+}
+.live-points {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.live-points li {
+  display: flex;
+  gap: 10px;
+  font-size: var(--t-base);
+  line-height: var(--lh-ui);
+  color: var(--live-text);
+}
+.live-point-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-8);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-semibold);
+  color: var(--live-signal);
+  background: var(--live-signal-dim);
+}
+.live-point-b {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: var(--s2);
+  border-radius: 999px;
+  background: var(--live-4);
+}
+.live-points-dim li {
+  color: var(--live-2);
+  font-size: var(--t-sm);
+}
+.live-pushed {
+  border-top: 1px solid var(--live-hair);
+  padding-top: var(--s3);
+}
+.live-pushed > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--live-3);
+  cursor: pointer;
+  list-style: none;
+  margin-bottom: 10px;
+}
+.live-pushed > summary::-webkit-details-marker {
+  display: none;
+}
+.live-pushed > summary svg {
+  transition: transform var(--dur-2) var(--ease);
+}
+.live-pushed[open] > summary svg {
+  transform: rotate(180deg);
+}
+.live-askback {
+  display: flex;
+  gap: 7px;
+  margin-top: var(--s3);
+  padding: 10px var(--s3);
+  border-radius: var(--r-8);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--t-sm);
+  color: var(--live-2);
+  line-height: var(--lh-ui);
+}
+.live-askback svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--live-signal);
+}
+.live-askback span {
+  color: var(--live-text);
+}
+.live-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.live-ctl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  row-gap: var(--s2);
+  padding: 10px var(--s3);
+  border-top: 1px solid var(--live-hair);
+}
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  color: var(--live-2);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--r-round);
+  transition: background var(--dur-1) var(--ease);
+}
+.live-opacity {
+  margin-left: auto;
+}
+.live-chip:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--live-text);
+}
+.live-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.live-chip.is-next {
+  color: var(--live-signal);
+  background: var(--live-signal-dim);
+}
+.live-opacity {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--live-3);
+}
+.live-opacity input[type="range"] {
+  width: 64px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  outline: none;
+}
+.live-opacity input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--live-signal);
+  cursor: pointer;
+}
+.live-opacity input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--live-signal);
+  cursor: pointer;
+}
+
+/* ---- Full cockpit ---------------------------------------------------------- */
+.cockpit {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-16);
+  background: var(--live-glass);
+  backdrop-filter: blur(40px) saturate(1.8);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  box-shadow: var(--live-shadow);
+  overflow: hidden;
+}
+.cockpit-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s3) 14px;
+  border-bottom: 1px solid var(--live-hair);
+}
+.cockpit-title {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+}
+.cockpit-role {
+  font-size: var(--t-xs);
+  color: var(--live-3);
+}
+.cockpit-time {
+  font-size: var(--t-xs);
+  color: var(--live-signal);
+}
+.cockpit-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+}
+.cockpit-grid.is-sources-open {
+  grid-template-columns: minmax(220px, 0.82fr) minmax(0, 1.2fr) minmax(210px, 0.78fr);
+}
+.cockpit-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--live-hair);
+}
+.cockpit-memory {
+  border-right: none;
+}
+.cockpit-grid:not(.is-sources-open) .cockpit-answer {
+  border-right: none;
+}
+.cockpit-col-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px 10px;
+}
+.cockpit-col-h .eyebrow {
+  color: var(--live-3);
+}
+.cockpit-sources-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-8);
+  font-size: var(--t-xs);
+  color: var(--live-3);
+  background: rgba(255, 255, 255, 0.05);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.cockpit-sources-toggle:hover {
+  color: var(--live-text);
+  background: rgba(255, 255, 255, 0.1);
+}
+.cockpit-sources-toggle[aria-expanded="true"] {
+  color: var(--live-signal);
+  background: var(--live-signal-dim);
+}
+.cockpit-sources-toggle svg {
+  transition: transform var(--dur-2) var(--ease);
+}
+.cockpit-sources-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cockpit-turns {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.turn-who {
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--live-4);
+}
+.turn p {
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+  color: var(--live-2);
+}
+.turn.is-q p {
+  color: var(--live-text);
+  font-weight: var(--w-medium);
+}
+.turn-t {
+  font-size: var(--t-2xs);
+  color: var(--live-4);
+}
+/* 攒着还没问的那段；识别还没定下来的半句再淡一档 */
+.turn.is-partial p {
+  color: var(--live-2);
+}
+.turn-interim { color: var(--live-4); }
+
+/* 哪一挡引擎在转写 */
+.lv-engine {
+  font-size: var(--t-2xs);
+  padding: 2px 7px;
+  border-radius: var(--r-round);
+  color: var(--live-3);
+  background: var(--live-fill, rgba(255, 255, 255, 0.06));
+}
+.lv-engine.is-funasr { color: var(--live-signal); }
+
+/* 触发方式与手动出提词 */
+.cockpit-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 10px 15px var(--s3);
+}
+.cockpit-trigger > :last-child { margin-left: auto; }
+.cockpit-turn-note {
+  margin: -4px 15px var(--s3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  color: var(--live-3);
+}
+.cockpit-turn-note.is-locked { color: var(--live-signal); }
+
+/* 出了提词之后又听到话 */
+.cockpit-merge {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 15px var(--s3);
+  padding: var(--s2) 10px;
+  border-radius: var(--r-8);
+  background: var(--live-fill, rgba(255, 255, 255, 0.06));
+  font-size: var(--t-xs);
+  color: var(--live-2);
+}
+.cockpit-merge-go {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--live-signal);
+  white-space: nowrap;
+}
+.cockpit-merge-x { color: var(--live-4); display: inline-flex; }
+.turn-live {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+  color: var(--live-3);
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+}
+.cockpit-answer-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--s4) var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.cockpit-mem {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mem-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mem-note {
+  font-size: var(--t-xs);
+  color: var(--live-3);
+  line-height: var(--lh-ui);
+}
+.cockpit-guard {
+  display: flex;
+  gap: var(--s2);
+  padding: 11px var(--s3);
+  border-radius: var(--r-8);
+  background: var(--live-signal-dim);
+  font-size: var(--t-xs);
+  color: var(--live-signal);
+  line-height: var(--lh-ui);
+}
+.cockpit-guard svg {
+  flex: none;
+  margin-top: 1px;
+}
+/* ============================ Second device ================================ */
+.sd {
+  min-height: 100dvh;
+  background: radial-gradient(120% 80% at 50% 0%, #10161300, var(--live-bg)) , var(--live-bg);
+  display: flex;
+  justify-content: center;
+  color: var(--live-text);
+}
+.sd-frame {
+  width: min(430px, 100%);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--s5) env(safe-area-inset-bottom);
+}
+.sd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s5) var(--s1) var(--s4);
+}
+.sd-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+  color: var(--live-signal);
+}
+.sd-role {
+  flex: 1;
+  text-align: right;
+  font-size: var(--t-xs);
+  color: var(--live-3);
+}
+.sd-time {
+  font-size: var(--t-xs);
+  color: var(--live-3);
+}
+.sd-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--s3) var(--s1);
+}
+.sd-qtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+  font-size: var(--t-2xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--live-3);
+}
+.sd-qtag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--live-signal);
+  animation: gr-pulse 1.6s var(--ease-in-out) infinite;
+}
+.sd-q {
+  font-size: var(--t-xl);
+  font-weight: var(--w-medium);
+  color: var(--live-2);
+  line-height: var(--lh-snug);
+}
+.sd-oneliner {
+  font-size: var(--t-2xl);
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--tr-label);
+  line-height: var(--lh-tight);
+  color: var(--live-text);
+  font-family: var(--font-sans);
+}
+.sd-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin-top: var(--s1);
+}
+.sd-points li {
+  display: flex;
+  gap: 14px;
+  font-size: var(--t-xl);
+  line-height: var(--lh-snug);
+}
+.sd-history-nav {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--s3);
+  margin-top: auto;
+  color: var(--live-3);
+}
+.sd-history-nav button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-round);
+  background: rgba(255, 255, 255, 0.06);
+}
+.sd-history-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+.sd-point-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-8);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--live-signal);
+  background: var(--live-signal-dim);
+}
+.sd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--s4) var(--s1) var(--s6);
+  border-top: 1px solid var(--live-hair);
+}
+.sd-swipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-round);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--live-2);
+  background: rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 560px) {
+  .live-cockpit {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 60px);
+  }
+  .cockpit-grid,
+  .cockpit-grid.is-sources-open {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .cockpit-col {
+    border-right: none;
+    border-bottom: 1px solid var(--live-hair);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   弹出提词小窗（画中画）
+   页面里的浮层拖不出浏览器，而面试时提词必须浮在会议软件上面。画中画窗口是唯一
+   能越过这条边界的办法：独立小窗、默认置顶、可拖到屏幕任意位置。
+
+   里面就是浮层那张答案卡本身，一个字都不改外观——开窗时整份样式表都搬过去了，
+   复用同一批类名，两处永远长得一样。
+
+   这里只做一件事：给卡片一个和页面一样的底。答案卡是半透明玻璃（--live-glass 是
+   72% 的深色），它浮在工作区浅色页面上才是那个玻璃质感；小窗里如果底色也用
+   --live-bg（近黑），半透明深色叠在近黑上就成了一块纯黑板子。所以根节点不带
+   data-surface="live"，让它拿页面底色，data-surface 只加在卡片上。
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pipw {
+  display: flex;
+  height: 100vh;
+  /* 不留内边距。留了就是一圈底色，深色主题下那就是一道黑框，窗子越小越像个丑边框。
+     卡片直接顶到窗沿，整扇窗就是那张卡。 */
+  padding: 0;
+  background: var(--bg);
+  box-sizing: border-box;
+}
+/* 玻璃、字号、间距一律按原样。改两处：固定的 380px 放开到窗宽；圆角和投影去掉——
+   窗口本身是方的（圆角由系统画），卡片再倒圆角就会在四角露出底色，又是一圈框。 */
+.pipw .live-card {
+  width: 100%;
+  /* 撑满整扇小窗。不撑满就会像截图那样：卡片按内容高度停在上半部分，下面空出一大块
+     底色，而答案正文同时又被 60dvh 截着看不全——窗子明明有地方，内容却挤在一角。 */
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* 正文吃掉头部和控件条以外的全部高度，长答案在自己这一格里滚，控件条钉在底部不动 */
+.pipw .live-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+.pipw .live-head,
+.pipw .live-ctl {
+  flex: none;
+}
+.pipw .live-body::-webkit-scrollbar { width: 5px; }
+.pipw .live-body::-webkit-scrollbar-thumb { background: var(--live-line-2); border-radius: var(--r-2); }
+
+/* ---- 小窗被拖宽：横向版式 ---------------------------------------------------
+   这扇窗的尺寸是用户随手拖的，而面试时最顺手的形状恰恰是「摄像头正下方一条横幅」：
+   够宽、尽量矮，不挡住对面那张脸。原来只有一套竖排，拖宽之后每行文字横跨整扇窗、
+   眼睛要从最左扫到最右才读完一句，而下面又空着——宽度全浪费在行长上。
+
+   分两栏，按内容的用途分：左边是「问题 + 张嘴第一句」，右边是「要点 + 被追问」。
+   面试时眼睛真正找的是左边那句，找到就能开口；右边是说下去的料。
+
+   两栏靠正文里那两层 live-col 分组。它们平时是 display: contents，等于不存在，所以
+   竖排的答案卡、驾驶舱那一列渲染出来和以前完全一样。
+   这里不用 CSS 多栏：试过，容器高度是定的，多栏会把放不下的内容推到窗外的第三栏，
+   横竖都滚不到——「被追问」那一整块就那么没了。
+
+   开关也不用媒体查询：默认跟着窗口尺寸走，但头部那个单栏/两栏开关要能压过自动判断，
+   而媒体查询压不过 React 的状态。所以尺寸由 usePopOut 实测，落成 data-layout。 */
+.live-col {
+  display: contents;
+}
+/* 三列：左栏、分隔条、右栏。左栏宽度由 --split-a 给（拖分隔条改的就是它），右栏
+   吃剩下的。列间距设 0、左右各自留内边距——间距留在这里的话，左栏 72% 加上两道
+   间距会把右栏挤到 0，比例就调不动了。 */
+.pipw .live-card[data-layout="two"] .live-body {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split-a, 1fr)) auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 0;
+  row-gap: var(--s3);
+}
+.pipw .live-card[data-layout="two"] .live-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.pipw .live-card[data-layout="two"] .live-col-a {
+  padding-right: var(--s4);
+}
+.pipw .live-card[data-layout="two"] .live-col-b {
+  padding-left: var(--s4);
+}
+
+/* ---- 两栏之间那条可拖的分隔条 -----------------------------------------------
+   单栏时它不存在（display: none 不占格子）。两栏时它就是那条分隔线本身：平时一条
+   发丝，指上去和拖动时亮起来，让人知道这条线是能动的。 */
+.live-split {
+  display: none;
+}
+.pipw .live-card[data-layout="two"] .live-split {
+  display: block;
+  position: relative;
+  width: 5px;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 999px;
+}
+/* 线画在伪元素上，命中区域比线宽——1px 的线拿鼠标是抓不住的 */
+.pipw .live-card[data-layout="two"] .live-split::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  background: var(--live-hair);
+  transition: background var(--dur-1) var(--ease);
+}
+.pipw .live-card[data-layout="two"] .live-split:hover::before,
+.pipw .live-card[data-layout="two"] .live-split.is-drag::before {
+  background: var(--live-signal);
+}
+.pipw .live-card[data-layout="two"] .live-split:focus-visible {
+  outline: 2px solid var(--live-signal);
+  outline-offset: 1px;
+}
+/* 中间那截握把只在指上去时露出来，平时不给这条线添噪音 */
+.pipw .live-card[data-layout="two"] .live-split-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--live-signal);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.pipw .live-card[data-layout="two"] .live-split:hover .live-split-grip,
+.pipw .live-card[data-layout="two"] .live-split.is-drag .live-split-grip {
+  opacity: 1;
+}
+/* 横幅性质的这几块横跨两栏：示例标注是对整张卡的说明，来源是整段答案的出处，
+   输入框是对整张卡的操作 */
+.pipw .live-card[data-layout="two"] .live-samplebar,
+.pipw .live-card[data-layout="two"] .live-sources,
+.pipw .live-card[data-layout="two"] .live-askbar,
+.pipw .live-card[data-layout="two"] .live-history {
+  grid-column: 1 / -1;
+}
+
+/* ---- 小窗被拖矮：纵向空间最金贵 --------------------------------------------
+   拖成一条矮横幅时，47px 的头部能占掉整扇窗的两成。头部不删（岗位名和计时在面试
+   时都要看），压成一条细线；正文和控件条的内边距一起收。 */
+.pipw .live-card[data-short="1"] .live-head {
+  padding: 5px 10px;
+}
+.pipw .live-card[data-short="1"] .live-body {
+  padding: 10px var(--s3);
+  gap: 9px;
+}
+.pipw .live-card[data-short="1"] .live-ctl {
+  padding: 7px 10px;
+}
+
+/* 已弹出时按钮保持点亮，让人知道那个小窗还开着 */
+.live-hbtn.is-on { background: var(--live-signal-dim); color: var(--live-signal); }
+
+/* 驾驶舱对白流的空态：没问过就说没问过，不摆一段虚构对话充数 */
+.cockpit-turns-empty {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+  color: var(--live-4);
+}
+
+/* 第二块屏的等待与提示态 */
+.sd-notice {
+  padding: 18px var(--s1);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  color: var(--live-3);
+  text-align: center;
+}
+.sd-notice.is-bad { color: var(--live-red); text-align: left; }
+.sd-swipe:disabled { opacity: 1; color: var(--live-4); cursor: not-allowed; }
+
+/* 竖屏时这两层分组不存在，排出来和以前一样 */
+.sd-col {
+  display: contents;
+}
+
+/* ---- 第二块屏横过来 ---------------------------------------------------------
+   手机架在桌上看提词，横放比竖放稳，也不挡摄像头。但原来只有一套竖排：430px 宽的
+   一列硬塞进 390px 的高度里，字号还是为竖屏定的 27px，一屏放不下两条要点。
+
+   横过来是另一种形状，就按另一种版式排：宽度放开到整屏、分两栏（左边问题和第一句、
+   右边要点），头部和底栏压薄，字号退一档——横屏的瓶颈是高度，不是宽度。 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .sd-frame {
+    width: 100%;
+    padding: env(safe-area-inset-top) max(var(--s5), env(safe-area-inset-left)) 0
+      max(20px, env(safe-area-inset-right));
+  }
+  .sd-head {
+    padding: 10px var(--s1) var(--s2);
+  }
+  .sd-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 26px;
+    row-gap: var(--s3);
+    padding: 6px var(--s1);
+    overflow-y: auto;
+  }
+  .sd-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .sd-col-b {
+    padding-left: 26px;
+    border-left: 1px solid var(--live-hair);
+  }
+  .sd-body.is-empty,
+  .sd-notice {
+    grid-column: 1 / -1;
+  }
+  .sd-q {
+    font-size: var(--t-lg);
+  }
+  .sd-oneliner {
+    font-size: var(--t-xl);
+  }
+  .sd-points {
+    gap: var(--s3);
+    margin-top: 0;
+  }
+  .sd-points li {
+    font-size: var(--t-lg);
+    gap: 11px;
+  }
+  .sd-point-n {
+    width: 24px;
+    height: 24px;
+    font-size: var(--t-xs);
+  }
+  .sd-foot {
+    padding: var(--s2) var(--s1) max(var(--s2), env(safe-area-inset-bottom));
+  }
+  .sd-swipe {
+    height: 38px;
+  }
+}
+
+/* 示例答案卡的标注条：说清这是示例、以及怎么换成真的。压得比正文轻，不抢注意力 */
+.live-samplebar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--live-hair);
+  border-radius: var(--r-8);
+  background: var(--live-glass-2);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-ui);
+  color: var(--live-3);
+}
+.live-samplebar-go {
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font: inherit;
+  color: var(--live-signal);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.live-samplebar-go:hover { opacity: 0.8; }
+
+/* 第二块屏的空态：内容居中，不要顶在最上面留一大片空 */
+.sd-body.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 实时界面里的说话人、时间和空态都需要被扫读，不能落到装饰用 live-4。 */
+.turn-who,
+.turn-t,
+.turn-interim,
+.cockpit-turns-empty {
+  color: var(--live-3);
+}
+
+/* 实战助手里「输入设备」那一格。控件从原生 select 换成全站的 Select 之后，
+   触发器是个 inline-flex 的按钮，自带 220 的上限，而这一行原来是让控件铺满剩下
+   的宽度的（设备名常常很长，虚拟声卡那种一眼看不到头）。这里把上限解掉、让它占满。
+   写在这儿不写进 primitives：铺满是这一行的要求，不是这个控件到处都该有的样子。 */
+.ls-devrow .sel {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+/* 那一层大标题去掉之后，剩下的上下文并成一行小字：这一场是什么面、哪家公司、答了几题 */
+.mir-db-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+}
+
+/* 一条机会都没有时那句话。原来这里是个空的 .ls-opps 方框 */
+.ls-opps-none {
+  margin: 0 0 var(--s3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+}
+
+/* 机会材料状态直接写在岗位名下面，避免拿透明度伪装“不可用”。未就绪仍是完整、
+   可阅读的机会，只把状态说明和开始资格分开。 */
+.ls-opp-readiness {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-ui);
+}
+
+.ls-opp-readiness.is-ready {
+  color: var(--signal-text);
+}
+
+.ls-opp-readiness.is-missing {
+  color: var(--amber-text);
+}
+
+/* Apple 式的上下文提示：紧邻刚选中的机会、没有额外大卡套卡。重要信息常显，
+   每个缺口只有一个直接修复动作；准备完成后收成一行安静反馈。 */
+.opp-readiness {
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.opp-readiness > header,
+.opp-readiness.is-ready {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.opp-readiness > header > svg,
+.opp-readiness.is-ready > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal-text);
+}
+
+.opp-readiness.is-blocked > header > svg {
+  color: var(--amber-text);
+}
+
+.opp-readiness > header > span,
+.opp-readiness.is-ready > span {
+  display: grid;
+  gap: 2px;
+}
+
+.opp-readiness strong {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.opp-readiness small {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+}
+
+.opp-readiness-list {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.opp-readiness-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 40px;
+  padding: 0 0 0 var(--s1);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+}
+
+.opp-readiness-row > svg {
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .opp-readiness-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .opp-readiness-row .btn {
+    grid-column: 2;
+    width: fit-content;
+  }
+}
+
+@keyframes live-surface-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.live-surface-enter {
+  animation: live-surface-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

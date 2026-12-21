@@ -1,0 +1,1149 @@
+@import "./resume-fonts.css";
+
+/* ============================================================================
+   排版稿：屏幕上是一张纸，打印时就是那张纸
+   ----------------------------------------------------------------------------
+   尺寸按真实 A4 / Letter 排，屏幕上用 transform 缩到容器里——不用百分比排版，
+   因为百分比在屏幕上好看不代表在纸上好看，而纸才是这份东西的最终介质。
+
+   字号用 pt：屏幕上 1pt 折 1.333px，打印时 1pt 就是 1pt，同一份稿子两种介质
+   看到的行数一致。用 px 的话打印会缩放，屏幕上排三行的段落在纸上可能变四行。
+
+   中文简历的常规量：正文 10.5pt、行距 1.55、页边距 18mm。这几个数是从实际投得
+   出去的简历上取的中位数，不是审美偏好。
+   ============================================================================ */
+
+/* 缩放用 transform，不用 zoom——zoom 会连打印一起缩。所有纸由 .sheet-stack 一起缩，
+   页与页的布局位置也会跟着缩；外层宽高由 ResumeSheet 写进这两个变量。 */
+.sheet-wrap {
+  --sheet-scale: 1;
+  --sheet-h: 297mm;
+  /* 纸的宽高由 ResumeSheet 按纸张尺寸写进来（A4 或 Letter），这里给 A4 兜底。
+     写在外层，里层的 .sheet 继承——两处各写一遍迟早会分叉。 */
+  --sh-w: 210mm;
+  --sh-h: 297mm;
+  width: calc(var(--sh-w) * var(--sheet-scale));
+  height: calc(var(--sheet-h) * var(--sheet-scale));
+  margin: 0 auto;
+}
+.sheet-stack {
+  width: var(--sh-w);
+  transform: scale(var(--sheet-scale));
+  transform-origin: top left;
+}
+.sheet {
+  /* 这几个由 ResumeSheet 按当前版式档位写成行内值；这里给的是兜底。
+     纸的宽高（--sh-w / --sh-h）故意不在这里再声明一遍：它们由外层 .sheet-wrap
+     写进来、靠继承传下来，而在这条规则里写一份「兜底」会把继承来的值挡掉——
+     选了 Letter 也照样按 A4 排。兜底写在 var() 的第二个参数里。 */
+  --sh-size: 10pt;
+  --sh-lh: 1.38;
+  --sh-pad: 16mm;
+  --sh-pad-x: calc(var(--sh-pad) - 2mm);
+  --sh-pad-top: var(--sh-pad);
+  --sh-pad-bottom: var(--sh-pad);
+  --sh-paper: #fff;
+  --sh-tex: none;
+  box-sizing: border-box;
+  position: relative;
+  width: var(--sh-w, 210mm);
+  /* 不许被外面的 flex/grid 压窄：排版宽度必须是真的那张纸的宽度，
+     否则屏幕上看到的行数就不是纸上那一份 */
+  min-width: var(--sh-w, 210mm);
+  /* 一页就是一页：固定一张纸的高，不再用 min-height 让它一直往下长。
+     内容更长时由 ResumeSheet 多渲染一个 .sheet，而不是把一张纸拉成长条。 */
+  height: var(--sh-h, 297mm);
+  overflow: hidden;
+  padding: var(--sh-pad-top) var(--sh-pad-x) var(--sh-pad-bottom);
+  /* 纸色打底，纹理正片叠底压在上面：纹理图是近白的，multiply 之后只留颗粒，
+     颜色仍然由纸色说了算。两者都是屏幕上的东西，打印时见下面的 @media print。 */
+  background-color: var(--sh-paper);
+  background-image: var(--sh-tex);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-blend-mode: multiply;
+  color: #16181a;
+  font-family: var(--sh-font, var(--font-sans));
+  /* 楷体与仿宋的开源字库没有 600/700 全套字重。允许浏览器在同一字面内合成强调，
+     比把公司名、模块标题逐段回退成宋体稳定；正文、数字与标点仍由同一家族覆盖。 */
+  font-synthesis: weight style;
+  font-size: var(--sh-size);
+  line-height: var(--sh-lh);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.08);
+}
+.sheet-aim {
+  margin-bottom: 6mm;
+  padding-bottom: 2mm;
+  border-bottom: 1px dashed #d8dcd9;
+  font-size: 8.5pt;
+  color: #6b7280;
+}
+.sheet-head {
+  margin-bottom: var(--sh-head-gap, 6mm);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* 照片在右上角，中文简历的老位置。没有照片时 .has-photo 不出现，
+   这一层就是普通的块，抬头的排法一点没变。 */
+.sheet-head.has-photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 5mm;
+}
+.sheet-head-id {
+  flex: 1;
+  min-width: 0;
+}
+.sheet-photo {
+  flex: none;
+  width: 25mm;
+  height: 33mm;
+  object-fit: cover;
+  /* 打印时背景图默认不出，照片是实际图片元素所以照常打得出来；
+     这一条是让浏览器别把它当可省略的装饰去掉 */
+  print-color-adjust: exact;
+}
+.sheet-photo.is-circle {
+  width: 25mm;
+  height: 25mm;
+  border-radius: 50%;
+}
+.sheet-photo.is-square {
+  width: 25mm;
+  height: 25mm;
+}
+.sheet-photo.is-rounded {
+  border-radius: 2mm;
+}
+.sheet-name {
+  font-size: calc(var(--sh-size) * 1.85);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.sheet-contacts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  font-size: calc(var(--sh-size) * 0.92);
+  color: #292929;
+}
+.sheet-contacts.is-primary {
+  margin-top: 1.5mm;
+}
+.sheet-contacts.is-secondary {
+  margin-top: 0.65mm;
+  font-size: calc(var(--sh-size) * 0.82);
+  color: #292929;
+}
+/* 与参考简历一致：文字竖杠随本行字体排版，PDF 也导出同一字形。 */
+.sheet-contact-divider {
+  font: inherit;
+  color: #000;
+  margin-right: 0.5em;
+}
+.sheet-sec {
+  margin-top: var(--sh-sec-gap, 5mm);
+}
+.sheet-sec-t {
+  margin-bottom: var(--sh-sec-title-gap, 2mm);
+  padding-bottom: 1mm;
+  border-bottom: 0.6pt solid #16181a;
+  /* The accepted 8.5pt body uses a 10.5pt section title. Keep the existing
+     line box so stronger headings do not inflate the document's rhythm. */
+  font-size: calc(var(--sh-size) * 1.235294);
+  line-height: calc(var(--sh-size) * 1.06 * var(--sh-lh));
+  color: #000;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  /* 小标题不许落在页底，孤零零一行然后翻页 */
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.sheet-loose p + p {
+  margin-top: var(--sh-loose-gap, 1mm);
+}
+.sheet-entry {
+  margin-top: var(--sh-entry-gap, 2.2mm);
+  /* 一段经历整块走，不许被分页切开——简历排版最容易出丑的就是这里 */
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* 英文长经历在完整要点之间续页，避免整段移走后留下半页空白。
+   标题仍与首条要点相连，每条要点仍保持完整。预览、打印和 PDF 共用此流。 */
+.sheet[lang="en-US"] .sheet-entry {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+.sheet-entry-h {
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+  /* 条目太长、浏览器不得不拆开时，名称这一行至少要带着第一条要点走 */
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.sheet-entry-main {
+  display: flex;
+  align-items: baseline;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.8mm 2mm;
+  min-width: 0;
+}
+
+/* 单行经历头的默认扫读顺序：公司、岗位/地点、最右侧日期。 */
+.sheet.e-one .sheet-entry-h {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4mm;
+}
+.sheet.e-one .sheet-entry-main {
+  display: contents;
+}
+.sheet.e-one .sheet-entry-identity {
+  grid-column: 1;
+}
+.sheet.e-one .sheet-entry-w {
+  grid-column: 2;
+  max-width: 82mm;
+  text-align: right;
+}
+.sheet.e-one .sheet-entry-m {
+  grid-column: 3;
+  max-width: none;
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+/* 同行时岗位信息是一个独立可控的槽位，不再被写死在日期旁边。 */
+.sheet.e-one.rp-after-company .sheet-entry-h {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2mm;
+}
+.sheet.e-one.rp-after-company .sheet-entry-main {
+  display: flex;
+  grid-column: 1;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35mm 1.25mm;
+  min-width: 0;
+}
+.sheet.e-one.rp-after-company .sheet-entry-identity {
+  grid-column: auto;
+  flex: none;
+  max-width: 100%;
+}
+.sheet.e-one.rp-after-company .sheet-entry-w {
+  grid-column: auto;
+  /* 岗位、部门、地点是一个连续扫读组。空间够时整组跟在公司后面；不够时由父级 flex-wrap 把整组换行；
+     组本身超过整行宽度时允许内部换行，不能溢出到日期或纸外。 */
+  flex: 0 1 auto;
+  justify-self: start;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+.sheet.e-one.rp-after-company .sheet-entry-m {
+  grid-column: 2;
+  margin-left: 2mm;
+}
+.sheet-entry-role-tail {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sheet.e-one.rp-center .sheet-entry-h {
+  /* 两侧等宽，岗位对齐整行中心；短岗位让出宽度给完整公司名称。 */
+  grid-template-columns: minmax(0, 1fr) fit-content(82mm) minmax(0, 1fr);
+}
+.sheet.e-one.rp-center .sheet-entry-w {
+  justify-self: center;
+  /* 长岗位在中间槽内换行，不侵入两侧内容。 */
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sheet.e-one.rp-center .sheet-entry-m {
+  justify-self: end;
+}
+.sheet-entry-n {
+  /* 9.4pt at the 8.5pt body setting, retaining the chosen font and weight. */
+  font-size: calc(var(--sh-size) * 1.105882);
+  line-height: calc(var(--sh-size) * var(--sh-lh));
+  color: #000;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet-entry-identity {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45mm 0.9mm;
+  min-width: 0;
+}
+.sheet-school-tag {
+  position: relative;
+  top: var(--sh-tag-shift, 0px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: 0.09em 0.1em;
+  padding-inline: 0.5em;
+  border: 0;
+  border-radius: 999px;
+  background: #eef4f1;
+  color: #3f5c52;
+  font-size: calc(var(--sh-size) * 0.61);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.24;
+  text-align: center;
+  /* 正常事实标签仍是一行；只有极长的自定义/未来榜单名在可用宽度内换行。
+     nowrap + max-width 会让文字溢出胶囊，窄屏和 PDF 最终看到的是被截断的边框。 */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* ---- 版式取值表落到纸上的那几档 ----
+   这一整段只有一条规矩：默认那一档必须和加这些档位之前的样子一模一样。
+   所以 .t-rule / .h-left / .e-one 都不写任何声明，它们就是原来的样子。 */
+
+/* 强调色只碰两处：姓名，和模块标题那条线。别处一律保持打印安全的黑。
+   给每个部件各开一个颜色（他们那样）的结果是用户能配出一份花稿。 */
+.sheet-name {
+  color: var(--sh-accent, #16181a);
+}
+/* 模块标题那条线也是强调色，但它归收边管了（见下面的 te-*），不在这儿设 */
+
+/* ---- 模块标题：族 × 收边 ---------------------------------------------------
+   超级简历的 51 种模块标题是 14 个族 × 4 种收边逐条手写出来的，加第 52 种就得
+   再写一套。这里换成相乘：族管「这几个字长什么样」，收边管「字周围画什么」，
+   两组规则各写各的，档数是乘出来的，CSS 不跟着翻倍。
+
+   基线在上面的 .sheet-sec-t：它本来就是「纯字 + 通栏线」，也就是 tf-plain te-under。
+   所以下面第一件事是把基线那条线撤掉，再由 te-* 各自加回去——这样默认那一档
+   （tf-plain te-under）和加这套档位之前一模一样。 */
+.sheet .sheet-sec-t {
+  border-bottom: none;
+}
+
+/* 族：字本身 */
+.sheet.tf-bold .sheet-sec-t {
+  font-size: calc(var(--sh-size) * 1.4);
+  font-weight: 700;
+}
+.sheet.tf-wide .sheet-sec-t {
+  letter-spacing: 0.3em;
+  /* 字距是加在每个字右边的，最后一个字右边那一格会把居中和右边的线推歪 */
+  text-indent: 0.3em;
+}
+.sheet.tf-caps .sheet-sec-t {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.sheet.tf-center .sheet-sec-t {
+  text-align: center;
+}
+.sheet.tf-fill .sheet-sec-t {
+  padding: 0.8mm 2mm;
+  color: #fff;
+  background: var(--sh-accent, #16181a);
+  /* 反白是靠底色成立的。浏览器打印默认丢背景，那样字会变成白底白字——
+     整条标题在纸上消失。这一条不受 printPaper 开关管：它是内容，不是纸。 */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet.tf-tint .sheet-sec-t {
+  padding: 0.8mm 2mm;
+  /* 同一个强调色兑淡。用 color-mix 是为了跟着 --sh-accent 走，
+     不必给六个强调色各配一个浅色常量 */
+  background: color-mix(in srgb, var(--sh-accent, #16181a) 12%, #fff);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* 收边：字周围 */
+.sheet.te-under .sheet-sec-t {
+  border-bottom: 0.6pt solid var(--sh-accent, #16181a);
+}
+/* 短线：只画到标题那几个字下面。用伪元素而不是 border，border 一定通栏 */
+.sheet.te-short .sheet-sec-t::after {
+  content: "";
+  display: block;
+  width: 8mm;
+  height: 0.8pt;
+  margin-top: 1mm;
+  background: var(--sh-accent, #16181a);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet.te-short.tf-center .sheet-sec-t::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+.sheet.te-left .sheet-sec-t {
+  padding-left: 2mm;
+  border-left: 1mm solid var(--sh-accent, #16181a);
+}
+.sheet.te-frame .sheet-sec-t {
+  padding: 0.8mm 2mm;
+  border: 0.6pt solid var(--sh-accent, #16181a);
+}
+/* 两侧线：标题左右各是一段相同的矢量线。
+   CSS 细线跟着整张 A4 做 transform 缩放时，每个模块会落在不同的半像素位置：同样
+   1px 的线有时栅格成一行、有时栅格成两行。SVG 的 non-scaling-stroke + crispEdges
+   把每一条都锁到同一显示线宽和设备像素网格。左右分段本身留出标题间距，不用纸色
+   遮罩，因此换纸色或纸张纹理时也不会在标题背后露出一块色差。 */
+.sheet-sec-rule {
+  display: none;
+}
+.sheet.te-sides .sheet-sec-t {
+  --sh-title-side-gap: 2.5mm;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sh-title-side-gap);
+}
+.sheet.te-sides .sheet-sec-rule {
+  display: block;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 1px;
+  overflow: visible;
+  color: var(--sh-accent, #16181a);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+@media screen {
+  .sheet.te-sides .sheet-sec-rule {
+    transform: translateY(var(--sh-rule-pixel-shift, 0));
+  }
+  /* 矢量 PDF 从离屏 DOM 读取几何，不能把只为显示器抗锯齿做的亚像素位移写进
+     成品坐标；导出稿保留原始矢量中心线与 0.6pt 描边。 */
+  .resume-pdf-host .sheet.te-sides .sheet-sec-rule {
+    transform: none;
+  }
+}
+.sheet.te-sides .sheet-sec-rule line {
+  stroke: currentColor;
+  stroke-width: 0.6pt;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+@media screen {
+  /* 0.6pt 在常见 DPR 下会换算成 0.8 CSS px，无法完整覆盖同一组设备像素，
+     即使中心线已经校准，也会因为纵坐标的小数差异呈现成深浅不一。屏幕预览统一
+     使用完整的 1 CSS px；打印与矢量 PDF 仍保留 0.6pt 的成品描边。 */
+  .sheet.te-sides .sheet-sec-rule line {
+    stroke-width: 1px;
+  }
+  .resume-pdf-host .sheet.te-sides .sheet-sec-rule line {
+    stroke-width: 0.6pt;
+  }
+}
+.sheet.te-sides .sheet-sec-t::before,
+.sheet.te-sides .sheet-sec-t::after {
+  content: none;
+}
+.sheet.te-sides .sheet-sec-title-text {
+  flex: none;
+}
+
+/* 抬头对齐 */
+.sheet.h-center .sheet-head-id {
+  text-align: center;
+}
+.sheet.h-center .sheet-contacts {
+  justify-content: center;
+}
+.sheet.h-right .sheet-head-id {
+  text-align: right;
+}
+.sheet.h-right .sheet-contacts {
+  justify-content: flex-end;
+}
+
+/* 两行经历头是真正的两列两行，不是左边塞两个段落、右边只摆一个日期：
+   第一行公司 / 日期，第二行岗位·部门 / Base 地点。两列都允许各自换行，长岗位不会
+   把地点推回左边，长地点也不会压住岗位；PDF/PNG/分享页沿用这同一份 DOM。 */
+.sheet.e-two .sheet-entry-h {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16mm, auto);
+  column-gap: 4mm;
+  row-gap: 0.45mm;
+  /* 保留可换行语义，也让从旧 flex 布局迁移来的运行时检查得到一致结果。 */
+  flex-wrap: wrap;
+}
+.sheet.e-two .sheet-entry-main {
+  display: contents;
+}
+.sheet.e-two .sheet-entry-identity {
+  grid-row: 1;
+  grid-column: 1;
+}
+.sheet.e-two .sheet-entry-m {
+  grid-row: 1;
+  grid-column: 2;
+  max-width: 46mm;
+  margin-left: 0;
+  text-align: right;
+}
+.sheet.e-two .sheet-entry-w {
+  grid-row: 2;
+  grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet.e-two .sheet-entry-loc {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: end;
+  max-width: 46mm;
+  color: #4b5563;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* 基本信息那几格的几种印法。带标签那一档就是普通段落，不走这里 */
+.sheet-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 3mm;
+}
+.sheet-attrs.is-dot .sheet-attr::before {
+  content: "·";
+  margin-right: 1mm;
+  color: #6b7280;
+}
+.sheet-attrs.is-box .sheet-attr {
+  padding: 0.3mm 1.6mm;
+  border: 0.5pt solid #d1d5db;
+  border-radius: 0.8mm;
+}
+.sheet-attrs.is-tag .sheet-attr {
+  padding: 0.3mm 1.6mm;
+  border-radius: 0.8mm;
+  background: #f3f4f6;
+  /* 标签的浅底是内容的一部分，不是纸。打印默认丢背景，那样这一档在纸上就没了 */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* 技能分栏：一项一行、分两栏。技能十几项时横着铺满一段不好扫，
+   分栏之后一眼数得出有几项，占的高度也少一半。
+   列内不许被切开，否则一项的字会被劈在两栏之间。 */
+.sheet-skillcols {
+  columns: 2;
+  column-gap: 6mm;
+  margin-top: 0.5mm;
+  padding-left: 3.4mm;
+  list-style: none;
+}
+.sheet-skillcols li {
+  position: relative;
+  margin-top: 0.8mm;
+  break-inside: avoid;
+}
+.sheet-skillcols li::before {
+  content: "";
+  position: absolute;
+  left: -3.2mm;
+  top: var(--sh-bullet-top, calc(0.5lh - 0.55mm));
+  width: 1.1mm;
+  height: 1.1mm;
+  border-radius: 50%;
+  background: #6b7280;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet-attr-l {
+  font-style: normal;
+  color: #4b5563;
+}
+/* 角色 / 部门 / 城市：中文模板比公司名轻一档。英文商务简历保持正文黑，
+   避免屏幕上看着精致、打印后却因低对比发虚。 */
+.sheet-entry-w {
+  min-width: 0;
+  font-size: calc(var(--sh-size) * 0.92);
+  color: #1f1f1f;
+  overflow-wrap: anywhere;
+}
+.sheet[lang="en-US"] .sheet-entry-w {
+  color: #16181a;
+}
+/* 子条目：缩进一级，同一家公司里的两段任职一眼看得出从属 */
+.sheet-entry.is-sub {
+  margin-left: 5mm;
+}
+.sheet-entry-m {
+  margin-left: auto;
+  /* 时间格最多占四成宽并且允许换行。原来是 flex:none 加 nowrap，时间格里一旦
+     被塞进多余的正文，整行就把纸撑破、右边的字直接被裁掉。宽度封顶之后，
+     即使解析出错也只是这一格换行，不会连累整页。 */
+  flex: 0 1 auto;
+  max-width: 40%;
+  font-size: calc(var(--sh-size) * 0.92);
+  color: #4b5563;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sheet-bullets {
+  margin: var(--sh-bullets-gap, 1mm) 0 0;
+  padding-left: 4.5mm;
+  list-style: none;
+}
+.sheet-bullets li {
+  position: relative;
+  margin-top: var(--sh-bullet-item-gap, 0.8mm);
+  /* 一条要点可以整体换到下一页，但不能把同一行字从中间裁开 */
+  break-inside: avoid;
+  page-break-inside: avoid;
+  /* Chrome 会尽量避免只剩数字或一个短词悬在下一行；不改变正文与 ATS 文本。 */
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
+}
+.sheet-loose p {
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
+}
+.sheet-bullets li::before {
+  content: "";
+  position: absolute;
+  left: -3.2mm;
+  top: var(--sh-bullet-top, calc(0.5lh - 0.55mm));
+  width: 1.1mm;
+  height: 1.1mm;
+  border-radius: 50%;
+  background: #6b7280;
+  /* 这颗圆点是靠底色画出来的，而浏览器打印默认丢背景——不写这一条，
+     没勾「打印背景图形」的人印出来是一列没有记号的句子。技能那一列的圆点
+     早就写了这一条，要点这一列漏了。 */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* ---- 英文商务默认基线 -------------------------------------------------------
+   这组规则只由 `layoutProfile: en-business` 启用。它是新英文版的起点，不是锁定：
+   字体、字号、行距、边距、标题和条目布局仍由版式面板逐项覆盖；切到其它模板后这组
+   节奏也随模板一起退出。历史中文稿和保存过的其它英文样式不会命中这里。 */
+.sheet[lang="en-US"].lp-en-business {
+  color: #111;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-head {
+  margin-bottom: var(--sh-head-gap, 2.2mm);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-name {
+  color: #111;
+  font-size: calc(var(--sh-size) * 2.42);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-contacts {
+  gap: 0 0.5em;
+  color: #111;
+  font-size: calc(var(--sh-size) * 0.95);
+  line-height: 1.18;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-contacts.is-primary {
+  margin-top: 1.15mm;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-contacts.is-secondary {
+  margin-top: 0.45mm;
+  color: #262626;
+  font-size: calc(var(--sh-size) * 0.95);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-sec {
+  margin-top: var(--sh-sec-gap, 2.9mm);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-sec-t {
+  margin-bottom: var(--sh-sec-title-gap, 1.15mm);
+  padding-bottom: 0;
+  color: #111;
+  font-size: calc(var(--sh-size) * 1.085);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+.sheet[lang="en-US"].lp-en-business.te-sides .sheet-sec-t {
+  --sh-title-side-gap: 2.2mm;
+}
+.sheet[lang="en-US"].lp-en-business.te-sides .sheet-sec-rule {
+  color: #111;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-loose p + p {
+  margin-top: var(--sh-loose-gap, 0.55mm);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-entry {
+  margin-top: var(--sh-entry-gap, 1.25mm);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-entry + .sheet-entry {
+  margin-top: var(--sh-entry-next-gap, 1.8mm);
+}
+.sheet[lang="en-US"].lp-en-business.e-one.rp-after-company .sheet-entry-h {
+  gap: 1.25mm;
+}
+/* 公司和岗位按文字连续排布，长岗位可利用公司之后的剩余行宽。 */
+.sheet[lang="en-US"].lp-en-business.e-one.rp-after-company .sheet-entry-main {
+  display: block;
+}
+.sheet[lang="en-US"].lp-en-business.e-one.rp-after-company .sheet-entry-identity,
+.sheet[lang="en-US"].lp-en-business.e-one.rp-after-company .sheet-entry-w {
+  display: inline;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-entry-n {
+  font-size: 1em;
+  line-height: inherit;
+  color: #111;
+  font-weight: 700;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-entry-w,
+.sheet[lang="en-US"].lp-en-business .sheet-entry-m,
+.sheet[lang="en-US"].lp-en-business .sheet-entry-loc {
+  color: #111;
+  font-size: 1em;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-entry-m {
+  margin-left: 2mm;
+  white-space: nowrap;
+}
+/* 学位前置是独立的教育版式，不受商务模板、工作经历单双行和岗位位置影响。
+   同一教育模块共享三列：不同长度的学位也不会让学校与 GPA 左右漂移。 */
+.sheet[lang="en-US"].edu-degree-first .sheet-sec.is-degree-first {
+  display: grid;
+  grid-template-columns: fit-content(26%) minmax(0, 1fr) max-content;
+  column-gap: 2mm;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-sec.is-degree-first > * {
+  grid-column: 1 / -1;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first,
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-h {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-h {
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-degree {
+  grid-column: 1;
+  grid-row: 1;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-main {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-identity,
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-w {
+  display: inline;
+  margin-left: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-w {
+  font-size: 1em;
+  color: inherit;
+  text-align: left;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-entry-m {
+  grid-column: 3;
+  grid-row: 1;
+  max-width: none;
+  margin-left: 0;
+  font-size: 1em;
+  color: inherit;
+  white-space: nowrap;
+}
+.sheet[lang="en-US"].edu-degree-first .sheet-entry.is-degree-first .sheet-bullets {
+  grid-column: 2 / -1;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-bullets {
+  margin-top: var(--sh-bullets-gap, 0.45mm);
+  padding-left: 4mm;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-bullets li {
+  margin-top: var(--sh-bullet-item-gap, 0.22mm);
+}
+.sheet[lang="en-US"].lp-en-business .sheet-bullets li:not(.rl-ol):not(.rl-none)::before {
+  left: -2.9mm;
+  top: var(--sh-bullet-top, calc(0.5lh - 0.41mm));
+  width: 0.82mm;
+  height: 0.82mm;
+  background: #111;
+}
+.sheet[lang="en-US"].lp-en-business .sheet-school-tag {
+  align-self: baseline;
+  padding: 0.08em 0.52em 0.12em;
+  border-radius: 999px;
+  background: #f0f4f2;
+  color: #40584f;
+  font-size: calc(var(--sh-size) * 0.72);
+  line-height: 1.18;
+}
+
+/* ---- 行格式：编号列表 / 缩进 / 对齐 ------------------------------------------
+   类名和序号由 lib/resume-doc 的 lineProps() 出，ResumeSheet 铺到行上：
+     <li {...lineProps(e.fmt, i, "bullet", no)}>       要点
+     <p  {...lineProps(sc.looseFmt, i, "loose", no)}>  散行
+   编辑器上那排按钮的样式在 styles/editor.css，两边共用同一套类名。
+
+   序号从 data-no 读，CSS 不用 counter 自己数——序号是「第几条」，那是内容的
+   一部分，由 olNumbers() 算好了给过来，屏幕、打印、存成图片三条路才拿到同一个数。
+   屏幕上一份内容要渲染 N 页，counter 会在每一页从头数一遍。 */
+
+/* 编号：把原来那颗圆点换成序号。宽度固定，两位数不会把正文顶歪 */
+.sheet-bullets li.rl-ol::before,
+.sheet-loose p.rl-ol::before {
+  content: attr(data-no);
+  left: -4.8mm;
+  top: var(--sh-number-shift, 0px);
+  width: 4mm;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  color: #4b5563;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 不带记号的行。中英对照稿里译文跟在原文下面，不该再点一颗圆点 */
+.sheet-bullets li.rl-none::before,
+.sheet-loose p.rl-none::before {
+  content: none;
+}
+/* 条目容器本身为列表记号留了 4.5mm。一行显式切成无记号正文时，
+   它的文字要回到段落起线，不能继续与列表正文齐平。 */
+.sheet-bullets li.rl-none:not([class*="rl-in"]) {
+  margin-left: -4.5mm;
+}
+
+/* 散行本来没有记号，挂上 ul / ol 才需要腾出记号的位置 */
+.sheet-loose p.rl-ul,
+.sheet-loose p.rl-ol {
+  position: relative;
+  padding-left: 4.5mm;
+}
+.sheet-loose p.rl-ul::before {
+  content: "";
+  position: absolute;
+  left: 1.3mm;
+  top: var(--sh-bullet-top, calc(0.5lh - 0.55mm));
+  width: 1.1mm;
+  height: 1.1mm;
+  border-radius: 50%;
+  background: #6b7280;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet-loose p.rl-ol::before {
+  position: absolute;
+  left: 0;
+  width: 3.6mm;
+}
+
+/* 缩进。一级 4.5mm——正好是一个记号的宽度，缩进一级看上去就是「挂在上一条下面」 */
+.sheet-bullets li.rl-in1,
+.sheet-loose p.rl-in1 {
+  margin-left: 4.5mm;
+}
+.sheet-bullets li.rl-in2,
+.sheet-loose p.rl-in2 {
+  margin-left: 9mm;
+}
+.sheet-bullets li.rl-in3,
+.sheet-loose p.rl-in3 {
+  margin-left: 13.5mm;
+}
+.sheet-bullets li.rl-in4,
+.sheet-loose p.rl-in4 {
+  margin-left: 18mm;
+}
+/* 无记号的译文行使用缩进时，是相对上一条正文再进一级，而不是与上一条齐平。
+   没有 rl-in* 的无记号行仍由上面的 -4.5mm 回到段落起线。 */
+.sheet-bullets li.rl-none.rl-in1 { margin-left: 4.5mm; }
+.sheet-bullets li.rl-none.rl-in2 { margin-left: 9mm; }
+.sheet-bullets li.rl-none.rl-in3 { margin-left: 13.5mm; }
+.sheet-bullets li.rl-none.rl-in4 { margin-left: 18mm; }
+
+/* 对齐。带 .is-justify 的那两个选择器是为了盖过下面「整份两端对齐」那一档——
+   那一档管的是没有单独指定过对齐的行，单独指定过的以行为准。 */
+.sheet-bullets li.rl-mid,
+.sheet-loose p.rl-mid,
+.sheet.is-justify .sheet-bullets li.rl-mid,
+.sheet.is-justify .sheet-loose p.rl-mid {
+  text-align: center;
+  text-justify: auto;
+}
+.sheet-bullets li.rl-end,
+.sheet-loose p.rl-end,
+.sheet.is-justify .sheet-bullets li.rl-end,
+.sheet.is-justify .sheet-loose p.rl-end {
+  text-align: right;
+  text-justify: auto;
+}
+/* 居中和右对齐的要点，圆点跟着走没有意义——记号钉在左边，字跑到中间，
+   中间隔着一片空白。这两档一律不带记号；
+   没缩进的那些还要把列表自己的左内缩抵掉，否则「居中」是相对内缩之后的一条
+   窄栏居中，纸上看得出偏右。缩进过的行不抵——人要的就是那一格缩进。 */
+.sheet-bullets li.rl-mid::before,
+.sheet-bullets li.rl-end::before {
+  content: none;
+}
+.sheet-bullets li.rl-mid:not([class*="rl-in"]),
+.sheet-bullets li.rl-end:not([class*="rl-in"]) {
+  margin-left: -4.5mm;
+}
+
+/* 两端对齐。中文简历的右边界不齐在纸上很显眼，这一档是它家「文本对齐」那颗的对应物。
+   只作用在成段的正文（要点、散行），不碰条目头——头那一行是「名称 …… 时间」的
+   两端布局，再叫它两端对齐会把中间的字距抻开。
+   inter-ideograph 让中日韩的行内调整落在字与字之间，而不是只挤西文词间空格。 */
+.sheet.is-justify .sheet-bullets li,
+.sheet.is-justify .sheet-loose p {
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+/* 行内链接是简历内容的一部分，不做网页按钮，也不能和正文完全一样。
+   这里用一支低饱和的墨蓝把语义拉开半级，再用更浅的细下划线守住黑白打印时的
+   可辨识度。颜色足够深，正式、克制；粗体和斜体仍由正文自己的标记决定。
+   长网址允许在任意位置断行，否则一条裸链接会把 A4 的宽度顶破。 */
+.sheet-latin {
+  position: relative;
+  top: var(--sh-latin-shift, 0px);
+}
+.sheet-link {
+  color: #315e73;
+  font-weight: inherit;
+  font-style: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: #7f9ba8;
+  text-decoration-thickness: 0.65pt;
+  text-underline-offset: 1.35pt;
+  text-decoration-skip-ink: none;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet-contacts .sheet-link {
+  color: #1f404d;
+}
+a.sheet-link {
+  transition: color 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
+}
+a.sheet-link:hover {
+  color: #204b61;
+  text-decoration-color: currentColor;
+}
+a.sheet-link:focus-visible {
+  outline: 1px solid #315e73;
+  outline-offset: 1.5px;
+  border-radius: var(--r-2);
+}
+
+/* ---- 打印：只留这张纸 -----------------------------------------------------
+   打印时整个应用撤掉，只留挂在 body 上的那份稿子（.print-root，见 ResumeStudio
+   里的 portal）。屏幕上它是不显示的，屏幕上看的是页面里那份预览。同一个组件渲染
+   两次，比让打印去改整个外壳的布局简单得多，也不会互相牵连。 */
+.print-root {
+  display: none;
+}
+@media print {
+  @page {
+    /* A4 是兜底。选了 Letter 时由 ResumeStudio 现写一条 @page 覆盖它——
+       @page 的 size 只认关键字，不认 CSS 变量，所以这一条没法写成变量。 */
+    size: A4;
+    /* 页边距由 .sheet 自己的 padding 给，这里归零，否则两层边距叠起来 */
+    margin: 0;
+  }
+  #root {
+    display: none !important;
+  }
+  .print-root {
+    display: block !important;
+  }
+  .sheet-wrap {
+    width: var(--sh-w);
+    height: auto;
+  }
+  .sheet-stack {
+    width: var(--sh-w);
+    transform: none;
+  }
+  .sheet {
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    transform: none;
+    box-shadow: none;
+  }
+  /* 纸色和纹理默认不印。
+     浏览器本来就默认丢背景，但这条不能靠默认：有的 PDF 引擎、有的「打印背景图形」
+     被用户勾着，就会把整页铺一层灰底出来。所以明写成白纸、无图。
+     理由见 data/types.ts 的 printPaper：纸纹印出来是墨，不是纸；真正的纸在托盘里。 */
+  .sheet:not(.is-print-paper) {
+    background-color: #fff;
+    background-image: none;
+  }
+  /* 他自己开了「打印带上纸色纹理」时才印。那一档是给「导出 PDF 发给对方在屏幕上看」
+     用的——那份 PDF 的纸只存在于屏幕里，没有托盘里的那张纸替它出场。
+     print-color-adjust 是必须的：不写，浏览器照样把这层背景丢掉，开关就成了摆设。 */
+  .sheet.is-print-paper {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet-aim {
+    display: none;
+  }
+}
+
+/* ---- 页数 ----------------------------------------------------------------
+   这张纸上方原来横着一整条版式控件（.sheet-bar / .sheet-knob）。那一条连同
+   它的滑杆样式整块删了：版式现在只有工具条上那几个下拉一个入口，留着第二套
+   等于让同一件事有两个地方可以调，两边迟早不一致。
+   留下的只有页数——它是状态不是设置，见 ResumeStudio 工具条上那一格。 */
+.sheet-pages {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.sheet-pages.is-over {
+  color: var(--amber-text, var(--ink-2));
+  font-weight: var(--w-medium);
+}
+
+/* 不画假的分页线。每一页现在就是一张独立的纸，中间留真实纸缝。 */
+
+
+
+
+/* ---- 分页 ------------------------------------------------------------------
+   .sheet-flow 的高度和宽度就是一页的可用内容区，CSS 多栏把超出的正文向右排到下一栏。
+   一栏就是一页，所以 break-inside / break-after 在屏幕上也真的生效，不会再拿固定高度
+   的窗口去裁一份普通长正文。每张 .sheet 露出同一份分栏稿的对应栏。
+   纸内留白仍只由上面的 .sheet 那一条 padding 定义，这里不再套第二层。 */
+.sheet-clip {
+  position: relative;
+  z-index: 1;
+  width: var(--sh-content-w);
+  height: var(--sh-content-h);
+  overflow: hidden;
+}
+/* 免费简历的品牌水印属于纸面渲染层，不属于用户正文。ImageGen 位图把圆拱压纹与
+   纸张纤维控制在页边，中央正文区留白；这里不再用代码图形或额外平铺制造视觉噪声。 */
+.sheet-watermark {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet-watermark-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.55;
+}
+.sheet-watermark-status {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 6.4mm;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 5.2pt;
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: rgb(42 72 59 / 30%);
+}
+.sheet-flow {
+  width: var(--sh-content-w);
+  height: var(--sh-content-h);
+  column-width: var(--sh-content-w);
+  column-count: auto;
+  column-gap: 0;
+  column-fill: auto;
+}
+/* 自然高度量稿只给工具条算“超出多少毫米”。固定定位让它不占工作室空间；
+   关掉多栏，量到的是同宽正文加唯一一层纸张边距的真实自然高度。 */
+.sheet.sheet-measure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+}
+.sheet-measure .sheet-flow {
+  width: auto;
+  height: auto;
+  column-width: auto;
+  column-count: auto;
+  transform: none !important;
+}
+/* 页码：多于一页时才出现，右下角 */
+.sheet-pageno {
+  position: absolute;
+  right: calc(var(--sh-pad) - 2mm);
+  bottom: calc(var(--sh-pad) * 0.42);
+  font-size: 8pt;
+  color: #9aa1a8;
+  z-index: 2;
+}
+@media print {
+  /* 屏幕已经按浏览器的分栏规则分好页。打印直接逐张印这一组纸，不再走另一套分页；
+     因而屏幕几页、导出就几页，断点和页码也完全相同。 */
+  .sheet-measure {
+    display: none !important;
+  }
+  .sheet.is-page {
+    width: var(--sh-w);
+    min-width: var(--sh-w);
+    height: var(--sh-h);
+    overflow: hidden;
+    margin-top: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet.is-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

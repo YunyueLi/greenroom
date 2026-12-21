@@ -1,8 +1,9 @@
 name: Release
 
-# 打 tag（v*）即自动发布：打包 skills + 知识库 + 契约 → 创建 GitHub Release。
-# 也可在 Actions 页手动触发（workflow_dispatch），版本取自 .claude-plugin/plugin.json。
-# 本流程只发布 GitHub Release，不负责官方 hosted 部署。
+# 打 tag（v*）即自动发布：按精确清单打包开源 skills 与文档 → 创建 GitHub Release。
+# 也可在 Actions 页手动触发（workflow_dispatch），版本取自 package.json。
+# 旧版单文件控制台与本地 HTTP 运行时已经退役，不得进入 Release。
+# Pages 走 main 分支 legacy 部署、push 即更新，本流程不碰 Pages。
 
 on:
   push:
@@ -12,25 +13,18 @@ on:
 permissions:
   contents: write
 
+env:
+  NODE_VERSION: "22.21.1"
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: 校验开放层边界
-        run: |
-          for unsupported in serve.py start.sh Makefile; do
-            if [ -e "$unsupported" ]; then
-              echo "发行包不应包含本地 HTTP 运行时：$unsupported" >&2
-              exit 1
-            fi
-          done
-          if grep -REn 'localhost:8765|127\.0\.0\.1:8765|/workspace/bundle|/workspace/file' \
-            README.md README.zh-CN.md docs CLAUDE.md CONTRIBUTING.md; then
-            echo "活动文档不应引用本地 HTTP 契约" >&2
-            exit 1
-          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: 解析版本与 tag
         id: ver
@@ -39,21 +33,19 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             VER="${TAG#v}"
           else
-            VER="$(grep -m1 '"version"' .claude-plugin/plugin.json | sed -E 's/.*"version" *: *"([^"]+)".*/\1/')"
+            VER="$(grep -m1 '"version"' package.json | sed -E 's/.*"version" *: *"([^"]+)".*/\1/')"
             TAG="v${VER}"
           fi
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "发布 $TAG（版本 $VER）"
 
-      - name: 打包产物（bundle.zip）
+      - name: 打包产物（skills + 文档）
         run: |
           mkdir -p dist
-          STAGE="$(mktemp -d)"
-          mkdir -p "$STAGE/greenroom"
-          cp README.md README.zh-CN.md LICENSE "$STAGE/greenroom/"
-          cp -R skills docs knowledge examples tools .claude-plugin "$STAGE/greenroom/"
-          ( cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/greenroom-bundle.zip" greenroom )
+          # 所有源文件与 ZIP 成员都必须逐项匹配 versioned manifest；受管目录里
+          # 多一个未列名文件、嵌套目录文件、符号链接或非普通文件都会失败。
+          node scripts/package-artifact.mjs release "$GITHUB_WORKSPACE/dist/greenroom-bundle.zip"
           ls -lh dist
 
       - name: 从 CHANGELOG 提取本版说明
@@ -74,6 +66,8 @@ jobs:
         run: |
           TAG="${{ steps.ver.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # 旧 tag 重跑时也要撤下历史单文件控制台；不存在则继续。
+            gh release delete-asset "$TAG" greenroom-console.html -y 2>/dev/null || true
             gh release upload "$TAG" dist/greenroom-bundle.zip --clobber
             gh release edit "$TAG" --title "greenroom $TAG" --notes-file dist/notes.md
           else

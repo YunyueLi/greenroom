@@ -1,0 +1,37 @@
+/* Shared by ResumeSheet preview, direct PDF export and background document export. */
+@import "@fontsource-variable/noto-serif-sc";
+@import "@fontsource-variable/noto-sans-sc";
+@import "@free-fonts/lxgw-wenkai/lxgw-wenkai.css";
+@import "@free-fonts/zhuque-fangsong/zhuque-fangsong.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "charter-webfont/charter.css";
+
+@font-face {
+  font-family: "XCharter";
+  src: url("../assets/resume-fonts/xcharter/XCharter-Roman.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "XCharter";
+  src: url("../assets/resume-fonts/xcharter/XCharter-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "XCharter";
+  src: url("../assets/resume-fonts/xcharter/XCharter-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "XCharter";
+  src: url("../assets/resume-fonts/xcharter/XCharter-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}

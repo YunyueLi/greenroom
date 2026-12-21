@@ -1,0 +1,10 @@
+.intake-preview { width: min(54rem, 100%); margin: auto; padding: var(--s6) var(--s4); }
+.intake-preview h1 { margin: 0 0 var(--s3); font-size: var(--t-xl); }
+.intake-preview h2 { margin: 0 0 var(--s3); font-size: var(--t-md); }
+.intake-preview header p, .intake-preview-hint { color: var(--ink-3); line-height: var(--lh-relaxed); }
+.intake-preview-controls { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; margin: var(--s5) 0; }
+.intake-preview-controls label { display: grid; gap: var(--s2); font-size: var(--t-sm); }
+.intake-preview-records { margin-top: var(--s6); border-top: 1px solid var(--line); padding-top: var(--s4); }
+.intake-preview-records article { padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.intake-preview-records article span { margin-inline-start: var(--s3); color: var(--ink-2); }
+.intake-preview-records article p { font-size: var(--t-sm); color: var(--ink-3); white-space: pre-wrap; }

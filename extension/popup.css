@@ -1,0 +1,165 @@
+/* 弹窗样式。跟着系统的浅色深色走，配色由 tokens.generated.css 从 Web token 源生成。 */
+
+* {
+  box-sizing: border-box;
+}
+
+/* `hidden` 要压得住后面那些 display。`.link-row` 写了 display:flex，选择器权重比
+   浏览器默认的 [hidden]{display:none} 高，于是加了 hidden 也照样显示——渲染出来
+   是页脚上方多一个说不清的小点。凡是靠 hidden 收起来的元素都吃这一条。 */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  width: 300px;
+  margin: 0;
+  padding: 12px 14px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--t-xs)/var(--lh-normal) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  border-radius: var(--r-6);
+}
+.name {
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--tr-label);
+}
+.ver {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 还没授权 ---- */
+/* 它是弹窗里唯一一处「你必须先做这件事」，所以给它整块底色，跟下面那些可选动作分开 */
+.need {
+  margin-top: 11px;
+  padding: 10px 11px;
+  border-radius: var(--r-8);
+  background: var(--signal-weak);
+}
+.need-say {
+  margin: 0 0 8px;
+  color: var(--signal-text);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-normal);
+}
+.need .btn {
+  width: 100%;
+  flex: none;
+}
+/* 两颗动作按钮并排时顶端对齐，一颗换行变高不该把另一颗拉长 */
+.acts {
+  align-items: flex-start;
+}
+
+.now {
+  padding: 11px 0 12px;
+}
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-round);
+  color: var(--ink-2);
+  font-size: var(--t-2xs);
+}
+.kind.is-hit {
+  border-color: transparent;
+  background: var(--signal-weak);
+  color: var(--signal-text);
+}
+.title {
+  margin-top: 7px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--t-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acts {
+  display: flex;
+  gap: 8px;
+}
+/* 高度用 min-height，不写死。写死之后文案一旦换行就被裁在框里——半宽按钮上
+   「交由 Greenroom 读取」这种长度很容易撞上，而裁掉的那半个字比按钮变高难看得多。
+   同理给左右留内边距，让字不贴边。 */
+.btn {
+  flex: 1;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-8);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-xs);
+  line-height: var(--lh-snug);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.btn.primary {
+  border-color: transparent;
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--signal-hover);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.msg {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--r-8);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-2xs);
+}
+.msg.is-ok {
+  background: var(--signal-weak);
+  color: var(--signal-text);
+}
+
+.foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.foot p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-normal);
+}
+.foot p + p {
+  margin-top: 5px;
+}
+
+/* 双层焦点环在浅色、暗色和带底色的授权提示中都保持可见；outline 支持强制颜色模式。 */
+:where(button, a):focus-visible {
+  outline: 2px solid var(--signal-text);
+  outline-offset: 2px;
+  box-shadow: var(--ring-focus);
+}

@@ -1,0 +1,235 @@
+{
+  // greenroom cloud worker — stateless backend for the hosted web app.
+  // 部署是 owner 门禁。本文件里的 staging 在独立资源和 secret 建好前只是一份
+  // fail-closed 脚手架，不得据此执行 staging 或 production 部署。
+  // 获得对应环境的部署授权后，模型 key 只能设为 secret（不得写进 vars）：
+  //   npx wrangler secret put MODEL_API_KEY
+  // Live transcription (/api/transcribe) needs its own upstream key; without it the
+  // endpoint answers 503 and the client falls back to browser speech where the audio source allows it:
+  //   npx wrangler secret put DASHSCOPE_API_KEY
+  "name": "greenroom-cloud",
+  "main": "src/entry.js",
+  "services": [{ "binding": "AUTH_SERVICE", "service": "greenroom-auth" }],
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "triggers": {
+    "crons": ["*/15 * * * *", "23 */6 * * *"]
+  },
+  // Browser Run 同时提供公开网页读取与学信网核验；会话按请求隔离并及时关闭。
+  "browser": { "binding": "CHSI_BROWSER" },
+  // 两种岗位读取的成本不同，必须分别限流。旧的模型网页搜索每次都会产生模型费用，
+  // 继续保持较低上限；企业官方目录的一次用户搜索会拆成多家公司逐项读取，其上限要
+  // 容纳按公司分批的目录调用；客户端另按真实上游请求数和总截止时间控制执行预算。
+  // 计数停留在 Cloudflare 边缘，不写入 D1；namespace_id 不与其他 Worker 共用。
+  "ratelimits": [
+    { "name": "PAGE_READ_RATE_LIMITER", "namespace_id": "73104", "simple": { "limit": 6, "period": 60 } },
+    { "name": "JOB_SEARCH_RATE_LIMITER", "namespace_id": "73101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "JOB_DIRECTORY_RATE_LIMITER", "namespace_id": "73103", "simple": { "limit": 400, "period": 60 } }
+  ],
+  // Public, non-secret config. The model key is a secret (wrangler secret put MODEL_API_KEY).
+  // Any OpenAI-compatible endpoint works — point MODEL_API_BASE / MODEL_NAME wherever you like.
+  //
+  // 上游走 OpenRouter（2026.08.15 起）：一把 key 管所有模型，每条响应的 usage 里带
+  // cost（本次实际扣的美元数），计费按实报成本走（见 worker 的 usageCNY）。
+  // 密钥是 OpenRouter 的 sk-or-…，换 key 只动 secret，不动这个文件：
+  //   npx wrangler secret put MODEL_API_KEY
+  // 文本、生成与国内外视觉统一为 V4.1 Flash；语音转写保留独立 ASR_MODEL。
+  "vars": {
+    // ------------------------------------------------------------------------
+    // 产品形态。这一项必须显式写出来，不许由凭据的有无推断。
+    //
+    // 以前 worker 曾把缺 SUPABASE_URL 解释为宽松形态，于是不要登录、不计额度。
+    // 托管生产漏配一个 secret 就静默变成公开的模型代理，花的是我们自己的上游密钥。
+    // 现在形态由这一项说，凭据缺失是配置错误，相关能力的接口一律 503。
+    //
+    // 仅两个值：production | staging
+    //   production  正式站
+    //   staging     预发。核心依赖与 production 相同，只是资源不同：独立 Supabase、
+    //               独立 D1、独立模型 key、支付 sandbox、独立 SHARE 库、硬费用上限。
+    //               它不是「宽松版生产」——那样会得到一个 readiness 报绿而认证和模型
+    //               实际不可用的 Worker。
+    // 自动化测试使用 staging 加完整假资源；测试不是可部署的产品运行模式。
+    //
+    // 每条路依赖哪些能力、每项能力要哪些配置，见 worker/src/config/schema.js。
+    "APP_MODE": "production",
+    "AUTH_PROVIDER": "cloudflare",
+    "AUTH_BASE_URL": "https://greenroom-api.ungetsu.net",
+    // ------------------------------------------------------------------------
+    // CORS 白名单，逗号分隔的完整 origin。不接受通配。
+    //
+    // 这份名单是「特权来源」：名单里的页面可以带着用户的 access token 调这个 Worker。
+    // 所以只放真正需要调接口的来源。
+    //
+    // s.ungetsu.net 不在名单里：它是公开分享域，只读页在它自己域名下取同源资源，
+    // 不需要跨源调 API。把一个公开域放进特权名单没有收益。
+    //
+    // *.pages.dev 也不在：白名单不收通配，而预览域每个分支不同。预览站改成固定域名
+    // （preview.greenroom.ungetsu.net）并只连 staging Worker，那条 origin 进 staging
+    // 的名单，不进这一份。
+    //
+    // production 只认正式产品域。localhost、127.0.0.1、pages.dev 和动态预览域都不在
+    // 生产名单里；固定 preview.greenroom.ungetsu.net 只连接独立 staging Worker。
+    "APP_ORIGINS": "https://greenroom.ungetsu.net",
+    // 前端与 Worker 的契约版本。成对发布时的版本握手用它，见 GR-RELEASE-001。
+    "API_VERSION": "1",
+    "PAGE_READ_ENABLED": "1",
+    // ------------------------------------------------------------------------
+    // 能力开关。production 与 staging 下不写就是关，凭据残留也不算开。
+    //
+    // 开关开着而凭据缺项时：那一项能力自己的接口 503，/health/ready 报 degraded，
+    // 其余功能照常。半通的渠道比没通更糟——按钮亮着点下去付不了。
+    //
+    // 收回调与开单的依赖是分开算的：开单还要产品 id／价格 id／结算链接，
+    // 光有 API key 和 webhook secret 不算通。清单见 config/schema.js 的 CAPABILITIES。
+    //
+    // 所以是关着的）。跟线上不符就改这里，不要靠删凭据来关能力。
+    // 邀请码没有独立开关：它由下面的 INVITE_REQUIRED 一并决定。两个开关会撞——
+    // 详见 worker/src/config/schema.js 的 invite 那一项。
+    // 新销售、存量订阅 webhook、客户门户三路独立。停售只关 CHECKOUT；只要还有
+    // 存量订单/订阅，WEBHOOK 与 PORTAL 都必须保持开启，续费、退款、拒付和退订才不断。
+    // V1 requires the complete immutable catalog below. The production catalog was
+    // reconciled against Creem before enabling new checkout.
+    "PAY_CREEM_CHECKOUT_ENABLED": "1",
+    "PAY_CREEM_WEBHOOK_ENABLED": "1",
+    // 客户门户也与新销售分开——已经付过钱的人最不该被拦。
+    // 门户只要对应渠道的 API key，产品 id、价格 id、webhook secret 一概不看。
+    "PAY_CREEM_PORTAL_ENABLED": "1",
+    // 因而只关闭 CHECKOUT，不能连带关掉已接通的回调和存量订阅管理能力。
+    "TRANSCRIBE_ENABLED": "1",
+    "SHARE_ENABLED": "1",
+    // ------------------------------------------------------------------------
+    "BYOK_ENABLED": "1",
+    "MODEL_API_BASE": "https://openrouter.ai/api/v1",
+    "MODEL_NAME": "deepseek/deepseek-v4.1-flash",
+    // 视觉使用代码中相同的默认模型，避免重复 vars 占用 Free 方案的 64 项上限。
+    "MODEL_NAME_PRO": "deepseek/deepseek-v4.1-flash",
+    // 公开体验：每个已验证账号一次性 300 额度，14 天有效。不会按月续发；全站
+    // FREE_BUDGET_CNY 仍是成本熔断器。设计伙伴的 1,800/14 天由管理员接口单独发放。
+    "TRIAL_CREDITS": "300",
+    "TRIAL_DAYS": "14",
+    "FREE_GRANT_NEW": "300",
+    "FREE_GRANT_MONTH": "0",
+    // 全站模型花费封顶（人民币 / 每月）。免费额度已经归零，所以这一条现在是兜底：
+    // 万一哪天又放开了赠送，或者某个已开通账号异常消耗，它保证最坏情况仍然是每月
+    // 一笔固定支出。到顶之后免费档暂停，已付费的照常跑，余额一个都不清。
+    // 设 0 = 不封顶；正式环境不应这样配置。
+    "FREE_BUDGET_CNY": "50",
+    // 商业化 V1 的公开体验不要求邀请码；通用裂变使用独立 referral 归因与奖励。
+    "INVITE_REQUIRED": "0",
+    // ------------------------------------------------------------------------
+    // 学生优惠验证。学校名录与人工审核始终可用；学校邮箱复用现有 Resend 发信
+    // 服务，材料上传依赖账户级 R2。外部能力未开通前必须保持关闭，不能回退到
+    // “学校域名正则 + 自报毕业日期”的旧自动认证。
+    //
+    // 独立加密/HMAC 密钥只允许通过 secret 配置（至少 32 个随机字符）：
+    //   npx wrangler secret put STUDENT_VERIFICATION_SECRET
+    // Resend 中验证独立发信子域并配置 RESEND_API_KEY secret；续费提醒通过私有 AUTH_SERVICE
+    // 读取当前账号邮箱，禁止使用申请时旧快照。
+    // R2 开通后增加：
+    //   "r2_buckets": [{ "binding": "STUDENT_EVIDENCE", "bucket_name": "greenroom-student-evidence" }]
+    // 材料桶必须保持私有，并配置对象生命周期作为代码清理之外的第二道兜底。
+    "STUDENT_EMAIL_VERIFICATION_ENABLED": "1",
+    "STUDENT_EMAIL_FROM": "verification@mail.greenroom.ungetsu.net",
+    "STUDENT_EVIDENCE_ENABLED": "1",
+    "STUDENT_CHSI_AUTOMATION_ENABLED": "1",
+    // ------------------------------------------------------------------------
+    // 支付只通过 Creem 托管结账，银行卡和钱包由供应商按买家条件展示。
+    // CREEM_API_KEY、CREEM_WEBHOOK_SECRET 与 COMMERCE_SIGNING_SECRET 只放 secret。
+    // 回调：https://greenroom-api.ungetsu.net/api/pay/hook/creem
+    // 目录使用独立 USD 商品；未验证 CNY 能力前不得将人民币价格换算后开单。
+    "SITE_ORIGIN": "https://greenroom.ungetsu.net",
+    /* 实时转写上游（/api/transcribe 的中继目标）。
+       百炼自 2026 年起给每把新密钥配一个专属接入域名，密钥也换成 sk-ws- 前缀；
+       控制台在创建密钥时把两者成对给出，照抄那个 API Host 即可（只要主机名，
+       不带协议与路径）。留空则回落到通用域名 dashscope.aliyuncs.com——旧式
+       sk- 密钥用通用域名，两者都实测存在 /api-ws/v1/inference 这条路由。
+       型号和牌价显式写在 vars，避免部署环境悄悄落回旧 Paraformer。Qwen Audio 3
+       流式型号支持会话级热词和上下文，能识别简历里的公司名、产品名与技术名；
+       Paraformer 不支持这两个实时增强字段。
+       计量上的已知偏差：免费额度期内的用量也会按牌价记进月度封顶，即把成本记高，
+       方向偏保守，不影响对用户的计价。 */
+    "ASR_HOST": "ws-snx8yzbo4dc3l40x.cn-beijing.maas.aliyuncs.com",
+    "ASR_MODEL": "qwen-audio-3.0-asr-flash-streaming",
+    "ASR_CNY_PER_SEC": "0.00033",
+    // Creem 的「Greenroom」店（creem.io/greenroom，和 Telos 那个店分开：结算页和
+    // 收据上出现的是店名，Greenroom 的买家不该看到别的产品名；两个店的 webhook 与
+    // 密钥也因此互不相干）。产品 id 不是机密，它出现在结算链接里。
+    // V1 新销售目录。键必须覆盖 catalog.js 的全部 PAID_SKUS；在外部产品创建完成前
+    // 保持空对象并关闭 CHECKOUT，不能把旧价格产品冒充成 V1。
+    "CREEM_CATALOG_JSON": "{\"byok_lifetime\":\"prod_2y9KgLRfIbH14lYAlZhnwz\",\"month\":\"prod_2kFHPq8fZ7lhE2HrJBX1fV\",\"month_student\":\"prod_5uSGKsQiAA3vtnX4mkjjCO\",\"annual\":\"prod_4KKcd5CfHKglHG8MQBwPry\",\"annual_student\":\"prod_7bI3aH05DSIcBL9CA31Sc9\",\"pass\":\"prod_lV8egBblnZuwxm6QIcMBu\",\"pass_student\":\"prod_4LkWapwH7pJSQQ5s4Pkbux\",\"topup_1k\":\"prod_3EaVWS7HrOhTnuvoqJwjho\",\"topup_3k\":\"prod_4YTs1bATeFLh79hKLPhTum\",\"topup_5k\":\"prod_KqSo567MHg4ApqNwAv0g1\",\"refill_300\":\"prod_4evqdsAWwi1MHkqKigtuti\",\"pass_upgrade\":\"prod_MOoWymIsF8PKxAhYvf0Vn\",\"pass_upgrade_student\":\"prod_4SKXEIWBi4aVv7fRXpBitO\"}",
+    // V0 产品只用于履约既有订单/订阅，不再展示或开新结算。
+    "CREEM_LEGACY_CATALOG_JSON": "{\"legacy_topup_v0\":\"prod_5NKbxSGrmDb8HcL8Tu77uJ\",\"legacy_pass_v0\":\"prod_2z6oXXwQyYGL8atSJ5IW1b\",\"legacy_month_v0\":\"prod_5ELK3yQnGPRcRMZ8EDtq0F\"}",
+    // 走 Creem 的沙箱（test-api.creem.io）还是正式接口。
+    // 当前目录为正式产品，生产保持 0；沙盒必须使用独立测试产品目录。
+    "CREEM_TEST": "0",
+    // 简历只读分享的短链挂在哪个域名下。二维码要好扫，链接就得短——
+    // https://s.ungetsu.net/xxxxxxxx 正好三十个字符，落在二维码版本 3（29×29）。
+    // 换成 API 那个长域名要四十四个字符，得用版本 4，格子更细、反光就容易扫不中。
+    // 不设这一项时短链使用请求自己的域名。
+    "SHARE_HOST": "s.ungetsu.net"
+  },
+  // staging 的来源边界先钉死，资源边界后补。env 下的 vars 与 D1 均不继承 production：
+  // 这里故意不填 Supabase、模型 key、DB/SHARE 绑定和支付凭据，因此即使有人误用
+  // `--env staging`，核心能力也只会 503，不会落到 production 资源。待独立 staging
+  // 资源建好、验收并取得 owner 部署授权后，再逐项补齐环境专属配置。
+  "env": {
+    "staging": {
+      "name": "greenroom-cloud-staging",
+      // 显式盖掉可继承项，防止 `--env staging` 抢走 production 的两个自定义域名。
+      "routes": [],
+      // 独立 staging D1 尚未创建；空清单会让计费与分享能力明确失败关闭。
+      "d1_databases": [],
+      "ratelimits": [
+        { "name": "JOB_SEARCH_RATE_LIMITER", "namespace_id": "73102", "simple": { "limit": 50, "period": 60 } },
+        { "name": "JOB_DIRECTORY_RATE_LIMITER", "namespace_id": "73105", "simple": { "limit": 400, "period": 60 } }
+      ],
+      "vars": {
+        "APP_MODE": "staging",
+        "AUTH_PROVIDER": "cloudflare",
+        "AUTH_BASE_URL": "https://greenroom-api-staging.ungetsu.net",
+        "APP_ORIGINS": "https://preview.greenroom.ungetsu.net,http://localhost:5347,http://127.0.0.1:5347",
+        "API_VERSION": "1",
+        "PAY_CREEM_CHECKOUT_ENABLED": "0",
+        "PAY_CREEM_WEBHOOK_ENABLED": "0",
+        "PAY_CREEM_PORTAL_ENABLED": "0",
+        "TRANSCRIBE_ENABLED": "0",
+        "SHARE_ENABLED": "0",
+        "BYOK_ENABLED": "0",
+        "MODEL_API_BASE": "https://openrouter.ai/api/v1",
+        "MODEL_NAME": "deepseek/deepseek-v4.1-flash",
+        "MODEL_NAME_PRO": "deepseek/deepseek-v4.1-flash",
+        "TRIAL_CREDITS": "300",
+        "TRIAL_DAYS": "14",
+        "FREE_GRANT_NEW": "300",
+        "FREE_GRANT_MONTH": "0",
+        "FREE_BUDGET_CNY": "5",
+        "INVITE_REQUIRED": "0",
+        "STUDENT_CHSI_AUTOMATION_ENABLED": "0",
+        "SITE_ORIGIN": "https://preview.greenroom.ungetsu.net"
+      }
+    }
+  },
+  // Metering store (Cloudflare D1). 登录与计费由托管产品边界强制执行；缺失
+  // SUPABASE_URL 或 DB 都是配置错误，不存在免登录或免计量回退。
+  // SHARE 单独保存短期简历分享：分享存的是几百 KB 一份、七天作废、到期成批删除的
+  // 用户材料，它的清理动作不应与不能丢失的额度账本共用一次误操作的后果。
+  // 岗位搜索不使用 D1：查询时实时发现，结果只在边缘短暂缓存。
+  "d1_databases": [
+    { "binding": "DB", "database_name": "greenroom-meter", "database_id": "708d0940-ba88-49eb-834b-b68759eab533" },
+    { "binding": "SHARE", "database_name": "greenroom-share", "database_id": "f2b26809-03cf-4c67-b8bc-7a5948ec54ba" }
+  ],
+  // 学生证明材料只经 Worker 写入和读取，R2 桶不开放公共访问。应用代码会在审核
+  // 后 7 天、最迟 30 天删除原件；桶级生命周期另作失效清理的第二道兜底。
+  "r2_buckets": [
+    { "binding": "STUDENT_EVIDENCE", "bucket_name": "greenroom-student-evidence" }
+  ],
+  // production 使用正式 API 与分享域。staging 不继承这组 routes；它的独立 API 域、
+  // D1、Supabase 与 secret 要在 staging 资源任务中一并建立，不能复用 production。
+  // 第二个域名只为简历分享的短链存在：链接短一截，二维码就少一档密度，隔着屏幕反光
+  // 也扫得中。同一个 worker、同几条路由，只是名字短——见 SHARE_HOST 那条注释。
+  "routes": [
+    { "pattern": "greenroom-api.ungetsu.net", "custom_domain": true },
+    { "pattern": "s.ungetsu.net", "custom_domain": true }
+  ]
+}

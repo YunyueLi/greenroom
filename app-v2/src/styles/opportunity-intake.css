@@ -1,0 +1,43 @@
+.intake-dialog .intake-review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.intake-dialog .intake-image-preview { margin: 0; min-width: 0; }
+.intake-dialog .intake-image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 32vh;
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: var(--r-8);
+}
+.intake-dialog .intake-image-preview figcaption {
+  margin-top: var(--s2);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.intake-dialog .intake-image-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s4);
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-8);
+}
+.intake-dialog .intake-duplicate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--surface-2);
+  border-radius: var(--r-8);
+}
+.intake-dialog .intake-duplicate p { margin: 0; flex: 1 1 16em; font-size: var(--t-sm); }
+.intake-dialog input[type="file"] { max-width: 100%; white-space: normal; }

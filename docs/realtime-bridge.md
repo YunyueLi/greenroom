@@ -1,48 +1,36 @@
-# 工作台文件对接（workspace bridge）
+# 实时助手的受控数据边界
 
-Greenroom 工作台是一组可迁移的 Markdown 文件，格式见 `docs/workspace-spec.md`。阅读器、检索工具或个人脚本可以在使用者明确选择目录后直接读取同一份材料。本文只说明文件读取、岗位切换和权限边界；它不是 Greenroom 产品后端或本地部署说明。
+Greenroom 的实时助手通过官方托管或按同一规范自部署的 Web 与浏览器扩展组件运行，所有模型与转写请求均经 API Worker 鉴权与计量。
 
-## 程序直接读取文件
+## 上下文契约
 
-下面的 Python 示例从调用者显式传入的工作台路径读取材料：
+实时助手只使用用户已经准备并明确选择的材料：
 
-```python
-from pathlib import Path
+1. 当前机会的 `script.md` 作为主要取材库；
+2. `intel.md` 作为可选岗位背景；
+3. 最近有限轮对话作为短期上下文；
+4. 用户未提供的数字、职级、时间和项目细节不得补写。
 
-def read_job(workspace: Path, slug: str) -> dict:
-    root = workspace.expanduser().resolve(strict=True)
-    base = (root / "jobs" / slug).resolve(strict=True)
-    if root not in base.parents:
-        raise ValueError("job path escapes the selected workspace")
+提示词原文只存在于服务端注册表 `prompts/tasks.json`，浏览器、扩展、桌面包与公开发布包
+都不得包含副本。岗位切换必须重新按账号与机会标识取数，不能依赖客户端提交任意文件路径。
 
-    def selected_file(name: str, *, required: bool = True) -> Path | None:
-        path = base / name
-        if not path.exists() and not required:
-            return None
-        resolved = path.resolve(strict=True)
-        if base != resolved and base not in resolved.parents:
-            raise ValueError("file path escapes the selected job")
-        return resolved
+## 受信数据路径
 
-    script = selected_file("script.md")
-    intel = selected_file("intel.md", required=False)
-    return {
-        "script": script.read_text(encoding="utf-8"),
-        "intel": intel.read_text(encoding="utf-8") if intel else "",
-    }
-```
+- Web 客户端通过已配置的 API Worker 地址与 Cloudflare 认证会话访问；所有模型与转写入口均先做 Origin、身份、请求体、额度预留与费用上限检查。
+- 浏览器扩展仅接受配置的合法产品 Origin、同一扩展 ID 与顶层标签页消息；执行申请动作时服务器与扩展分别校验风险，密码、验证码、同意授权、敏感身份字段与最终提交均留给用户操作。
 
-`intel.md` 是可选文件，读之前先判断存在。岗位切换就是更换 `slug` 后重新读取，不需要在工具里硬编码任何一套材料。逐字稿解析规则见 `docs/workspace-spec.md` 的 `script.md` 契约。
+## 转写与生成
 
-浏览器应用不能静默读取本机目录。应让使用者通过文件选择、目录选择或拖放主动授权；如果浏览器保存了目录句柄，也应显示授权状态并提供断开入口。不要探测 `localhost`、回环端口或其他本地服务。
+转写 WebSocket 在建立上游连接前验证固定 Origin 与 JWT，并先预留短时额度；长连接按分钟
+继续预留，失败或未使用部分必须释放。模型生成同样先预留、后结算，客户端声明的计价动作
+不作为扣费依据。
 
-## 安全与隐私边界
+客户端可以显示流式转写、起手句、要点与口径提醒，但不得宣称窗口能在系统级投屏中隐藏。
+高风险场景应使用第二台设备，并由用户自行判断是否符合面试规则。
 
-- 只读取使用者明确选择的目录和完成当前任务所需的文件。
-- 对任何相对路径做根目录约束，拒绝 `..`、符号链接绕过和其他越界访问。
-- 未经明确说明和同意，不把简历、岗位材料或面试记录上传到第三方。
-- 本仓库不提供 Greenroom 本地 HTTP 运行时；需要账号、同步、托管模型、额度或支付的能力均属于官方托管产品。
+## 发布验收
 
-## 立场
-
-工作台里每个数字都应在逐字稿里写明口径和出处，因此按契约读取的工具可以把用词限定在使用者本人核过的材料里。Greenroom 的主张是赛前把准备做透，剩下的判断留给使用者自己。
+- 未登录、错误 Origin、额度存储故障与上游故障都必须失败关闭。
+- 恶意网页不能读取工作区、操纵扩展或接入桌面桥。
+- 每一次模型/转写请求的预留、结算、释放总和守恒，余额不得为负。
+- 服务端与前端按同一 `API_VERSION` 发布，并在独立预发资源完成真实链路验收。

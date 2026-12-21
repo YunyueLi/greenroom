@@ -1,0 +1,277 @@
+/* ============================================================================
+   代填申请表那个对话框
+   ----------------------------------------------------------------------------
+   这一屏的主体是一张清单：一格一行，左边是这张表上的问题，右边是我们填进去的值。
+   所以按清单排，不按卡片排——十几行卡片是十几个框，读起来比读表还累。
+
+   一行里最重的是「值」，不是「问题」。他扫这一屏是在核对填得对不对，
+   问题他在原页面上已经见过了。
+   ============================================================================ */
+
+/* 靠右下角停着的一块面板，不是居中的模态弹窗。
+   ----------------------------------------------------------------------------
+   代填要跑几十秒，中途还可能撞上人机验证、要他自己去处理。原来这一屏是模态的：
+   一开就把整个应用盖住，这段时间他连去看一眼简历都做不到；而关掉它的代价是这次
+   代填直接作废。停在角上之后，背后照常用，收起来活动也照跑。
+   居中那套定位来自 .dlg，这里整组覆盖掉，连同它的入场动画。 */
+.dlg-apply {
+  top: auto;
+  left: auto;
+  right: var(--s4);
+  bottom: var(--s4);
+  transform: none;
+  width: min(560px, calc(100vw - 2 * var(--s4)));
+  max-height: min(78vh, 820px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  animation: ap-dock-in 200ms var(--ease-out);
+}
+@keyframes ap-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+/* 助手栏开着时右缘让开它，两块不叠在一起 */
+.shell:has(.aip:not([hidden])) .dlg-apply {
+  right: calc(var(--aip-w, 0px) + var(--s4));
+}
+.ap-body { display: grid; gap: var(--s3); align-content: start; overflow-y: auto; }
+
+.ap-state {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.ap-state.is-work { color: var(--signal-text); background: var(--signal-weak); }
+.ap-state.is-wait { color: var(--amber-text); background: var(--amber-weak); }
+.ap-state.is-bad { color: var(--red-text); background: var(--red-weak); }
+.ap-state.is-done { color: var(--signal-text); background: var(--signal-weak); }
+
+.ap-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.ap-steps li {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-4);
+  font-size: var(--t-2xs);
+  white-space: nowrap;
+}
+.ap-steps li > span {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.ap-steps li.is-now { color: var(--ink); font-weight: var(--w-medium); }
+.ap-steps li.is-now > span { border-color: var(--signal); color: var(--signal-text); background: var(--signal-weak); }
+.ap-steps li.is-done { color: var(--ink-3); }
+.ap-steps li.is-done > span { border-color: var(--signal); color: var(--surface); background: var(--signal); }
+
+.ap-grant-note {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-3);
+}
+.ap-grant-note.is-bad { color: var(--amber-text); }
+
+@container (max-width: 560px) {
+  .ap-steps { grid-template-columns: 1fr; }
+  .ap-steps li:not(.is-now) { display: none; }
+}
+
+.ap-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+/* 卡住那一条。琥珀色不是装饰：它确实需要他做点什么才能继续 */
+.ap-block {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 11px var(--s3);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--r-10);
+  background: var(--amber-weak);
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--amber-text);
+}
+
+/* 登录/人机验证不是错误卡，而是一段可恢复的人工接管。域名单独露出，避免用户在
+   高压流程里把 Greenroom 与第三方招聘站的凭据边界混在一起。 */
+.ap-user-step {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+}
+.ap-user-step-main {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+}
+.ap-user-step-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-8);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+}
+.ap-user-step-copy { min-width: 0; }
+.ap-user-step-copy h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+.ap-site-host {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: var(--s2);
+  color: var(--ink-3);
+  background: transparent;
+  font-size: var(--t-xs);
+  overflow-wrap: anywhere;
+}
+.ap-user-step-copy p,
+.ap-user-step-status {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+  text-wrap: pretty;
+}
+.ap-user-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding-inline-start: calc(32px + var(--s3));
+}
+.ap-user-step-status {
+  padding-inline-start: calc(32px + var(--s3));
+  color: var(--signal-text);
+}
+.ap-user-step-status.is-timeout { color: var(--amber-text); }
+
+.ap-count { display: flex; align-items: center; gap: var(--s3); font-size: var(--t-sm); }
+
+.ap-cells {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  overflow: hidden;
+}
+.ap-cell {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: var(--s3);
+  padding: 10px var(--s3);
+  background: var(--surface);
+  font-size: var(--t-sm);
+}
+@container (max-width: 560px) { .ap-cell { grid-template-columns: 1fr; gap: var(--s1); } }
+@container (max-width: 560px) {
+  .ap-user-step-actions,
+  .ap-user-step-status { padding-inline-start: 0; }
+  .ap-user-step-actions > * { flex: 1 1 100%; }
+}
+/* 没填上的那几行要一眼挑得出来：他要处理的就是这几行 */
+.ap-cell.is-failed, .ap-cell.is-skipped { background: var(--amber-weak); }
+
+.ap-cell-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); }
+.ap-cell-label { color: var(--ink-2); }
+.ap-cell-req { font-size: var(--t-xs); color: var(--amber-text); }
+.ap-cell-v { min-width: 0; display: grid; gap: 3px; }
+.ap-cell-val { color: var(--ink); overflow-wrap: anywhere; }
+
+/* 改一格的入口不做成按钮：一行一个按钮，十五行就是十五颗按钮抢注意力 */
+.ap-fix {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.ap-fix:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.ap-edit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.ap-in, .ap-sel { flex: 1 1 12rem; min-width: 0; font-size: var(--t-sm); }
+
+.ap-why { margin: 0; font-size: var(--t-xs); line-height: var(--lh-relaxed); color: var(--ink-3); }
+.ap-bad { margin: 0; font-size: var(--t-xs); line-height: var(--lh-relaxed); color: var(--amber-text); }
+
+.ap-atts { display: flex; flex-wrap: wrap; gap: var(--s2); font-size: var(--t-xs); color: var(--ink-3); }
+.ap-att { display: inline-flex; align-items: center; gap: 5px; }
+.ap-att.is-ok { color: var(--signal-text); }
+
+/* 底栏左边那句话是这个功能的立场，不是提示：最后一下由他按。
+   所以它常驻，不随状态出现或消失。 */
+.ap-foot { display: flex; align-items: center; gap: var(--s3); }
+.ap-note { flex: 1; min-width: 0; font-size: var(--t-xs); line-height: var(--lh-relaxed); color: var(--ink-3); }
+
+/* 交接之后那一问：投了没有。
+   ----------------------------------------------------------------------------
+   「已投递」这三个字必须有出处。摆在格子清单前面，因为这一刻他要做的只有这一件事。 */
+.ap-handed {
+  padding: var(--s4);
+  background: var(--surface-2);
+  border-radius: var(--r-10);
+}
+/* 页面自己报了提交成功时用主色的浅底，和「还等你回话」区分开。
+   不新起颜色 token，用已有的那支。 */
+.ap-handed.is-sent {
+  background: var(--signal-weak);
+}
+.ap-handed-h {
+  margin: 0 0 4px;
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.ap-handed-sub {
+  margin: 0 0 var(--s3);
+  color: var(--ink-2);
+}
+.ap-handed-acts {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}

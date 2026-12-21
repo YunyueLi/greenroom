@@ -1,0 +1,21 @@
+# Rewrite "/" to pre-rendered /home so index.html stays a minimal SPA shell
+# for /app/* routes without flashing landing-page HTML.
+# Target must omit ".html" to avoid Cloudflare Pages canonical 308 redirects.
+/ /home 200
+
+# Unified admin console redirects
+/admin.html /admin/costs 301
+/admin/commercialization /admin 301
+
+# Legacy public shorthand redirects
+/overview /app 301
+/account /app 301
+/setup /app 301
+/resume /app/studio 301
+/materials /app/studio 301
+/stories /app/stories 301
+/roles /app/atlas 301
+/live /app/live 301
+/mock /app/mock 301
+/method / 301
+/jobs/* /app/pipeline 301

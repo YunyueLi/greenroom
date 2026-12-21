@@ -1,0 +1,4026 @@
+/* ============================================================================
+   App shell — left rail, topbar, right rail, composer, command palette
+   ============================================================================ */
+
+/* Brand — mirrors the deployed V1 treatment (greenroom.ungetsu.net .brand-mark /
+   .brand-wordmark): door tile with soft drop shadow + inset hairline, radius
+   8px@30 ≈ 27.5%, wordmark ~4× the mark width, nudged 1px down to sit on the
+   mark's optical baseline. The wordmark PNG is black-on-transparent, so V2
+   (which unlike V1 has a dark theme) applies it as a mask tinted var(--ink). */
+.gr-mark {
+  display: block;
+  border-radius: 27.5%;
+  box-shadow:
+    0 8px 18px rgba(11, 42, 29, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+  user-select: none;
+}
+
+/* 门会开。
+   ---------------------------------------------------------------------------
+   一枚会动的标：门朝里开一点，那道暖光顺势亮起来。落地页顶栏（鼠标移上去开门）和
+   工作台左栏（这一栏收起 / 展开时摆一下）用的是同一套机制，所以机制写在这里一份，
+   两边各自只写「什么时候开」——落地页在 landing.css 的 .lp-mark 那一段，
+   左栏在下面 .rail-brand 那一段。
+
+   门是 SVG 里的一组路径（brand/icon-square.svg 的 .gr-door），所以标必须内联
+   （components/Brand.tsx 的 GreenroomDoor），当 <img> 用样式够不到里面。绕左边门轴
+   scaleX，不用 rotateY：SVG 里做 3D 要另铺 perspective，而按门轴收窄出来的就是门扇的
+   透视缩短，一样是开门，代价小得多。门轴 x=548 是门扇左边缘在 1024 画布里的位置，
+   y 取门高的中点 492。 */
+.gr-door-mark {
+  overflow: hidden; /* 门开出去的那一点不越过圆角 */
+}
+.gr-door-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gr-door-mark .gr-door {
+  transform-box: view-box;
+  transform-origin: 548px 492px;
+  transition: transform 420ms var(--ease);
+}
+.gr-door-mark .gr-light {
+  transition: opacity 420ms var(--ease);
+}
+
+.wordmark {
+  /* block, not inline-block: as an inline it would ride the parent line box's
+     BASELINE (rail-fade is a plain span), floating ~4px high next to the mark. */
+  display: block;
+  width: 104px; /* V1 in-app ratio: wordmark ≈ 4× mark size (26px here) */
+  aspect-ratio: 1920 / 332; /* wordmark-ai.png intrinsic */
+  /* Optical centering: the glyph band (x-height 36→baseline 238 of 332) sits
+     ~8.7% above canvas centre because of the g's swash descender — at 18px
+     render height that is ≈1.5px. Measured from the PNG's ink rows. */
+  transform: translateY(1.5px);
+  background: var(--ink);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: left center;
+  mask-position: left center;
+}
+
+.shell {
+  position: relative; /* anchors the absolutely-positioned column resize seams */
+  display: flex;
+  /* 全局 body 服务落地页和长文；工作台 chrome 单独收紧，避免每个 12–14px 标签
+     都继承中文正文的 1.8 行高。阅读区会在自己的规则里重新打开 --lh-cjk。 */
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+  /* 100dvh tracks the *visible* viewport as mobile browser chrome collapses, so
+     the shell (and its pinned bottom tabs) always fills exactly what's on screen.
+     100vh is the fallback for the ~5% of engines without dynamic units. */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ---- Left rail ------------------------------------------------------------- */
+/* Collapsible: 232px expanded ⇄ 56px icon rail. The geometry is INVARIANT
+   across states — row height, vertical rhythm, and the icon centre-line
+   (28px from the rail edge) never move; only width + label visibility change.
+   This is the shadcn/ChatGPT/VS Code rule: collapsing must not reflow the nav.
+   Marks/avatars (bigger than a nav glyph) centre on that line via .rail-slot;
+   nav glyphs centre via symmetric padding. Labels are clipped by the item's
+   own overflow (no width animation → no shadcn #6302 flicker) and fade out. */
+.rail {
+  flex: none;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s3) 10px;
+  border-right: 1px solid var(--line);
+  /* 照 ChatGPT：侧栏和页面是同一个表面，只有一条发丝线分开。原来给侧栏压暗一档，
+     一进来就是「左边一条灰带」，那是后台面板的长相。 */
+  background: var(--bg);
+  overflow: hidden;
+  transition: width var(--dur-3) var(--ease);
+}
+.rail.is-compact {
+  width: var(--rail-w-compact);
+}
+.rail.is-tablet {
+  width: var(--rail-w-compact);
+}
+/* 收起之后图标必须落在栏的中心线上。
+   原来导航项收起了还留着 0/12 的左右内边距，图标被推到中心线右边 3px——
+   一列七个图标整齐地偏在一侧，比单独一个偏更显眼。
+
+   做法是把图标槽撑到栏的内容宽（56 减 1px 右边线再减左右各 10 的内边距 = 35），
+   图标在自己的槽里居中，标签照旧排在它后面、由 .nav-item 的 overflow 裁掉。
+   不用 justify-content 居中：标签在收起态只是透明，宽度还在流里，居中会被它拽偏
+   9px（试过，反而偏得更多）。 */
+.rail.is-compact .nav-item {
+  padding: 0;
+}
+.rail.is-compact .nav-ico {
+  width: calc(var(--rail-w-compact) - 1px - 20px);
+}
+
+/* Icon centre-line = rail padding (10) + half a 36 slot = 28px from the edge.
+   A .rail-slot holds anything larger than a nav glyph on that exact axis. */
+.rail-slot {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+/* Brand row: fixed height + margin so the nav below starts at the same y in
+   both states (this was the biggest source of the collapse "jump"). */
+.rail-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  height: var(--topbar-h);
+  margin-top: calc(-1 * var(--s3));
+  margin-bottom: var(--s2);
+}
+.rail-brand .rail-fade { flex: 1; min-width: 0; }
+.rail-brand .wordmark { width: 100%; max-width: 104px; }
+.rail-search.iconbtn, .rail-toggle.iconbtn { flex: none; width: 32px; height: 32px; }
+.mnav-brand { flex: 1; }
+.rail-brand {
+  display: flex;
+  align-items: center;
+  /* mark sits in a 36px slot (5px slack right of the 26px glyph); this small
+     gap + that slack + the wordmark's ~2px baked-in left pad reads as ~9px —
+     a tight, intentional lockup. 9px here read as a loose ~16px visual gap. */
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.rail-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.rail-toggle:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* 收起时 logo 那一格兼任展开钮（照 ChatGPT）。一度在它下面另加过一枚展开钮，
+   撤掉了：收起时这一栏只有一列图标，顶上摆两个都是「面板」意味的东西，
+   人分不清该点哪个。回首页在展开态由 logo 承担。 */
+.rail-brand-btn {
+  flex: none;
+  border-radius: var(--r-10);
+  transition: background var(--dur-1) var(--ease);
+}
+.rail-brand-btn:hover {
+  background: var(--surface-2);
+}
+
+/* 门只在侧栏真正收起或展开时摆一次。常规悬停只使用背景与前景色反馈，避免把品牌
+   动效散落到每一次导航经过；200ms 足以表达状态变化，也不会拖慢高频操作。 */
+.rail.is-swing .gr-door {
+  animation: gr-door-swing var(--dur-2) var(--ease-out);
+}
+/* 光不用另外调：门一让开，本来被挡住的那块光就露出来了，亮的是面积 */
+@keyframes gr-door-swing {
+  0% {
+    transform: scaleX(1);
+  }
+  42% {
+    transform: scaleX(0.5);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* 这一档下门不动：开合本来是他自己点出来的，界面照旧换，只是不做位移 */
+@media (prefers-reduced-motion: reduce) {
+  .rail.is-swing .gr-door {
+    animation: none;
+  }
+}
+
+/* Textual bits fade in compact; width is clipped by the parent's overflow so
+   nothing reflows or wraps mid-transition. */
+.rail-fade {
+  min-width: 0;
+  white-space: nowrap;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.rail.is-compact .rail-fade {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Tablet navigation never expands in place, so keeping invisible labels in the
+   flex row only creates clipped, scrollable geometry. Remove those visual nodes
+   entirely; each control keeps its explicit aria-label and its hover/focus hint. */
+.rail.is-tablet .rail-fade {
+  display: none;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* 几何照 Cloudflare 的左栏量出来的：34 高、圆角 8、内边距 0/12、13px/500。
+   所有一级入口使用同一节奏，避免侧栏被人为切成数段。 */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-8);
+  overflow: hidden;
+  text-align: left; /* <button> nav items (e.g. automations) default to center; force left to match the <a> items */
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+/* 18px glyph in symmetric 9px padding → centre-line 28px, identical in compact
+   (where the item shrinks to the 36px icon square). */
+.nav-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease);
+}
+.nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.nav-item:hover .nav-ico {
+  color: var(--ink-2);
+}
+
+/* 图标动效只服务于鼠标悬停：每个图标用自己的动作表达含义，短促地完成一次并回到
+   静止态。触屏不播放，减弱动态模式也完全关闭。 */
+@media (hover: hover) and (pointer: fine) {
+  .rail .nav-item .nav-ico svg,
+  .rail .nav-item .nav-ico svg > * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .rail .nav-item[data-nav-key="nav_command"]:hover .nav-ico svg {
+    animation: nav-message-lift 320ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_pipeline"]:hover .nav-ico svg > path:nth-of-type(1) {
+    animation: nav-column-left 300ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_pipeline"]:hover .nav-ico svg > path:nth-of-type(2) {
+    animation: nav-column-right 300ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_discover"]:hover .nav-ico svg {
+    animation: nav-telescope-aim 360ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_atlas"]:hover .nav-ico svg > path {
+    animation: nav-compass-turn 380ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_studio"]:hover .nav-ico svg {
+    animation: nav-pen-write 340ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_story"]:hover .nav-ico svg {
+    animation: nav-library-settle 340ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_mock"]:hover .nav-ico svg {
+    animation: nav-mask-bow 360ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_live"]:hover .nav-ico svg > path {
+    animation: nav-audio-pulse 360ms var(--ease-out);
+  }
+  .rail .nav-item[data-nav-key="nav_live"]:hover .nav-ico svg > path:nth-of-type(2n) {
+    animation-delay: 36ms;
+  }
+}
+
+@keyframes nav-message-lift {
+  0%, 100% { transform: none; }
+  48% { transform: translateY(-1.5px) scale(1.06); }
+}
+@keyframes nav-column-left {
+  0%, 100% { transform: none; }
+  52% { transform: translateX(-1.2px); }
+}
+@keyframes nav-column-right {
+  0%, 100% { transform: none; }
+  52% { transform: translateX(1.2px); }
+}
+@keyframes nav-telescope-aim {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(-1px) rotate(-5deg); }
+  72% { transform: rotate(1.5deg); }
+}
+@keyframes nav-compass-turn {
+  0%, 100% { transform: none; }
+  45% { transform: rotate(18deg) scale(1.04); }
+  72% { transform: rotate(-4deg); }
+}
+@keyframes nav-pen-write {
+  0%, 100% { transform: none; }
+  38% { transform: translate(1.5px, -1.5px) rotate(-3deg); }
+  70% { transform: translate(-0.5px, 0.5px); }
+}
+@keyframes nav-library-settle {
+  0%, 100% { transform: none; }
+  42% { transform: translateY(-1px) skewX(-3deg); }
+  72% { transform: translateY(0.4px) skewX(1deg); }
+}
+@keyframes nav-mask-bow {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(1px) rotate(4deg); }
+  72% { transform: rotate(-1.5deg); }
+}
+@keyframes nav-audio-pulse {
+  0%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.62); }
+  72% { transform: scaleY(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail .nav-item .nav-ico svg,
+  .rail .nav-item .nav-ico svg > * {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+/* 照 ChatGPT：选中的导航项是一块浅灰填充，不描边也不垫影 */
+.nav-item.is-active {
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: none;
+}
+.nav-item.is-active .nav-ico {
+  color: var(--signal-text);
+}
+.nav-label {
+  flex: 1;
+}
+.nav-live-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-weak);
+}
+/* Compact: item keeps its height + centre-line, shrinks to the icon square.
+   Only the badge/label vanish; the live dot pins to the corner. */
+.rail.is-compact .nav-count {
+  display: none;
+}
+.rail.is-compact .nav-live-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  box-shadow: 0 0 0 2px var(--bg-tint);
+}
+.rail.is-compact .nav-item.is-active .nav-live-dot {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.nav-count {
+  flex: none;
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+/* Navigation may scroll on short windows; account controls keep their own row. */
+.rail-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.rail-body > .rail-nav { flex: none; }
+.rail-top, .rail-foot { flex: none; }
+
+.rail-foot {
+  display: grid;
+  gap: var(--s2);
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.langtoggle {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-2);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.langtoggle button {
+  min-width: 30px;
+  min-height: 22px;
+  padding-inline: 4px;
+  font-size: var(--t-2xs);
+  font-weight: var(--w-semibold);
+  color: var(--ink-3);
+  border-radius: var(--r-4);
+  transition: all var(--dur-1) var(--ease);
+}
+.langtoggle button.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+.langtoggle button:not(.is-on):hover {
+  color: var(--ink-2);
+}
+
+/* 名字和导航项的文字必须在同一条竖线上：导航项是 9px 内边距 + 18px 图标 + 9px 间距，
+   文字从 36px 起。这一行的头像装在 36px 的对齐槽里（槽宽就是那条线），所以间距要给 0，
+   名字才落在 36px。原来这里还叠了 9px 间距，名字被推到 45px——既比导航文字靠右，
+   头像到名字之间也空出 14px，看着就是脱开的两块。 */
+.rail-profile {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-10);
+  overflow: hidden;
+  text-align: left;
+  transition: background var(--dur-1) var(--ease);
+}
+.rail-profile:hover {
+  background: var(--surface-2);
+}
+
+.rail-profile-n {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+
+/* ---- Shell right ----------------------------------------------------------- */
+/* 左栏以东的一整列：顶栏 + （内容列 | 右栏）。顶栏因此在每个屏幕上等宽同位。 */
+.shell-east {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shell-east-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.shell-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Topbar ---------------------------------------------------------------- */
+.topbar {
+  position: relative;
+  z-index: var(--z-rail);
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--s4);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar {
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Equal outer clearance keeps the chat title centred independently of controls. */
+.topbar-chat-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  width: min(60%, calc(100% - 128px));
+  min-width: 0;
+  pointer-events: none;
+}
+.topbar-chat-title .aip-title { max-width: 100%; pointer-events: auto; }
+/* Conversation content owns the whole canvas; only a soft edge sits above its scroll. */
+.shell-east.is-assistant { position: relative; --chat-header-height: 0px; }
+.shell-east.is-assistant::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--s7);
+  z-index: var(--z-rail);
+  pointer-events: none;
+  background: color-mix(in oklab, var(--bg) 65%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(black, transparent);
+  mask-image: linear-gradient(black, transparent);
+}
+.shell-east.is-assistant:has(> .topbar) > .shell-east-body { margin-top: calc(-1 * var(--chat-header-height)); }
+.topbar.is-chat { border-bottom: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.shell-east.is-assistant .home .chat-view { scroll-padding-top: calc(var(--chat-header-height) + var(--s2)); }
+@media (prefers-reduced-transparency: reduce) {
+  .shell-east.is-assistant::before { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 700px), (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .shell-east.is-assistant { --chat-header-height: calc(var(--topbar-h) + env(safe-area-inset-top)); }
+  .shell-east.is-assistant::before { height: calc(var(--chat-header-height) + var(--s3)); }
+  .shell-east.is-assistant .home .chat:not(.is-blank) .chat-track { padding-top: calc(var(--chat-header-height) + var(--s4)); }
+  .shell-east.is-assistant .home .chat.is-blank { padding-top: var(--chat-header-height); }
+}
+.topbar-crumb {
+  min-width: 0;
+  max-width: min(48vw, 48rem);
+  overflow: hidden;
+  font-size: var(--t-sm);
+}
+.topbar-crumb ol {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topbar-crumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.topbar-crumb li:not(:last-child) {
+  flex: none;
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--ink-3);
+  line-height: var(--lh-ui);
+}
+.crumb-link {
+  padding: 4px 5px;
+  margin-left: -5px;
+  border-radius: var(--r-6);
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.crumb-link:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.crumb-link:focus-visible {
+  color: var(--ink);
+  box-shadow: var(--ring);
+}
+.crumb-current {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: var(--w-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumb-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumb-sep {
+  flex: none;
+  margin: 0 var(--s1);
+  color: var(--ink-4);
+}
+.crumb-back-icon {
+  display: none;
+}
+/* a ⌘K keycap on a touch screen is noise — there is no command key to press */
+@media (pointer: coarse) {
+  .cmdk .kbd {
+    display: none;
+  }
+}
+/* Phones with a notch or Dynamic Island expose the app edge-to-edge because
+   index.html opts into viewport-fit=cover. Keep the global chrome inside all
+   four safe-area insets; individual screens then receive an honest remaining
+   height instead of compensating for covered controls themselves. The wider
+   cap includes modern phones in landscape without changing desktop layouts. */
+@media (pointer: coarse) and (max-width: 940px) {
+  /* `.shell` keeps this padding stronger than the later phone-only compact
+     topbar rule, which otherwise reset it to `0 var(--s3)`. */
+  .shell .topbar {
+    height: calc(var(--topbar-h) + env(safe-area-inset-top));
+    padding:
+      env(safe-area-inset-top)
+      max(var(--s3), env(safe-area-inset-right))
+      0
+      max(var(--s3), env(safe-area-inset-left));
+  }
+  .shell .topbar .topbar-menu {
+    /* The ordinary phone layout optically pulls this button 6px outward.
+       Inside a landscape cutout that would put part of its 44px target under
+       the sensor housing, so the safe-area padding must remain authoritative. */
+    margin-left: 0;
+  }
+}
+/* ⌘K 入口走幽灵样式：静止时不描边不起底，悬停才现出一层。Linear 顶栏的搜索
+   就是一个安静的图标位；一个常驻描边大盒子会成为整条顶栏最响的东西。 */
+.cmdk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 32px;
+  padding: 0 10px 0 11px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  background: none;
+  transition: box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+.cmdk:hover {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.cmdk-t {
+  font-size: var(--t-xs);
+  padding-right: 6px;
+}
+.iconbtn {
+  position: relative;
+}
+
+/* ---- Shell body / surface -------------------------------------------------- */
+.shell-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.shell-surface {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 滚动条的位置一直留着，内容够不够长都留。
+     不留的话，同一个视口下「够长要滚的那几屏」比「不用滚的那几屏」窄一条滚动条——
+     macOS 和手机上滚动条是浮层，宽度为 0，看不出来；Windows 的 Chrome 是经典滚动条，
+     那就是实打实的 11px：从机会管线切到岗位地图，整页内容横着跳一下。
+     2026.08.17 版式检查在 375×667 上量出「机会管线 332、其余 343」，就是这一条。 */
+  scrollbar-gutter: stable;
+}
+.composer-spacer {
+  height: 8px;
+}
+
+/* ---- Right rail (AI panel) -------------------------------------------------
+   Wide (≥1180): a persistent column beside the content (Linear/Cursor). Narrow:
+   a slide-over drawer with a scrim — NOT an inline stack below the page (which
+   was the old ≤1500 behaviour and the thing that read as "AI stuff dumped at
+   the bottom"). The collapse button hides the column / closes the drawer. */
+.rightrail {
+  position: relative;
+  flex: none;
+  width: var(--right-w);
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  /* smooth double-click reset / keyboard steps; frozen 1:1 during a live drag
+     via .shell.is-rr-resizing below (the ≤1179 drawer overrides this with a
+     transform transition, so this only applies to the wide persistent column) */
+  transition: width var(--dur-2) var(--ease);
+}
+.rightrail-scroll {
+  padding: var(--s4) var(--s4) var(--s6);
+}
+.rr-scrim {
+  display: none;
+}
+/* back header — only on the narrow drawer/full-screen detail, not the desktop
+   persistent column */
+.rr-back {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px 0 10px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 2;
+}
+.rr-back:active {
+  color: var(--ink);
+}
+
+/* ---- Column resize seams --------------------------------------------------
+   Invisible until hover/focus/drag (Notion/Linear/VS Code): a wide-ish hit
+   strip straddling the rail↔surface and surface↔panel seams, with a 2px signal
+   accent that fades in. Pinned to .shell (full viewport height, doesn't scroll
+   with the panel). Only mounted on the wide/desktop persistent-panel layouts. */
+.col-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  z-index: var(--z-sticky);
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rail-resize {
+  transform: translateX(-50%); /* straddle the rail's right border at x = railW */
+}
+.rr-resize {
+  transform: translateX(50%); /* straddle the panel's left border at right = rightW */
+}
+.col-resize::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: var(--signal);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.col-resize:hover::before,
+.col-resize:focus-visible::before,
+.col-resize.is-active::before {
+  opacity: 1;
+  transition-delay: 60ms; /* don't flash on a cursor merely passing over */
+}
+.col-resize:focus-visible {
+  outline: none;
+}
+/* dragging the rail past its collapse threshold: the accent dims to signal the
+   snap-to-icon-rail that will happen on release */
+.col-resize.will-collapse::before {
+  background: var(--ink-4);
+  transition-delay: 0ms;
+}
+/* while dragging: lock the col-resize cursor everywhere + kill selection, and
+   freeze the column's width transition so it tracks the pointer 1:1 */
+body.is-col-resizing,
+body.is-col-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+.shell.is-rail-resizing .rail,
+.shell.is-rr-resizing .rightrail {
+  transition: none;
+}
+
+/* Right-rail content system (shared by screens)
+   分节靠「发丝线 + 上方留白」隔开——量的是 GitHub 议题页右栏：字段名、值、
+   细分割线，整栏没有一张卡。 */
+.rr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.rr-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rr-sec + .rr-sec {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.rr-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rr-h svg {
+  color: var(--ink-3);
+}
+.rr-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+/* 右栏空间窄，来源名整段换行显示——「Founder podca…」这种截断毫无必要 */
+.rr-sources .srcchip {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.rr-sources .srcchip-l {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* 建议卡不再整块刷绿——一栏里最响的颜色应该留给用户按下去的那颗按钮 */
+.rr-confirm {
+  padding: 12px 13px;
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  gap: var(--s3);
+}
+.rr-confirm-t {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+.rr-confirm-t svg {
+  color: var(--signal-text);
+}
+.rr-confirm-t svg {
+  flex: none;
+}
+.rr-confirm-row {
+  display: flex;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+
+/* ---- Composer -------------------------------------------------------------- */
+.composer {
+  flex: none;
+  padding: 10px var(--s4) 14px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px var(--s2) 6px 6px;
+  background: var(--surface);
+  border-radius: var(--r-28);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  transition: box-shadow var(--dur-2) var(--ease);
+}
+.composer-row:focus-within {
+  box-shadow: inset 0 0 0 1px var(--signal-line), var(--shadow-md), 0 0 0 3px var(--signal-weak);
+}
+
+/* ---- Command palette ------------------------------------------------------- */
+.cmd-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 20, 18, 0.34);
+  backdrop-filter: blur(3px);
+  z-index: var(--z-modal);
+  animation: gr-fade var(--dur-2) var(--ease);
+}
+.cmd {
+  position: fixed;
+  top: 14dvh;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  /* centre via auto-margins, NOT translateX(-50%): the gr-fade-up keyframe sets
+     `transform`, which was overriding the centering transform mid-animation —
+     the palette opened right-shifted, then snapped to centre. */
+  width: min(620px, calc(100vw - 32px));
+  max-height: 66dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--r-16);
+  box-shadow: var(--shadow-xl), inset 0 0 0 1px var(--line);
+  z-index: var(--z-modal);
+  overflow: hidden;
+  animation: gr-fade-up var(--dur-2) var(--ease-out);
+}
+.cmd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.cmd-input {
+  flex: 1;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: var(--t-lg);
+  color: var(--ink);
+}
+.cmd-input::placeholder {
+  color: var(--ink-3);
+}
+/* the .cmd-search row is already the visual field — the input must NOT draw the
+   global :focus-visible ring (it rendered as a stray green rounded box offset
+   from the row). Autofocus in a modal makes the target obvious without it. */
+.cmd-input:focus-visible {
+  box-shadow: none;
+  border-radius: 0;
+}
+.cmd-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s2);
+}
+.cmd-group {
+  margin-bottom: 6px;
+}
+.cmd-group-h {
+  padding: var(--s2) 10px var(--s1);
+}
+.cmd-role-av {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-4);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--r-8);
+  font-size: var(--t-base);
+  color: var(--ink);
+  text-align: left;
+}
+.cmd-item-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ink-3);
+}
+.cmd-item-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.cmd-item-label,
+.cmd-item-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmd-item-label {
+  flex: none;
+  max-width: 44%;
+  font-weight: var(--w-medium);
+}
+/* One selection state, driven by the keyboard index; pointer movement just
+   re-aims that index, so mouse and keyboard can never disagree about which row
+   ↵ will run. (There is deliberately no separate :hover fill.) */
+.cmd-item.is-active,
+.cmd-item.is-active:hover {
+  background: var(--surface-2);
+}
+.cmd-item-sub {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink-3);
+  font-weight: var(--w-regular);
+}
+/* second muted level, so a role result reads 行业 › 岗位族 by weight and space
+   instead of by a dash pretending to be punctuation */
+.cmd-item-sub2 {
+  margin-left: 7px;
+  color: var(--ink-4);
+  font-weight: var(--w-regular);
+}
+.cmd-item-hint {
+  flex: none;
+  min-width: 4.5rem;
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+  text-align: right;
+  white-space: nowrap;
+}
+.cmd-item-arrow {
+  flex: none;
+  color: var(--ink-4);
+  opacity: 0;
+}
+.cmd-item.is-active .cmd-item-arrow {
+  opacity: 1;
+}
+@media (max-width: 520px) {
+  .cmd-item {
+    min-height: 52px;
+  }
+  .cmd-item-copy {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cmd-item-label {
+    max-width: 100%;
+  }
+  .cmd-item-sub {
+    font-size: var(--t-xs);
+  }
+  .cmd-item-hint {
+    min-width: 3.75rem;
+  }
+}
+/* no-results state — the Ask-Greenroom fallback sits below this */
+.cmd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: 22px 10px 26px;
+  color: var(--ink-4);
+  font-size: var(--t-sm);
+  text-align: center;
+}
+.cmd-ask {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  margin-top: 6px;
+  border-radius: var(--r-8);
+  background: var(--signal-weak);
+  color: var(--ink);
+}
+.cmd-ask.is-active {
+  background: var(--signal-weak-2);
+}
+.cmd-ask-ico {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  color: var(--signal-text);
+}
+.cmd-ask-q {
+  margin-left: 7px;
+  color: var(--signal-text);
+  font-weight: var(--w-medium);
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.cmd-foot-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Below wide desktop: stack the right rail below the main content (nothing
+   lost), the whole column scrolls as one. Keeps dense tables full-width on
+   typical laptops (1280/1366/1440 all stack) instead of cramming a
+   three-column shell. */
+/* Below the wide threshold the panel is a right-anchored slide-over drawer. */
+@media (max-width: 1179px) {
+  .rightrail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 86vw);
+    z-index: var(--z-modal);
+    border-left: 1px solid var(--line);
+    box-shadow: var(--shadow-xl);
+    transform: translateX(100%);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .rightrail.is-open {
+    transform: none;
+  }
+  .rr-back {
+    display: flex;
+  }
+  .rr-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-modal) - 1);
+    background: var(--live-scrim);
+    animation: gr-fade var(--dur-2) var(--ease);
+  }
+}
+
+@media (max-width: 700px),
+  (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .rail {
+    display: none;
+  }
+  .composer {
+    display: none;
+  }
+  .composer-spacer {
+    height: 0;
+  }
+  /* Phone details are full-width navigation destinations. */
+  .rightrail {
+    width: 100vw;
+    bottom: 0;
+  }
+  /* No scrim on phones: the full-width opaque page already covers everything
+     above the tab bar, so the only thing the scrim did was darken the tab-bar
+     strip AND sit on top of it (z-index) — swallowing taps and closing the page
+     instead of switching tabs. Drill-down closes via the "返回" header, not a
+     scrim tap. (The tablet slide-over at 861–1179px keeps its scrim.) */
+  .rr-scrim {
+    display: none;
+  }
+  .rightrail-scroll {
+    padding: var(--s4) var(--s4) var(--s6);
+  }
+  .topbar {
+    padding: 0 var(--s3);
+    gap: var(--s2);
+  }
+  .topbar-crumb {
+    flex: 1 1 auto;
+    max-width: none;
+    font-size: var(--t-base);
+    font-weight: var(--w-semibold);
+  }
+  .topbar-crumb li:not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+  .topbar-crumb li:nth-last-child(2) .crumb-link {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+  }
+  .topbar-crumb li:nth-last-child(2) .crumb-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .topbar-crumb li:nth-last-child(2) .crumb-back-icon {
+    display: block;
+  }
+  .topbar-crumb li:nth-last-child(2) .crumb-sep {
+    display: none;
+  }
+  .cmdk-t {
+    display: none;
+  }
+  .cmdk {
+    padding: 0 9px;
+  }
+}
+
+/* 稍宽的手机把真正的上一级名字也露出来，例如机会详情返回「机会管线」。
+   一级入口没有伪造的返回箭头；工作室内下一行的「全部简历」只管理工作室自身层级。 */
+@media (min-width: 360px) and (max-width: 860px) {
+  .topbar-crumb li:nth-last-child(2) .crumb-link {
+    width: auto;
+    padding: 0 var(--s1);
+  }
+  .topbar-crumb li:nth-last-child(2) .crumb-label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-left: 2px;
+    overflow: visible;
+    clip-path: none;
+  }
+  .topbar-crumb li:nth-last-child(2) {
+    margin-right: var(--s1);
+  }
+}
+
+/* ---- Mobile product navigation ------------------------------------------ */
+.mnav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--live-scrim);
+  animation: gr-fade var(--dur-2) var(--ease);
+}
+.mnav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: calc(var(--z-modal) + 1);
+  width: min(88vw, 360px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  box-shadow: var(--shadow-xl);
+  animation: mnav-in var(--dur-3) var(--ease-out);
+}
+@keyframes mnav-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.mnav-head {
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s3) 0 var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-menu,
+.mnav-head .iconbtn {
+  width: 44px;
+  height: 44px;
+}
+.topbar-menu {
+  margin-left: -6px;
+  /* The global keyboard ring extends 4px beyond the 44px touch target.
+     Reserve another spacing step so the ring and the current page or thread
+     title still keep an 8px visual gap after focus returns from the drawer. */
+  margin-right: var(--s1);
+}
+.mnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mnav-brand .wordmark {
+  width: 102px;
+}
+.mnav-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s3);
+}
+.mnav-primary,
+.mnav-context {
+  display: flex;
+  flex-direction: column;
+}
+.mnav-primary {
+  gap: 2px;
+}
+.mnav-context {
+  margin-bottom: var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+.mnav-context .mnav-group-label {
+  margin: 0;
+  padding: 0 var(--s3) 6px;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-semibold);
+  line-height: 1.4;
+}
+.mnav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-10);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.mnav-item:hover,
+.mnav-item:active {
+  background: var(--surface-2);
+}
+.mnav-item svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.mnav-item.is-active {
+  background: var(--signal-weak);
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+.mnav-item.is-active svg {
+  color: var(--signal-text);
+}
+.mnav-back {
+  color: var(--ink);
+}
+.mnav-item-nested {
+  padding-left: calc(var(--s3) + 8px);
+}
+.mnav-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: var(--s2) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+@media (pointer: coarse) and (max-width: 940px) {
+  .mnav-head {
+    height: calc(var(--topbar-h) + env(safe-area-inset-top));
+    padding:
+      env(safe-area-inset-top)
+      max(var(--s3), env(safe-area-inset-right))
+      0
+      max(var(--s4), env(safe-area-inset-left));
+  }
+  .mnav-body {
+    padding-right: max(var(--s3), env(safe-area-inset-right));
+    padding-left: max(var(--s3), env(safe-area-inset-left));
+  }
+  .mnav-foot {
+    padding-right: max(var(--s3), env(safe-area-inset-right));
+    padding-left: max(var(--s3), env(safe-area-inset-left));
+  }
+}
+.mnav-account:hover,
+.mnav-account:active {
+  background: var(--surface-2);
+}
+.mnav-account {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px var(--s2);
+  border-radius: var(--r-10);
+  color: var(--ink);
+  text-align: left;
+}
+.mnav-account-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mnav-account-copy strong,
+.mnav-account-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mnav-account-copy strong {
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+}
+.mnav-account-copy span {
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+}
+/* 701px 以上通常进入平板/桌面栏，但现代手机横屏已经可达 932px。
+   只有足够高的中等宽度设备或真正的宽屏才隐藏手机导航入口。 */
+@media (min-width: 941px), (min-width: 701px) and (min-height: 501px) {
+  .topbar-menu,
+  .mnav,
+  .mnav-scrim {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mnav,
+  .mnav-scrim {
+    animation: none;
+  }
+}
+
+/* ======================= W2 · interaction feedback ======================== */
+
+/* ---- toasts: bottom-right stack, newest at the bottom ---- */
+.toastvp {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 264px;
+  max-width: 380px;
+  padding: 11px var(--s3) 11px 13px;
+  background: var(--surface);
+  border-radius: var(--r-10);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  font-size: var(--t-sm);
+  color: var(--ink);
+}
+.toast-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+}
+.toast-success .toast-ico {
+  color: var(--signal-text);
+}
+.toast-error .toast-ico {
+  color: var(--red-text);
+}
+.toast-msg {
+  flex: 1;
+  line-height: var(--lh-ui);
+}
+.toast-action {
+  flex: none;
+  padding: var(--s1) 9px;
+  border-radius: var(--r-8);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  transition: background var(--dur-1) var(--ease);
+}
+.toast-action:hover {
+  background: var(--signal-weak-2);
+}
+.toast-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-8);
+  color: var(--ink-4);
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.toast-x:hover {
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+
+/* ---- dropdown menus (Radix) — model picker / profile / notifications ---- */
+.menu {
+  /* 菜单可能属于普通页面，也可能属于 modal；保持在承载它的浮层之上，同时仍低于
+     全屏 overlay 与 toast。modal 内的菜单由组件显式 portal 到所属 Dialog，不在这里
+     用 pointer-events 绕过 Dialog 的交互与滚动边界。 */
+  z-index: calc(var(--z-modal) + 1);
+  min-width: 200px;
+  padding: 5px;
+  background: var(--surface);
+  border-radius: var(--r-10);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: menu-in 140ms var(--ease-out);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-3px);
+  }
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  /* 照 ChatGPT 的菜单项：高 36、字 14、圆角 10、悬停一块浅灰 */
+  min-height: 36px;
+  border-radius: var(--r-10);
+  font-size: var(--t-sm);
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.menu-item svg {
+  color: var(--ink-3);
+  flex: none;
+}
+.menu-item[data-highlighted] {
+  background: var(--surface-2);
+}
+.menu-item[data-disabled] {
+  color: var(--ink-4);
+  cursor: not-allowed;
+}
+.menu-item[data-disabled] svg {
+  color: inherit;
+}
+/* 鼠标划过菜单项时，Radix 会把焦点挪到那一项上；Chrome 把这种脚本聚焦当成
+   键盘聚焦，于是全局那圈绿色焦点环跟着鼠标在菜单里跑，实测两像素白边加两像素
+   绿边。菜单项的高亮本来就是底色，环是多余的：这里关掉，键盘上下走靠
+   [data-highlighted] 的底色一样看得清。 */
+.menu-item:focus-visible {
+  box-shadow: none;
+}
+.menu-item-check {
+  width: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--signal-text);
+}
+.menu-item-danger {
+  color: var(--red-text);
+}
+.menu-item-danger svg {
+  color: var(--red-text);
+}
+.menu-item-danger[data-highlighted] {
+  background: var(--red-weak);
+}
+.menu-sep {
+  height: 1px;
+  margin: 5px var(--s1);
+  background: var(--line);
+}
+.menu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px var(--s2);
+}
+.menu-head-n {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.menu-head-t {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+/* Account and help retain the shell menu density. */
+.menu-profile, .menu-help, .menu-community {
+  width: 236px;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: var(--r-16);
+}
+.menu-help { width: 208px; }
+.menu-profile.menu-help { width: 236px; }
+:is(.menu-profile, .menu-help, .menu-community) .menu-item {
+  min-height: 36px;
+  gap: 9px;
+  padding: 6px 10px;
+}
+:is(.menu-profile, .menu-help, .menu-community) .menu-item > svg {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+:is(.menu-profile, .menu-help, .menu-community) .menu-item > svg:last-child:not(:first-child) {
+  width: 14px;
+  height: 14px;
+}
+:is(.menu-profile, .menu-help, .menu-community) .menu-sep { margin: 5px var(--s2); }
+.menu-profile .menu-profile-account { min-height: 56px; }
+.menu-profile-account > .grow { min-width: 0; }
+.menu-profile-account .menu-head-t { margin-top: 2px; }
+@media (pointer: coarse) {
+  :is(.menu-profile, .menu-help, .menu-community) .menu-item { min-height: 44px; }
+}
+
+/* ---- 输入框里的附件块 ---- */
+/* 传上来的文件摆在输入框里、文字上方（Manus 就是这个位置）。横向内缩和底栏一样，
+   这样文件块的左边缘和下面那个「+」对在一条线上。 */
+.hc-attachrow {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 var(--hc-inset) var(--s2);
+}
+.hc-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 26px;
+  padding: 0 6px 0 9px;
+  background: var(--surface-2);
+  border-radius: var(--r-8);
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.hc-attach-chip svg {
+  flex: none;
+  color: var(--ink-4);
+}
+.hc-attach-chip button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-8);
+  color: var(--ink-4);
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.hc-attach-chip button:hover {
+  color: var(--ink-2);
+  background: var(--surface-3);
+}
+.hc-attach-chip.is-img {
+  position: relative;
+  width: 104px;
+  max-width: none;
+  height: 78px;
+  padding: 0;
+  overflow: visible;
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.hc-attach-chip.is-img .hc-attach-thumb {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  object-fit: contain;
+}
+.hc-attach-chip.is-img button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  color: var(--surface);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+.hc-attach-chip.is-img button:hover {
+  color: var(--surface);
+  background: var(--ink);
+}
+.hc-attach-chip.is-img button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+/* ---- add-opportunity dialog ---- */
+/* ---- 导入简历浮层 ---------------------------------------------------------- */
+/* 字数写在页脚左端：保存灰着的时候得看得见还差多少，不能只是按不动 */
+.rz-count {
+  margin-right: auto;
+  align-self: center;
+  font-size: var(--t-xs);
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.rz-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.rz-file-ok {
+  color: var(--signal-text);
+  flex: none;
+}
+.rz-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-10);
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+  color: var(--red-text);
+  background: var(--red-weak);
+}
+.rz-note svg { flex: none; margin-top: 2px; }
+.rz-note.is-review {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg,
+  .dlg-overlay {
+    animation: none;
+  }
+}
+
+/* ======================= W12 · settings modal =========================== */
+.set {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 208px 1fr;
+  width: min(880px, calc(100vw - 32px));
+  height: min(600px, calc(100dvh - 56px));
+  background: var(--surface);
+  border-radius: var(--r-16);
+  box-shadow: var(--shadow-xl), inset 0 0 0 1px var(--line);
+  overflow: visible;
+  animation: set-in 180ms var(--ease-out);
+}
+@keyframes set-in {
+  from {
+    opacity: 0;
+  }
+}
+.set-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4) var(--s3);
+  background: var(--surface-inset);
+  border-radius: var(--r-16) 0 0 var(--r-16);
+  box-shadow: inset -1px 0 0 var(--line);
+  overflow-y: auto;
+}
+.set-nav-h {
+  padding: var(--s1) 10px 10px;
+}
+.set-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-nav-group-label {
+  padding: 0 10px 5px;
+  color: var(--ink-4);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+}
+.set-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  min-height: 36px;
+  border-radius: var(--r-8);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.set-nav-item svg {
+  color: var(--ink-3);
+  flex: none;
+}
+.set-nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.set-nav-item.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: var(--w-medium);
+}
+.set-nav-item.is-on svg {
+  color: var(--signal-text);
+}
+.set-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 var(--r-16) var(--r-16) 0;
+  overflow: hidden;
+}
+/* 设置的页头带：标题在左、关闭钮在右、下面一条线。照他们设置页的做法。
+   高度跟顶栏一档，和左栏顶部的「设置」标签接在同一条水平线上。 */
+.set-head {
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0 var(--s3) 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+.set-head-t {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+.set-head-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+}
+.set-head-back:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.set-head-back:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+.set-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-8);
+  color: var(--ink-4);
+}
+.set-x:hover {
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+.set-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 30px 30px;
+}
+.set-pane {
+  display: flex;
+  flex-direction: column;
+}
+/* 分区标题现在只留给读屏软件（sr-only），页名由上面那条页头带唯一承担。 */
+.set-lede {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: var(--lh-normal);
+  margin-bottom: 18px;
+  max-width: 54ch;
+}
+.set-ident {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px var(--s4);
+  margin-bottom: 22px;
+  background: var(--surface-inset);
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.set-ident-n {
+  overflow: hidden;
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-ident-e {
+  overflow: hidden;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-ident > .btn {
+  flex: none;
+}
+.set-account-name-editor {
+  margin: -12px 0 22px;
+  padding: 0 0 var(--s4);
+}
+.set-account-name-hint {
+  margin: -4px 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+.account-avatar-empty {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.set-profile {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.set-profile-pane .set-profile {
+  margin-top: 0;
+  padding-top: 0;
+  box-shadow: none;
+}
+.set-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.set-profile-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+.set-profile-values > div {
+  min-width: 0;
+}
+.set-profile-values span,
+.set-profile-values strong {
+  display: block;
+}
+.set-profile-values span {
+  margin-bottom: var(--s1);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.set-profile-values strong {
+  overflow: hidden;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-profile-values strong.is-empty {
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+}
+/* 设置页里的一句实话（现在存在哪儿、登录换来什么）。正文宽度收住，
+   不然一行拉满对话框宽度，读起来像条款。 */
+.set-note {
+  max-width: 42rem;
+  margin: 0;
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-2);
+}
+/* 快见底那一句。只换字色，不加底色和图标——它是提醒，不是报错 */
+.set-note.is-warn {
+  color: var(--amber-text);
+}
+.set-group-h {
+  padding: 10px 0 2px;
+  margin-top: var(--s2);
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 14px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.set-row:last-child {
+  box-shadow: none;
+}
+/* stacked row: label on top, a full-width control block beneath */
+.set-row.is-stacked {
+  display: block;
+}
+.set-row.is-stacked .set-row-c {
+  margin-top: 10px;
+  justify-content: flex-start;
+}
+.set-mfa {
+  display: grid;
+  gap: var(--s3);
+  width: 100%;
+}
+/* 未绑定时沿用设置页的标准行：说明在左，小按钮在右。完整绑定流程和设备列表
+   仍由 is-stacked 占满一行，避免为追求一致而挤坏真实任务。 */
+.set-mfa.is-compact {
+  width: auto;
+  justify-items: end;
+}
+.set-mfa-state,
+.set-mfa-error {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 34px;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}
+.set-mfa-error {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--red-text);
+}
+.set-mfa-confirm form {
+  display: grid;
+  gap: var(--s4);
+}
+.set-mfa-confirm .set-mfa-actions {
+  flex-wrap: wrap;
+}
+.set-mfa-enroll {
+  display: grid;
+  padding: 2px 0 4px;
+}
+.set-mfa-enroll-head {
+  min-width: 0;
+}
+.set-mfa-enroll-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+}
+.set-mfa-enroll-head p {
+  margin: var(--s2) 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+}
+.set-mfa-setup {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s5);
+}
+.set-mfa-scan {
+  display: grid;
+  place-items: center;
+}
+.set-mfa-qr-frame {
+  padding: 6px;
+  background: #fff;
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.set-mfa-qr {
+  display: block;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}
+.set-mfa-details {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  min-width: 0;
+}
+.set-mfa-manual {
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.set-mfa-manual summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  color: var(--ink-3);
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.set-mfa-manual summary::-webkit-details-marker {
+  display: none;
+}
+.set-mfa-manual summary:hover {
+  color: var(--ink);
+}
+.set-mfa-manual summary:focus-visible {
+  outline: none;
+  border-radius: var(--r-4);
+  box-shadow: var(--ring-focus);
+}
+.set-mfa-manual summary svg {
+  transition: transform var(--dur-1) var(--ease);
+}
+.set-mfa-manual[open] summary svg {
+  transform: rotate(90deg);
+}
+.set-mfa-secret {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  min-width: 0;
+  margin-top: var(--s2);
+}
+.set-mfa-secret code {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 7px 10px;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--lh-snug);
+}
+.set-mfa-copy {
+  flex: none;
+  align-self: stretch;
+}
+.set-mfa-code {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.set-mfa-code-label {
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+}
+.set-mfa-code .dlg-input {
+  width: 190px;
+  font-family: var(--font-mono);
+  font-size: var(--t-md);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+}
+.set-mfa-code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+.set-mfa-error-text {
+  color: var(--red-text);
+  font-size: var(--t-xs);
+}
+.set-mfa-actions {
+  display: flex;
+  flex: none;
+  gap: var(--s2);
+}
+.set-mfa-list {
+  overflow: hidden;
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.set-mfa-factor {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 60px;
+  padding: 10px 11px;
+  background: var(--surface-inset);
+}
+.set-mfa-factor + .set-mfa-factor {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.set-mfa-factor-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  border-radius: var(--r-8);
+}
+.set-mfa-factor-copy {
+  display: grid;
+  min-width: 0;
+}
+.set-mfa-factor-copy strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-mfa-factor-copy span {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+@media (max-width: 560px) {
+  .set-mfa-setup {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .set-mfa-details {
+    display: contents;
+  }
+  .set-mfa-enroll-head {
+    order: 1;
+  }
+  .set-mfa-scan {
+    order: 2;
+    justify-content: center;
+  }
+  .set-mfa-qr {
+    width: 112px;
+    height: 112px;
+  }
+  .set-mfa-code {
+    order: 3;
+  }
+  .set-mfa-error-text {
+    order: 4;
+  }
+  .set-mfa-manual {
+    order: 5;
+  }
+  .set-mfa-secret {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .set-mfa-copy {
+    align-self: start;
+  }
+  .set-mfa-code,
+  .set-mfa-code .dlg-input {
+    max-width: none;
+    width: 100%;
+  }
+  .set-mfa-code-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .set-mfa-actions .btn {
+    justify-content: center;
+  }
+  .set-mfa-actions .btn:first-child {
+    flex: 1 1 auto;
+  }
+  .set-mfa-actions .btn:last-child {
+    flex: none;
+  }
+  .set-mfa-factor {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .set-mfa-factor > .btn {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+}
+/* 模型 key：输入框吃掉剩余宽度，测试按钮跟在同一行 */
+.set-keyrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+}
+.set-keyrow .dlg-input {
+  flex: 1;
+  min-width: 0;
+}
+.set-avgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--s2);
+  width: 100%;
+}
+.set-avopt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px var(--s1) var(--s2);
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+.set-avopt:hover {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.set-avopt.is-on {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+  color: var(--signal-text);
+  font-weight: var(--w-semibold);
+}
+.set-avopt-img {
+  border-radius: var(--r-8);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+/* 上传那一格没有图的时候放一个「＋」：跟别的格同样大小，不然这一格会矮一截 */
+.set-avopt-add {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-round);
+  color: var(--ink-3);
+}
+
+.set-avopt-img.is-photo {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* 上传 / 换一个 / 删掉：跟在格子下面一行 */
+.set-avactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.set-avopt-l {
+  line-height: var(--lh-snug);
+  text-align: center;
+}
+.set-row-l {
+  flex: 1;
+  min-width: 0;
+}
+.set-row-label {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+.set-row-hint {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+.set-row-c {
+  flex: none;
+}
+.set-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.set-reset {
+  flex: none;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-8);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.set-reset:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.set-keygroup {
+  margin-top: var(--s1);
+}
+.set-key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.set-key-row:last-child {
+  box-shadow: none;
+}
+.set-key-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.set-key-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--amber);
+}
+.set-key-warn {
+  font-size: var(--t-2xs);
+  color: var(--amber-text);
+}
+/* keycap button: click to record, keys shown as a run of kbd chips */
+.set-key-cap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 26px;
+  padding: 3px 6px;
+  border-radius: var(--r-8);
+  transition: background var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.set-key-cap:hover {
+  background: var(--surface-2);
+}
+.set-key-cap.is-rec {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.set-key-rec {
+  font-size: var(--t-2xs);
+  color: var(--signal-text);
+  font-family: var(--font-mono);
+  animation: gr-pulse 1.1s var(--ease) infinite;
+}
+@keyframes gr-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.set-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-sm);
+  color: var(--signal-text);
+}
+.set-link:hover {
+  text-decoration: underline;
+}
+/* version / license rows: value + a small tag instead of "value · note" */
+.set-ver,
+.set-lic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.set-ver-tag {
+  padding: 1px 7px;
+  font-feature-settings: "tnum" 1; /* 数字用等宽位，字体仍是界面无衬线 */
+  font-size: var(--t-2xs);
+  color: var(--amber-text);
+  background: var(--amber-weak);
+  border-radius: 999px;
+}
+
+/* Radix Switch */
+/* 开关照 Cloudflare 设置页实测：36×18、圆角 10、关态底比面板深一档。
+   原来是 38×22 的全圆胶囊——按钮那一轮已经从胶囊改成圆角 8，开关留着全圆就成了
+   全站唯一一处还在用胶囊的控件；尺寸也比他们大一圈，在一列表单行里显得重。 */
+.sw {
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 18px;
+  border-radius: var(--r-10);
+  background: var(--surface-3);
+  transition: background var(--dur-1) var(--ease);
+}
+.sw[data-state="checked"] {
+  background: var(--signal);
+}
+.sw-thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--r-round);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transform: translateX(2px);
+  transition: transform var(--dur-1) var(--ease);
+}
+.sw-thumb[data-state="checked"] {
+  transform: translateX(20px);
+}
+
+@media (max-width: 700px),
+  (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .set {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    width: 100vw;
+    height: 100dvh;
+    top: 0;
+    left: 0;
+    transform: none;
+    border-radius: 0;
+  }
+  .set-main {
+    border-radius: 0;
+  }
+  .set-nav {
+    display: none;
+  }
+  .set-head {
+    padding: 0 10px 0 18px;
+  }
+  .set-scroll {
+    padding: var(--s5) 18px 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set {
+    animation: none;
+  }
+}
+
+/* ---- Mobile settings: root list -> detail page ---------------------------
+   Settings are a real navigation destination on phones. The root presents the
+   information architecture; a detail page owns one task and browser history
+   provides Back. No horizontal tab strip, no hidden active section. */
+.set-page {
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--bg);
+}
+.set-page-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 6px 0;
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(1.35) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.set-page-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-10);
+  color: var(--ink-2);
+  -webkit-tap-highlight-color: transparent;
+}
+.set-page-back:hover,
+.set-page-back:active {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.set-page-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--t-md);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-tight);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-page-head-space {
+  width: 44px;
+  height: 44px;
+}
+.set-page-body {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 22px 18px calc(36px + env(safe-area-inset-bottom));
+}
+.set-page-group + .set-page-group {
+  margin-top: 26px;
+}
+.set-page-group-title {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+}
+.set-page-list {
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--r-16);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.set-page-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 70px;
+  padding: 11px 12px;
+  color: var(--ink);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.set-page-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 60px;
+  height: 1px;
+  background: var(--line);
+}
+.set-page-item:hover,
+.set-page-item:active {
+  background: var(--surface-2);
+}
+.set-page-item-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-10);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+}
+.set-page-item-icon svg {
+  stroke-width: 1.8;
+}
+.set-page-item-copy,
+.set-page-item-title,
+.set-page-item-desc {
+  display: block;
+  min-width: 0;
+}
+.set-page-item-title {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-tight);
+}
+.set-page-item-desc {
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+}
+.set-page-item-go {
+  color: var(--ink-4);
+}
+.set-page-pane {
+  padding-top: var(--s5);
+}
+@media (min-width: 701px) {
+  .set-page {
+    padding-bottom: var(--s8);
+  }
+  .set-page-head {
+    position: relative;
+    width: min(760px, calc(100% - 48px));
+    margin: var(--s5) auto 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-16) var(--r-16) 0 0;
+    background: var(--surface);
+  }
+  .set-page-body {
+    width: min(760px, calc(100% - 48px));
+    padding: var(--s5) 30px var(--s8);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 var(--r-16) var(--r-16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-page,
+  .set-page-item {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---- 方案选择 --------------------------------------------------------------
+   三个付费方案是同级选择：相同尺寸、相同信息密度、相同素材比例。推荐标签只说明默认
+   建议，不能靠放大卡片替用户做决定；选中态也不改变任何几何，避免点击后布局跳动。 */
+.set-plan-intro {
+  max-width: 48ch;
+  margin: 0 0 var(--s4);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+}
+.set-plan-selector {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s4) 0 var(--s5);
+}
+.set-plan-benefits-loading {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}
+.set-plan-benefits-pending .set-plan-selection-status {
+  flex: none;
+  margin-top: 0;
+  white-space: nowrap;
+}
+.set-student-price-active {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s4) 0 0;
+  padding: 13px var(--s4);
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-12);
+  color: var(--ink);
+  background: var(--signal-weak);
+  animation: set-student-price-enter 520ms var(--ease-out) both;
+}
+.set-student-price-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--signal-line);
+  border-radius: 999px;
+  color: var(--signal-text);
+  background: var(--surface);
+}
+.set-student-price-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.set-student-price-copy strong {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+}
+.set-student-price-copy small,
+.set-student-price-validity {
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-ui);
+}
+.set-student-price-validity {
+  white-space: nowrap;
+}
+.set-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.set-plan-card {
+  min-width: 0;
+  min-height: 304px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-16);
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    background var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+.set-plan-card:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.set-plan-card.is-selected {
+  border-color: var(--signal-line);
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+.set-plan-card-art {
+  flex: none;
+  aspect-ratio: 3 / 2;
+  min-width: 0;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: var(--r-10);
+  background: #f7f2e6;
+  box-shadow: inset 0 0 0 1px rgb(13 51 34 / 0.1);
+}
+.set-plan-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.set-plan-card-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s3) var(--s4) var(--s4);
+}
+.set-plan-card-top {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  gap: 4px 6px;
+}
+.set-plan-card-name {
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+}
+.set-plan-card-badge {
+  flex: none;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  padding: 2px 7px;
+  border: 1px solid var(--signal-line);
+  border-radius: 999px;
+  color: var(--signal-text);
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  font-size: var(--t-2xs);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.set-plan-card-check {
+  flex: none;
+  grid-column: 2;
+  grid-row: 1;
+  width: 22px;
+  height: 22px;
+  margin-left: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: transparent;
+  background: var(--surface);
+  transition:
+    color var(--dur-2) var(--ease),
+    background var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.set-plan-card.is-selected .set-plan-card-check {
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  background: var(--signal);
+}
+.set-plan-card-pricing {
+  min-height: 43px;
+  margin-top: var(--s3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+}
+.set-plan-card-list-price {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-ui);
+}
+.set-plan-card-list-price > span,
+.set-plan-selection-list-price > span {
+  position: relative;
+  display: inline-block;
+}
+.set-plan-card-list-price > span::after,
+.set-plan-selection-list-price > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 52%;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: set-price-anchor-draw 400ms var(--ease-out) 420ms both;
+}
+.set-plan-card-price {
+  font-family: var(--font-display);
+  font-size: var(--t-3xl);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-display);
+  animation: set-price-current-enter 440ms var(--ease-out) 820ms both;
+}
+.set-plan-card-saving {
+  margin-top: 3px;
+  color: var(--signal-text);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  font-variant-numeric: tabular-nums;
+  animation: set-price-saving-enter 420ms var(--ease-out) 960ms both;
+}
+.set-plan-card-term {
+  margin-top: var(--s1);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+}
+.set-plan-selection {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  min-height: 116px;
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-16);
+  background: var(--surface-2);
+}
+.set-plan-selection-copy {
+  flex: 1;
+  min-width: 0;
+}
+.set-plan-selection-label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--signal-text);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-semibold);
+}
+.set-plan-selection h3,
+.set-plan-selection p {
+  margin: 0;
+}
+.set-plan-selection h3 {
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+}
+.set-plan-selection p {
+  margin-top: 4px;
+  max-width: 50ch;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+.set-plan-selection-action {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: var(--s2);
+}
+.set-plan-selection-list-price {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+}
+.set-plan-selection-price {
+  font-family: var(--font-display);
+  font-size: var(--t-2xl);
+  font-variant-numeric: tabular-nums;
+  animation: set-price-current-enter 440ms var(--ease-out) 820ms both;
+}
+
+@keyframes set-student-price-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes set-price-anchor-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes set-price-current-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes set-price-saving-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-student-price-active,
+  .set-plan-card-price,
+  .set-plan-card-saving,
+  .set-plan-selection-price {
+    animation: none;
+  }
+  .set-plan-card-list-price > span::after,
+  .set-plan-selection-list-price > span::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+.set-plan-selection-term {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+}
+.set-plan-selection-action .btn {
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-top: var(--s2);
+}
+.set-plan-selection-status {
+  grid-column: 1 / -1;
+  min-height: 34px;
+  margin-top: var(--s2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  border-radius: var(--r-8);
+  color: var(--signal-text);
+  background: var(--signal-weak);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+@media (max-width: 700px),
+  (pointer: coarse) and (max-width: 940px) and (max-height: 500px) {
+  .set-plan-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+  }
+  .set-plan-card {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    min-height: 112px;
+  }
+  .set-plan-card-art {
+    align-self: stretch;
+    aspect-ratio: auto;
+    margin: 8px 0 8px 8px;
+  }
+  .set-plan-card-copy {
+    padding: var(--s3);
+  }
+  .set-plan-card-pricing {
+    min-height: 0;
+    margin-top: auto;
+    padding-top: var(--s2);
+  }
+  .set-plan-card-price {
+    font-size: var(--t-2xl);
+  }
+  .set-plan-card-saving {
+    margin-top: 2px;
+  }
+  .set-student-price-active {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .set-student-price-validity {
+    grid-column: 2;
+  }
+  .set-plan-selection {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s4);
+  }
+  .set-plan-selection-action {
+    grid-template-columns: auto 1fr;
+  }
+  .set-plan-selection-action .btn {
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* ---- 余额 ------------------------------------------------------------------
+   全站只有这里和「快见底」那条提示会出现余额。做得克制：一个数、一个档位名、
+   一个去看消耗表的入口，没有进度条也没有百分比——那些会把注意力钉在数字上。 */
+
+/* ---- 流水 ---------------------------------------------------------------- */
+
+/* ---- 设置：简历 / 同步状态 --------------------------------------------------
+   建表语句那一块删了：存储归我们，表也归我们建，不该把 SQL 摆给用户执行。 */
+
+.set-sync {
+  display: grid;
+  gap: var(--s2);
+}
+.set-syncstate {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.set-syncstate.is-ok { color: var(--signal-text); }
+.set-syncstate.is-error { color: var(--red-text); }
+.set-syncstate.is-syncing { color: var(--ink-3); }
+/* 上次同步的时间跟在状态后面，占掉中间的空当，把「立即同步」推到行尾 */
+.set-syncwhen {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-xs);
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.set-resume-ta { width: 100%; margin-bottom: var(--s3); font-size: var(--t-sm); }
+
+/* 设置里就地编辑资料 */
+.set-editid { display: grid; gap: var(--s3); padding: var(--s3) 0 var(--s4); }
+
+/* 连接器那一屏撤掉了：AI 助手那两个显示开关并进了外观，Gmail 授权挪到管线的
+   「更新进度」那一屏——人需要它的时候正在那儿。这里只留一条：那一屏上报错用的。 */
+.conn-note {
+  margin: 0;
+  padding: 11px var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+  color: var(--amber-text);
+}
+.conn-note.is-bad {
+  color: var(--red-text);
+}
+
+/* ---- 模型服务商 ------------------------------------------------------------- */
+/* 卡片而不是一排小胶囊：十九家挤成同样大小的灰胶囊时谁都不比谁显眼，配好没配好
+   也只能靠一个小点。卡片同时放得下标志、名字和这一家现在什么状态。 */
+.set-provgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 7px;
+}
+/* 标志放在一个小方块里：十九家的标志形状轻重差得远，垫一层底色才对得齐 */
+
+/* 选中那一家的配置收进一张卡：key、模型、地址是同一件事的三个部分，
+   摊成三行普通设置行就和页面上别的开关一样轻重了。 */
+/* 输入框右侧贴一个动作，不再另起一行 */
+/* 标志跟着字号走（每个 svg 都是 1em 见方），所以只设 font-size 就能定尺寸 */
+
+/* 可读提示不使用仅供禁用态的 --ink-4。 */
+.cmd-item-sub2,
+.cmd-empty,
+.rz-count {
+  color: var(--ink-3);
+}
+
+/* 登录页与设置里指向法律文档的链接 */
+.auth-terms a,
+.set-link {
+  color: var(--signal-text);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-line);
+  text-underline-offset: 2px;
+}
+
+/* ============================================================================
+   助手栏
+   ----------------------------------------------------------------------------
+   形态照 Cloudflare 控制台的 Ask AI 那条侧栏（实测记在 21_开源Greenroom 的
+   拆解文档里）：贴右、通高、宽 450 一档可拖、左边一条发丝线，无阴影无圆角；
+   底色比内容区浅一档、卡片回到纯白，层次全靠底色差与发丝线，不靠阴影。
+   ============================================================================ */
+.aip {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  transition: width var(--dur-3) var(--ease);
+}
+/* 全屏：占满左栏以东的全部空间，左栏留着——导航是随时要用的，
+   把它一起盖掉等于要人先退出全屏才能去别处。
+   不用 fixed 定位：这一栏本来就是 .shell 下面和左栏并排的一格，
+   让它 flex:1、把中间那一整列收掉就是全屏，宽度自然跟着左栏的实际宽度走
+   （左栏能收起、也能拖宽，写死一个数迟早对不上）。
+   正文收在阅读列宽里居中——否则一行拉到一千二百像素，眼睛回不了行首。 */
+.aip.is-full {
+  flex: 1;
+  width: auto;
+  transition: none;
+}
+.shell:has(.aip.is-full) .shell-east {
+  display: none;
+}
+.aip.is-full .aip-body .chat-track,
+.aip.is-full .aip-body .chat-dock-track {
+  max-width: var(--w-read);
+  margin-inline: auto;
+}
+/* 拖着改宽度时不要再补一层过渡，否则跟手会慢半拍 */
+.aip.is-dragging {
+  transition: none;
+  user-select: none;
+}
+.aip-grab {
+  position: absolute;
+  inset-block: 0;
+  left: -4px;
+  width: 8px;
+  z-index: 3;
+  cursor: col-resize;
+}
+
+/* ---- 底纹：点阵 + 跟着指针的光斑 ----
+   两层同一张点阵：下面那层铺满做质感，上面那层用点阵当遮罩、背景是跟着指针走的
+   径向渐变，于是只有指针附近的点被染上颜色，往外淡回去。指针离开整层淡出。 */
+/* 纹路从栏头下面开始，不盖栏头那条带——他们的栏头是干净的底，
+   点阵只铺在对话区。铺满整栏会让栏头看起来脏，而且和顶栏接不成一条平的带。 */
+.aip-dots,
+.aip-glow {
+  position: absolute;
+  inset: var(--topbar-h) 0 0 0;
+  pointer-events: none;
+}
+.aip-dots {
+  background-image: var(--dot-field);
+  background-size: var(--dot-cell);
+}
+.aip-glow {
+  background-image: radial-gradient(80px at var(--gx, -400px) var(--gy, -400px), var(--dot-hot), transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 1px, transparent 1px);
+  mask-image: radial-gradient(circle, #000 1px, transparent 1px);
+  -webkit-mask-size: 12px 12px;
+  mask-size: 12px 12px;
+  opacity: var(--glow, 0);
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 关了动效就不要那束跟着鼠标的光——它是纯装饰性的动 */
+@media (prefers-reduced-motion: reduce) {
+  .aip-glow {
+    display: none;
+  }
+}
+
+/* ---- 头部 ---- */
+/* 栏头和顶栏同高：助手栏通到窗口最顶，栏头就落在顶栏那条带里，
+   两边的下边线要接成一条。原来是 58，比顶栏高 6px，接不上。 */
+.aip-head {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+.aip-title {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 62%;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--r-8);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  transition: background var(--dur-1) var(--ease);
+}
+.aip-title svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.aip-hbtn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-6);
+  color: var(--ink-3);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.aip-hbtn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.aip-hbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- 主体：对话铺满，四百五十宽下把左右留白收紧 ---- */
+.aip-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.aip-body .chat {
+  flex: 1;
+  min-width: 0;
+}
+.aip-body .chat-view {
+  padding: 0 var(--s4);
+}
+.aip-body .chat-track {
+  padding-top: var(--s4);
+}
+/* 对话里的白卡落在带点阵的底上，靠自己的白撑起层次 */
+.aip-body .chat-dock {
+  background: transparent;
+}
+
+/* ---- 空状态 ---- */
+.aip-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s5) 0 var(--s4);
+}
+.aip-empty-art {
+  display: block;
+  width: 124px;
+  height: 180px;
+  margin-bottom: var(--s3);
+  object-fit: contain;
+  user-select: none;
+}
+/* 一句话都还没说时，招呼那一整块在可视区里居中；有消息之后这条不生效 */
+.aip-body .chat-track:has(.aip-empty) {
+  min-height: 100%;
+}
+.aip-greet {
+  font-size: var(--t-md);
+  font-weight: var(--w-medium);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.aip-greet-sub {
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.aip-sugs {
+  width: 100%;
+  margin-top: var(--s5);
+  padding: 0 var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.aip-sug {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 9px 10px;
+  border-radius: var(--r-10);
+  background: var(--surface-2);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease);
+}
+.aip-sug:hover {
+  background: var(--surface-3);
+}
+.aip-sug-ico {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-8);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.aip-sug-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.aip-sug-l {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  transition: color var(--dur-1) var(--ease);
+}
+.aip-sug:hover .aip-sug-l {
+  color: var(--ink);
+}
+.aip-sug-s {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+/* Shared history navigation: titles own the row, utilities stay secondary. */
+.thread-history {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 180px;
+  min-width: 0;
+  margin-top: var(--s5);
+  padding-bottom: var(--s2);
+}
+.thread-history-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  padding: 0 var(--s1) var(--s1) var(--s3);
+}
+.thread-history-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-ui);
+}
+.thread-history-search {
+  display: flex;
+  gap: var(--s1);
+  align-items: center;
+  margin: var(--s1) var(--s1) var(--s2);
+}
+.thread-history-search .dlg-input { min-width: 0; }
+.thread-history-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  padding: var(--s1);
+}
+.thread-history-list { list-style: none; padding: 0; margin: 0; }
+.thread-history-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+}
+.thread-history-row:hover, .thread-history-row:focus-within { background: var(--surface-2); }
+.thread-history-row.is-current { color: var(--signal-text); background: var(--signal-weak); }
+.thread-history-open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--s2);
+  border-radius: var(--r-8);
+  color: inherit;
+  text-align: left;
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+}
+.thread-history-actions.iconbtn { flex: none; }
+.thread-history-actions[data-state="open"] { opacity: 1; background: var(--surface-2); }
+.thread-running { display: flex; color: var(--ink-3); }
+.thread-running svg { animation: gr-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .thread-running svg { animation: none; } }
+.thread-pin-mark { flex: none; color: var(--ink-3); }
+.thread-pin-action, .thread-history-actions.has-status .thread-menu-mark { display: none; }
+.thread-history-row:is(:hover, :focus-within, :has([data-state="open"])) .thread-pin-action { display: block; }
+.thread-history-row:is(:hover, :focus-within, :has([data-state="open"])) .thread-idle-mark { display: none; }
+.thread-history-row:is(:hover, :focus-within, :has([data-state="open"])) .thread-menu-mark { display: block; }
+.thread-history-menu.menu { width: 176px; min-width: 0; }
+.thread-history-menu .menu-item { min-height: 36px; }
+.thread-history-menu .danger { color: var(--red-text); }
+.thread-history-dialog.dlg { width: min(400px, calc(100vw - 32px)); }
+.thread-history-dialog .ui-dialog-description { overflow-wrap: anywhere; }
+@media (pointer: coarse) { .thread-history-menu .menu-item { min-height: 44px; } }
+@media (hover: hover) and (pointer: fine) {
+  .thread-history-actions:not(.has-status):not([data-state="open"]) { opacity: 0; }
+  .thread-history-row:hover .thread-history-actions,
+  .thread-history-row:focus-within .thread-history-actions { opacity: 1; }
+}
+.thread-history-empty {
+  margin: 0;
+  padding: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+.thread-history-more.btn { margin-top: var(--s1); color: var(--ink-3); }
+.thread-history-trigger { flex: none; margin-top: var(--s4); }
+.mnav-body > .thread-history { min-height: 240px; }
+.mnav-body .thread-history-scroll { overflow-y: visible; }
+.mnav-body .thread-history-open,
+.mnav-body .thread-history .iconbtn,
+.mnav-body .thread-history-more { min-height: 44px; }
+.mnav-body .thread-history .iconbtn { width: 44px; }
+@media (pointer: coarse) {
+  .thread-history-open, .thread-history .iconbtn, .thread-history-more { min-height: 44px; }
+  .thread-history .iconbtn { width: 44px; }
+}
+@media (forced-colors: active) {
+  .thread-history-row.is-current { outline: 1px solid Highlight; outline-offset: -1px; }
+}
+
+/* Collapsed rails use a left drawer with Radix focus containment. */
+.thread-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--live-scrim);
+  animation: gr-fade var(--dur-2) var(--ease);
+}
+.thread-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: calc(var(--z-modal) + 1);
+  width: min(88vw, 360px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  box-shadow: var(--shadow-xl);
+  animation: thread-drawer-in var(--dur-3) var(--ease-out);
+}
+@keyframes thread-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.thread-drawer-head {
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s3) 0 var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.thread-drawer-head h2 {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+}
+.thread-drawer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s3);
+}
+.thread-drawer-body .thread-history { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .thread-drawer,
+  .thread-drawer-scrim {
+    animation: none;
+  }
+}
+
+/* 小窗口不再使用覆盖页面的右侧浮层。助手接管图标栏以外的主工作区，保持与左栏
+   同一布局层级；关闭后原页面在原位恢复。 */
+.aip.is-stage {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border-left: 0;
+}
+.shell:has(.aip.is-stage) .shell-east {
+  display: none;
+}
+
+/* 同步没成功时，账号那一行的头像角上打一点。它是全站唯一一处「有件事出了岔子」
+   的常驻提示，所以用警示色，不用品牌绿。 */
+.rail-profile-warn {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.menu-item-warn {
+  color: var(--amber-text);
+}
+.menu-item-warn svg {
+  color: var(--amber-text);
+}
+
+/* 作战室左栏：「回到管线」和下面的分区之间一条线。照 Cloudflare 进域名后
+   「Back to Domains」下面那条分隔线。 */
+.rail-sep {
+  height: 1px;
+  margin: var(--s3) 0;
+  background: var(--line);
+}
+.nav-back {
+  color: var(--ink-2);
+}
+
+/* 侧栏不吃「空屏时招呼和输入框一起居中」那条规则。
+   那条是 2026.08.09 为指挥台整屏对话加的；它按 `.chat.is-blank` 选中，曾把侧栏也
+   扫进去。这里仍然只在 `.aip-body` 里覆盖：指挥台保持原来的成组居中，侧栏则让
+   chat-view 吃满输入框上方的余量，输入框继续吸底。
+
+   位置这一项前后调过头两次：先是贴顶（门紧挨栏头，剩余空白全在下面），改完又贴底
+   （最后一张卡紧挨输入框、输入框自己贴着栏底）。空白两次都堆在错的一侧。现在让整组
+   在输入框上方的余量里**居中**，上下匀开，门、招呼、四张卡、输入框读成一组。 */
+.aip-body .chat.is-blank {
+  justify-content: flex-start;
+  padding-bottom: 0;
+}
+.aip-body .chat.is-blank .chat-view {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+/* 居中用 margin 而不是 justify-content。放得下时两者一样，**放不下时不一样**：
+   `justify-content: center` 会把溢出的部分同时从两头挤出去，顶上那一截既看不见也滚
+   不到（矮屏实测门整个消失）。`margin-block: auto` 在有余量时同样居中，余量为负时退化
+   成从顶部开始、往下滚得到。 */
+.aip-body .aip-empty {
+  flex: none;
+  justify-content: center;
+  margin-block: auto;
+}
+.aip-body .chat.is-blank .chat-track:has(.aip-empty) {
+  min-height: 100%;
+  justify-content: flex-start;
+  padding-bottom: 0;
+}
+/* 输入框不许贴着栏底。空屏时 screens.css 有一条 `.chat.is-blank .chat-dock` 把输入区
+   的上下留白抹成 0——那是为指挥台写的：那边整块在竖直中线上居中，输入区自带的留白会
+   把重心压偏。可侧栏是「上面居中一组、输入区吸底」的排法，留白一抹平，输入框就直接
+   压在栏的底边上。所以这里按 `.aip-body` 再加一层特异性把底部留白要回来，不动指挥台
+   那一份。 */
+.aip-body .chat.is-blank .chat-dock {
+  padding-top: var(--s3);
+  padding-bottom: var(--s5);
+}
+/* 矮屏（笔记本半屏、窗口拖矮、手机横放）：优先保住四张建议卡和输入框都还在屏内。
+   先收门与招呼之间的空，再收门本身；两档都不够就让上方那一段自己滚，
+   输入框永远不参与滚动。 */
+@media (max-height: 720px) {
+  .aip-body .aip-empty {
+    padding-block: var(--s3) var(--s2);
+  }
+  .aip-body .aip-empty .aimk,
+  .aip-body .aip-empty .aip-empty-art {
+    margin-bottom: var(--s2);
+  }
+}
+@media (max-height: 560px) {
+  .aip-body .aip-empty .aimk,
+  .aip-body .aip-empty .aimk svg,
+  .aip-body .aip-empty .aip-empty-art {
+    width: 88px;
+    height: 64px;
+  }
+  .aip-body .aip-empty .aip-greet-sub {
+    display: none;
+  }
+}
+/* ---- 换账号后等云端那份 -----------------------------------------------------
+   这不是一个普通页面的骨架，而是账号数据交接。旧版用三张假卡片占位，既没有说明同步
+   从哪里到哪里，也像一张后台模板。现在保留真实品牌壳层，中间只画一条「云端资料进入
+   Greenroom 工作区」的路径；没有进度百分比，也不预演任何可能属于用户的内容。 */
+.shell-hydrating {
+  display: flex;
+  padding: 0;
+}
+.shell-hydrating .hy-rail {
+  display: none;
+  flex: 0 0 var(--rail-w);
+  flex-direction: column;
+  padding: var(--s3) 10px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.shell-hydrating .hy-brand {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  margin-bottom: var(--s3);
+}
+.shell-hydrating .hy-brand .wordmark,
+.shell-hydrating .hy-mobile-brand .wordmark {
+  width: 96px;
+}
+.shell-hydrating .hy-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-3);
+}
+.shell-hydrating .hy-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding-right: 10px;
+  border-radius: var(--r-8);
+}
+.shell-hydrating .hy-nav-icon {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  color: var(--ink-4);
+}
+.shell-hydrating .hy-east {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+}
+.shell-hydrating .hy-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--topbar-h);
+  padding-inline: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.shell-hydrating .hy-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-right: auto;
+}
+.shell-hydrating .hy-top-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.shell-hydrating .hy-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-round);
+  background: var(--signal);
+  box-shadow: 0 0 0 4px var(--signal-weak);
+  animation: hy-dot 1.8s var(--ease-in-out) infinite;
+}
+.shell-hydrating .hy-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: var(--s8) var(--s6);
+  text-align: center;
+}
+.shell-hydrating .hy-body::before {
+  position: absolute;
+  width: min(560px, 80vw);
+  height: 260px;
+  background-image: var(--dot-field);
+  background-size: var(--dot-cell);
+  content: "";
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+.shell-hydrating .hy-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(520px, 100%);
+  justify-items: center;
+}
+.shell-hydrating .hy-route {
+  display: grid;
+  grid-template-columns: 44px minmax(104px, 168px) 52px;
+  align-items: center;
+  margin-bottom: var(--s7);
+}
+.shell-hydrating .hy-cloud {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-xs);
+}
+.shell-hydrating .hy-track {
+  position: relative;
+  height: 1px;
+  margin-inline: var(--s3);
+  overflow: hidden;
+  background: var(--line-2);
+}
+.shell-hydrating .hy-packet {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 24px;
+  height: 5px;
+  border-radius: var(--r-round);
+  background: var(--signal);
+  box-shadow: 0 0 10px var(--signal-weak-2);
+  animation: hy-transfer 1.8s var(--ease-in-out) infinite;
+}
+.shell-hydrating .hy-door {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+}
+.shell-hydrating .hy-door .gr-door {
+  animation: hy-door-open 1.8s var(--ease-in-out) infinite;
+}
+.shell-hydrating .hy-h {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-lg);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+.shell-hydrating .hy-copy {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+}
+.shell-hydrating .hy-sub {
+  margin: 0;
+  max-width: 38em;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  text-wrap: balance;
+}
+.shell-hydrating .hy-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s5) 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+}
+.shell-hydrating .hy-privacy svg {
+  flex: none;
+  color: var(--signal-text);
+}
+@keyframes hy-transfer {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px) scaleX(0.6);
+  }
+  18% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(144px) scaleX(1);
+  }
+}
+@keyframes hy-door-open {
+  0%, 60%, 100% {
+    transform: scaleX(1);
+  }
+  76% {
+    transform: scaleX(0.62);
+  }
+}
+@keyframes hy-dot {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-hydrating .hy-live-dot,
+  .shell-hydrating .hy-packet,
+  .shell-hydrating .hy-door .gr-door {
+    animation: none;
+  }
+  .shell-hydrating .hy-packet {
+    left: 50%;
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+/* Tablet and desktop layouts already show the left navigation rail. */
+@media (min-width: 701px) {
+  .shell-hydrating .hy-rail {
+    display: flex;
+  }
+  .shell-hydrating .hy-mobile-brand {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 860px) {
+  .shell-hydrating .hy-rail {
+    flex-basis: var(--rail-w-compact);
+  }
+  .shell-hydrating .hy-brand .wordmark,
+  .shell-hydrating .hy-nav-row span {
+    display: none;
+  }
+  .shell-hydrating .hy-brand,
+  .shell-hydrating .hy-nav-row {
+    justify-content: center;
+  }
+}
+@media (max-width: 560px) {
+  .shell-hydrating .hy-top {
+    padding-inline: var(--s4);
+  }
+  .shell-hydrating .hy-body {
+    align-items: flex-start;
+    padding: min(18vh, 120px) var(--s5) var(--s8);
+  }
+  .shell-hydrating .hy-route {
+    grid-template-columns: 44px minmax(72px, 112px) 52px;
+    margin-bottom: var(--s6);
+  }
+  .shell-hydrating .hy-privacy {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+@media (max-height: 560px) {
+  .shell-hydrating .hy-body {
+    padding-block: var(--s5);
+  }
+  .shell-hydrating .hy-route {
+    margin-bottom: var(--s5);
+  }
+  .shell-hydrating .hy-privacy {
+    margin-top: var(--s4);
+  }
+}
+
+/* Community keeps one compact menu; scan targets retain the supplied image pixels. */
+.menu-community { width: 176px; }
+.menu-profile.menu-community { width: 236px; }
+.community-dialog { width: min(320px, calc(100vw - 32px)); }
+.community-content { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+.community-note { margin: 0; color: var(--ink-2); font-size: var(--t-xs); line-height: var(--lh-normal); text-align: center; }
+.community-expiry { font-size: var(--t-2xs); }
+.community-qr { position: relative; width: 232px; max-width: 100%; aspect-ratio: 1; overflow: hidden; background: #fff; }
+.community-qr img { position: absolute; max-width: none; height: auto; }
+.community-qr-qq img { width: 146.476%; left: -23.348%; top: -95.154%; }
+.community-qr-wechat img { width: 134.54%; left: -17.27%; top: -72.98%; }
+.community-download { text-decoration: none; }
+/* Dialogs opened from a navigation drawer must cover that drawer as well. */
+.dlg-overlay:has(+ :is(.community-dialog, .thread-history-dialog)) { z-index: calc(var(--z-modal) + 2); }
+:is(.community-dialog, .thread-history-dialog).dlg { z-index: calc(var(--z-modal) + 3); }
+
+.community-brand {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.set-memory { margin-top: var(--s6); }
+.set-memory-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.toast {
+  animation: toast-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

@@ -1,0 +1,502 @@
+/* ============================================================================
+   Base — reset, typography, scrollbars, focus, shared helpers
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--t-md); /* 16px content base — consumer standard (ChatGPT/Notion) */
+  /* 1.5 —— 对齐 Manus（它 body 16/24）。不分语言只用一个值，它也是这么做的 */
+  line-height: var(--lh-cjk);
+  letter-spacing: var(--tr-body);
+  /* 排版设置对齐 Manus（2026.08.05 读它线上页面的计算样式）：什么都不开。
+     它是 font-feature-settings: normal、text-autospace: no-autospace、
+     text-spacing-trim: normal、font-synthesis 默认、字体平滑 auto、text-rendering auto。
+
+     我们之前逐条都反着来：开了 Inter 专属的 cv05/cv08/ss03（Inter 已经删了，这几个
+     特性早就没有作用）、开了 text-autospace 自动补中英间距、开了 text-spacing-trim、
+     关了字体合成、强制 antialiased 和 optimizeLegibility。这些叠在一起，中文的字重
+     和标点度量都被改过一遍，越修越不像中文。
+
+     多语种也只有这条路站得住：系统栈让每个操作系统拿自己那套字体去排（中文苹方 /
+     微软雅黑、日文 Hiragino、韩文 Apple SD Gothic），特性一律不动，任何语言进来都
+     是该语言的正常排法，不需要为每种语言再写一套规则。 */
+  font-feature-settings: normal;
+  font-variant-east-asian: normal;
+  text-spacing-trim: normal;
+  text-autospace: no-autospace;
+  -webkit-font-smoothing: auto;
+  text-rendering: auto;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+/* 行高不再按语言分档：Manus 中英都用 1.5，分档只会让同一屏两种语言两种密度。
+   多语种更要如此——每加一种语言就再补一档，最后没人说得清哪一屏是哪个值。
+   字距仍然守住：中文绝不用负字距。 */
+html:lang(zh) body {
+  letter-spacing: 0;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Fields draw their own hairline via inset box-shadow (.auth-input/.ob-input/
+   .dlg-*) — the UA's 2px inset border must never stack under it. Native
+   checkbox/radio ignore border while appearance is default, so this is safe. */
+input,
+textarea,
+select {
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: var(--w-semibold);
+  letter-spacing: 0; /* CJK-safe default; Latin headings opt in below */
+  line-height: var(--lh-snug); /* 1.32; large display headings set --lh-tight/-display themselves */
+  text-wrap: balance;
+}
+/* negative tracking flatters Latin headings but crushes Han — Latin only */
+:lang(en) h1,
+:lang(en) h2,
+:lang(en) h3 {
+  letter-spacing: var(--tr-head);
+}
+/* warm editorial serif for hero / large display — opt-in, large sizes only */
+.display {
+  font-family: var(--font-display);
+  line-height: var(--lh-display);
+  letter-spacing: 0;
+}
+:lang(en) .display {
+  letter-spacing: var(--tr-display);
+}
+/* Wire that editorial serif to the REAL display-tier headings. This is the step
+   that was missing: --font-display + Fraunces existed but nothing referenced
+   them, so every heading rendered as flat Inter/PingFang and the type never
+   gained any character. Large sizes only — never small UI/body text. Each class
+   keeps its own size/weight/line-height; we only swap the face + optical size.
+   CJK large text falls to Songti / Source Han Serif (editorial at display size). */
+/* 照 ChatGPT：产品界面里没有衬线体，全站一款系统黑体。
+   衬线只留给落地页那一套版面（.lp-*）。 */
+.lp-h1,
+.lp-h2,
+.lp-cta-h {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--signal-weak-2);
+  color: var(--ink);
+}
+
+/* ---- Scrollbars — thin, quiet, appear on hover ------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-4);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-surface="live"] * {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+[data-surface="live"] *:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  background-clip: padding-box;
+}
+
+/* ---- Focus — signal ring, keyboard only -------------------------------- */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+  border-radius: var(--r-8);
+}
+/* Text fields live inside styled containers that light up on :focus-within
+   (the ChatGPT/Linear pattern — the whole field glows). The field itself must
+   NOT also draw the global ring: it rendered as a stray rounded box offset a few
+   px off the field. Buttons, links, icon controls and selects keep the ring. */
+input:focus-visible,
+textarea:focus-visible {
+  box-shadow: none;
+}
+
+/* ---- Reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Shared helpers
+   ============================================================================ */
+
+/* 数字、日期、版本号、计数、计时。
+   2026.08.09：这一档原来用等宽字体（Geist Mono / SF Mono）。撤掉了——
+   界面里一个「2026」「63%」「v4」突然换成另一种字形，跟旁边的中文和无衬线
+   拼在一起就是两个体系，字重、字宽、字高全对不上，越是小字号越难看。
+   ChatGPT、Linear、Stripe 的界面数字都不换字体：同一套无衬线，只把数字位
+   切成等宽（tabular-nums），这样列表里上下对得齐，字形还是一家的。
+   真正的代码字形留给真正的代码：键帽、报错栈、SQL、密钥（见各自的 .kbd 等）。 */
+.num {
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* 分区标签。2026.08.09 从「12 号 + 全大写」改成「13 号 + 平体」：
+   小号大写灰读起来像脚注，而这是分区的名字，不是注释——表头那一轮已经因为
+   同样的理由改过一次。Cloudflare 的分组标签也是 13 号不大写。
+   而且全大写对中文本来就不起作用，只让中英混排的那些（「JD 要求」「AI 建议」）
+   一半变了形、一半没变。 */
+.eyebrow {
+  /* sans, not mono: eyebrows routinely mix Latin+CJK ("JD 要求", "AI 建议") and
+     JetBrains Mono has no CJK glyphs, so mono rendered them half-monospace /
+     half-proportional. Sans keeps every eyebrow consistent (§0: no mono on CJK). */
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+.faint {
+  color: var(--ink-3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+
+.hairline {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+}
+
+/* Divider between meta bits (unused utility; kept middot-free) */
+.dot::before {
+  content: "/";
+  margin: 0 0.5em;
+  color: var(--ink-4);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyframes shared across the app */
+@keyframes gr-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gr-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 列表入场：行错峰淡入上移，挂在列表容器上，只在挂载时跑一次。
+   第 8 项之后不再追加延迟——长列表等不起。减弱动效由上面的全局规则归零。 */
+.rise-list > * {
+  animation: gr-fade-up var(--dur-3) var(--ease-out) both;
+}
+.rise-list > *:nth-child(2) { animation-delay: 30ms; }
+.rise-list > *:nth-child(3) { animation-delay: 60ms; }
+.rise-list > *:nth-child(4) { animation-delay: 90ms; }
+.rise-list > *:nth-child(5) { animation-delay: 120ms; }
+.rise-list > *:nth-child(6) { animation-delay: 150ms; }
+.rise-list > *:nth-child(7) { animation-delay: 180ms; }
+.rise-list > *:nth-child(8) { animation-delay: 210ms; }
+
+/* 分区级编排：一个屏的几个大块按 40ms 步进先后揭幕（列表内部再用 .rise-list 细分）。
+   延迟只排到第六块——编排要在半秒内收场，页面不能像幕布一样慢慢拉。 */
+.rise-seq > * {
+  animation: gr-fade-up var(--dur-3) var(--ease-out) both;
+}
+.rise-seq > *:nth-child(2) { animation-delay: 40ms; }
+.rise-seq > *:nth-child(3) { animation-delay: 80ms; }
+.rise-seq > *:nth-child(4) { animation-delay: 120ms; }
+.rise-seq > *:nth-child(5) { animation-delay: 160ms; }
+.rise-seq > *:nth-child(6) { animation-delay: 200ms; }
+
+/* 页签切换的内容过渡：换页签时内容整块淡入上移一次（配合 key 重挂） */
+.fade-swap {
+  animation: gr-fade-up var(--dur-2) var(--ease-out);
+}
+
+@keyframes gr-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+@keyframes gr-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--live-signal-dim);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(52, 224, 161, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 224, 161, 0);
+  }
+}
+@keyframes gr-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes gr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gr-bar {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+
+/* ---- 崩溃屏 ---------------------------------------------------------------
+   见 components/CrashScreen.tsx。样式写在这里而不是 screens.css：崩的时候
+   越少依赖越好，base.css 是第一个加载的。 */
+.crash {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--s6);
+  background: var(--bg);
+}
+.crash-box {
+  max-width: 560px;
+}
+.crash-h {
+  font-size: var(--t-xl);
+  font-weight: var(--w-medium);
+  margin-bottom: var(--s3);
+}
+.crash-p {
+  font-size: var(--t-sm);
+  line-height: var(--lh-cjk);
+  color: var(--ink-2);
+  margin-bottom: var(--s2);
+}
+.crash-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s4) 0 var(--s4);
+}
+.crash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  cursor: pointer;
+}
+.crash-btn.is-primary {
+  color: var(--signal-ink);
+  background: var(--signal);
+  box-shadow: none;
+}
+.crash-pre {
+  max-height: 180px;
+  overflow: auto;
+  padding: var(--s3);
+  font-family: var(--font-mono);
+  font-size: var(--t-2xs);
+  line-height: 1.6;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border-radius: var(--r-8);
+  white-space: pre-wrap;
+}
+
+/* 整页进入的那两条独立地址（引导流程、副屏）还在下包的那一小段：和页面同色的底 */
+.route-wait {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* 壳里换屏、那一屏的包还没到的那一小段。不给底色——底下就是页面底色，
+   换过去不会有一层色差闪过；只占住高度，免得内容区塌一下又弹回来。 */
+.surface-wait {
+  min-height: 60vh;
+  padding: var(--s6);
+  color: var(--ink-2);
+}
+.route-error { padding: var(--s6); }
+.route-error p { color: var(--ink-2); margin-block: var(--s3); }
+
+/* ---- 元素接续（视图过渡）--------------------------------------------------
+   从管线点进作战室时，公司标记不是各自淡入，而是同一块东西移过去。名字按机会 id
+   唯一，两屏同名才配得上；浏览器不支持视图过渡时就是普通跳转，不报错也不留残影。 */
+.vt {
+  display: inline-flex;
+  view-transition-name: var(--vt);
+}
+::view-transition-group(*) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt {
+    view-transition-name: none;
+  }
+}

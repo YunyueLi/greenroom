@@ -1,0 +1,1170 @@
+/* 官网的专用视觉源：暖纸、墨色、朱红与编辑式衬线正文。
+   顶栏采用系统黑体和轻透材质，参考 SecondU 官网的实际比例；
+   方案卡保留直角，功能卡使用适度圆角，主要行动保留胶囊，产品展示窗保留自身外观。
+   具体数值以本文件和对应专用表面为准，历史测量不覆盖当前用户要求。 */
+
+.lp {
+  --paper: #f6f4ef;
+  --paper-2: #edeae1;
+  --ink: #1c1c1c;
+  --text: #2d2d2d;
+  --muted: #777570;
+  --red: #b13a25;
+
+  --radius: 2px;
+  --edge: clamp(20px, 4.4vw, 63px);
+  --wide: 1300px;
+  --space: clamp(76px, 11vw, 152px);
+  --nav-h: 56px;
+
+  --hairline: rgba(28, 28, 28, 0.16);
+  --hairline-soft: rgba(28, 28, 28, 0.09);
+  /* 中文那一支是官网专用子集（styles/site-fonts.generated.css），不是应用里那套按
+     字符区间切成 101 片的整包。首页原来要按页面上出现的汉字取 22 片、1.65 MB；
+     语料算准之后是一支 276 KB。语料由 scripts/build-fonts.mjs 从界面词条、岗位目录、
+     手册与法务全文里算，改中文文案要重跑它，prebuild 会核对。 */
+  --serif: "EB Garamond Variable", "Site Serif SC", serif;
+  /* base.css 给 h1/h2 挂的是 --font-display，那里头第一位是应用侧的整包思源宋体。
+     官网页面里凡是没被下面的规则显式改成 --serif 的标题都会命中它，于是整包又被拉
+     下来一遍 —— 在这一层把它按住，官网只认上面那支子集。 */
+  --font-display: var(--serif);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.lp *,
+.lp *::before,
+.lp *::after {
+  box-sizing: border-box;
+}
+
+.lp a,
+.lp button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lp a:focus-visible,
+.lp button:focus-visible,
+.lp [role="radio"]:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- 字级 ---- */
+
+.lp .lp-h1,
+.lp .lp-h2,
+.lp .lp-h3 {
+  margin: 0;
+}
+
+/* 元素级的清零走 :where()，让它的特异度记 0。
+   原来这两条和上面并在一起，写作 `.lp h3, .lp p`——特异度 0-1-1，压过所有单类名
+   的组件规则（0-1-0），而 landing.css 又排在组件样式之后。结果是组件里写的每一条
+   <p> 间距都没生效：源码里看得见那行 margin，浏览器里算出来是 0，两块东西直接贴在
+   一起。这类失效不报错、不告警，只能靠量出来。scripts/check-css-dead.mjs 从此把它
+   焊住。 */
+:where(.lp) h3,
+:where(.lp) p {
+  margin: 0;
+}
+
+.lp .lp-h1,
+.lp .lp-h2,
+.lp .lp-h3,
+.lp h3 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 34;
+  text-wrap: balance;
+}
+
+/* 大标断成两行，断点由文案自己带（i18n 的 lp_h1_one 里那个换行），pre-line 让它生效。
+   宽度不再写死一个上限：fit-content 会按最长那一行收宽，两种语言各自需要多少就是
+   多少（实测 30px 下中文第一行 840、英文 780），窄屏放不下时 max-width:100% 兜住，
+   两行各自再自然折。之前写死 30ch 的后果是英文第一行差 120px 放不下、多折一行。
+   字号一点没动，还是量出来的那一档 30。 */
+.lp .lp-h1 {
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(25px, 2.1vw, 30px);
+  line-height: 1.26;
+  letter-spacing: -0.012em;
+  white-space: pre-line;
+}
+
+/* 中文标题压在两行以内。别用 ch 定中文的行长：ch 是「0」的宽度、约半个汉字，
+   23ch 实际只有十一二个汉字宽，一句话直接被挤成三行。中文按 em 量。 */
+.lp:lang(zh) .lp-h1 {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.lp .lp-h2 {
+  font-size: clamp(27px, 2.7vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.lp:lang(zh) .lp-h2 {
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+.lp .lp-h3,
+.lp h3 {
+  font-size: clamp(19px, 1.6vw, 22px);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.lp:lang(zh) .lp-h3,
+.lp:lang(zh) h3 {
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
+.lp .lp-lede {
+  max-width: 46ch;
+  color: var(--text);
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+.lp .lp-body {
+  max-width: 48ch;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.lp .lp-small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------- 按钮 ------ */
+/* 一套胶囊，两个尺码，四种底色。别再另起 .lp-btn / .lp-mini 那种平行分支。 */
+
+.lp .lp-pill {
+  display: inline-flex;
+  height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.lp .lp-pill.is-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lp .lp-pill.is-ghost {
+  border-color: var(--hairline);
+  background: transparent;
+}
+
+/* 深色段落里的主行动：纸底墨字 */
+.lp .lp-pill.is-light {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lp .lp-pill.is-sm {
+  height: 28px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+
+.lp .lp-pill:hover {
+  transform: translateY(-1px);
+}
+
+.lp .lp-pill.is-primary:hover,
+.lp .lp-pill.is-light:hover {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.lp .lp-pill:active {
+  transform: translateY(0);
+}
+
+/* 文字链：一条下划线，跟着朱红走 */
+.lp .lp-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.lp .lp-text-link:hover {
+  color: var(--red);
+}
+
+/* 纸的颗粒：压在深色段落上，让整块不像纯色填充 */
+.lp-grain {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+/* -------------------------------------------------------------- 顶栏 ------ */
+/* 三分栏照 cursor 实测：字标靠左、导航居中、行动靠右，栏高 52，内容宽 1300。
+   参考 SecondU 公开站的轻透材质与控件比例，保留 Greenroom 的暖纸与墨色。 */
+
+.lp-nav {
+  position: fixed;
+  z-index: var(--z-sticky, 30);
+  inset: 0 0 auto;
+  height: var(--nav-h);
+  padding: 0 var(--edge);
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.lp-nav.is-solid {
+  border-bottom-color: var(--hairline-soft);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+.lp-nav-in {
+  display: grid;
+  height: 100%;
+  width: min(100%, var(--wide));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  margin: 0 auto;
+}
+
+.lp-nav-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.lp .lp-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.lp .lp-nav-link:hover {
+  color: var(--ink);
+}
+
+
+/* 当前所在的那一栏用墨色标出（顶栏共用一份，见 components/SiteNav.tsx）。 */
+.lp .lp-nav-link[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 1px;
+}
+
+/* 只有图标那条：收窄内距，让它看着是一枚标记，不是一条被截短的文字链 */
+.lp .lp-nav-link.is-icon {
+  padding: 6px 10px;
+  color: var(--muted);
+}
+
+.lp .lp-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  justify-self: start;
+}
+
+/* 门会开。
+   ---------------------------------------------------------------------------
+   参照站的 logo 是个会转的立方体；我们的标是一扇门，那就让门动 —— 鼠标移到字标上，
+   门朝里开一点，那道暖光顺势往外多铺一点。落地页收尾写的是「Walk in ready.」，
+   这一下正好是那句话的动作。
+   门怎么动写在 styles/shell.css 顶部的 .gr-door-mark 那一段（工作台左栏收起 / 展开时
+   用的是同一套），这里只写「什么时候开」。 */
+.lp .lp-mark:hover .gr-door,
+.lp .lp-mark:focus-visible .gr-door {
+  transform: scaleX(0.58);
+}
+
+.lp .lp-mark:hover .gr-light,
+.lp .lp-mark:focus-visible .gr-light {
+  opacity: 0.82;
+}
+
+.lp-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+}
+.lp .lp-nav-actions .lp-pill { height: 36px; padding-inline: 16px; font-family: var(--font-sans); font-size: 14px; font-weight: 500; }
+.lp-nav-mobile { display: none; }
+.lp-nav-menu-trigger { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r-8); color: var(--ink); background: transparent; }
+.lp-nav-menu-trigger:is(:hover, [data-state="open"]) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.lp-site-menu { z-index: 50; min-width: 220px; padding: 6px; border: 1px solid var(--hairline-soft); border-radius: var(--r-10); color: var(--ink); background: var(--paper); box-shadow: 0 12px 32px rgb(28 28 28 / .1); font-family: var(--font-sans); font-size: 14px; }
+.lp-site-menu > a { display: flex; align-items: center; min-height: 42px; padding: 10px 12px; border-radius: var(--r-6); color: inherit; text-decoration: none; outline: none; }
+.lp-site-menu > a[data-highlighted] { background: var(--paper-2); }
+.lp main > section[id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lp-nav { background: var(--paper); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lp-nav, .lp-nav.is-solid { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 900px) {
+  .lp-nav-in { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .lp-nav-mid { display: none; }
+  .lp-nav-mobile { display: block; }
+  .lp-nav-actions > .lp-nav-link.is-icon { display: none; }
+}
+
+/* 语言选择：形态照 cursor 页尾那颗——软底圆角胶囊（地球 + 语言名 + 角标），
+   点开在它正上方浮一张面板，当前那条右边打勾。菜单是自己搭的，不是系统选择器。
+   它坐在墨色页脚里，所以软底与字都是纸色的一层透明。 */
+.lp-langpick {
+  position: relative;
+}
+
+.lp-langtrigger {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(246, 244, 239, 0.1);
+  color: rgba(246, 244, 239, 0.86);
+  font-family: var(--serif);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.lp-langtrigger:hover {
+  background: rgba(246, 244, 239, 0.16);
+  color: var(--paper);
+}
+
+/* 开着的时候给胶囊描一道边，跟浮起来的面板连成一件东西 */
+.lp-langpick.is-open .lp-langtrigger {
+  border-color: rgba(246, 244, 239, 0.4);
+  background: rgba(246, 244, 239, 0.16);
+  color: var(--paper);
+}
+
+.lp-langtrigger svg {
+  flex: none;
+  opacity: 0.75;
+}
+
+.lp-langpick.is-open .lp-langtrigger svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* 面板往上开：这东西在页尾，往下开会掉到窗口外面。
+   左右居中对齐胶囊：原来写的是 left:0，面板比胶囊宽，于是胶囊贴在面板的左下角，
+   看着不像从它身上开出来的。宽度先跟着胶囊（至少一样宽），内容更长时再自己撑开，
+   两边多出来的部分对半分，居中就不会偏向一侧。 */
+.lp-langmenu {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: max(100%, 148px);
+  margin: 0;
+  padding: 6px;
+  border: 1px solid rgba(246, 244, 239, 0.14);
+  border-radius: 10px;
+  background: #262522;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  list-style: none;
+}
+
+.lp-langmenu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: rgba(246, 244, 239, 0.86);
+  font-family: var(--serif);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-langmenu button.is-cursor {
+  background: rgba(246, 244, 239, 0.1);
+  color: var(--paper);
+}
+
+.lp-langmenu svg {
+  flex: none;
+  opacity: 0.75;
+}
+
+/* -------------------------------------------------------------- 首屏 ------ */
+
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + clamp(44px, 7vh, 78px)) var(--edge) clamp(52px, 8vh, 82px);
+  background: var(--paper);
+}
+
+.lp-hero-in {
+  position: relative;
+  z-index: 1;
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+}
+
+/* 首屏标题的宽度不在这里另定。原来这条按 cursor 实测收在 660px，而定稿的大标要求
+   断成两行、第一行本身就要 780-840px，这条会把它再多折一行 —— 现在统一由上面
+   .lp .lp-h1 的 fit-content 按最长那一行收宽（两种语言都落在 900 以内，不会铺满
+   整幅 1300）。 */
+
+.lp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(20px, 2.6vh, 30px);
+}
+
+.lp-hero-lede {
+  margin-top: clamp(14px, 2vh, 22px);
+  max-width: 68ch;
+}
+
+.lp-hero-stage {
+  width: 100%;
+  margin-top: clamp(30px, 5vh, 64px);
+}
+
+/* 首屏底下那两个数（岗位 / 行业）2026.08.14 撤掉：紧接着的岗位覆盖那一节把同一件
+   事讲得更明白——1443 个岗位名直接铺出来，比两个数字有说服力。 */
+
+/* -------------------------------------------------------- 产品这一段 ------ */
+
+.lp-work {
+  padding: var(--space) var(--edge);
+  border-top: 1px solid var(--hairline-soft);
+  background: var(--paper);
+}
+
+/* 这一节的四块都装在这一个列里。宽度只在这里定一次 ——
+   逐块各写一遍 min(100%,1300) 的话，有上限的块和没上限的块左边缘就会错开。 */
+.lp-work-in {
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+}
+
+.lp-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
+  align-items: end;
+  gap: clamp(30px, 6vw, 96px);
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+
+.lp-section-head .lp-body {
+  justify-self: end;
+}
+
+/* 页签：选一个功能，下面那块真产品窗口跟着切。
+   下缘一道发丝线当基准，选中的那条压一道朱红 —— 全页唯一的强调色。 */
+.lp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.lp-tabs button {
+  margin-bottom: -1px;
+  padding: 10px clamp(12px, 1.4vw, 18px);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.lp-tabs button:first-child {
+  padding-left: 0;
+}
+
+.lp-tabs button:hover {
+  color: var(--ink);
+}
+
+.lp-tabs button.on {
+  border-bottom-color: var(--red);
+  color: var(--ink);
+}
+
+/* 换页签时这一段整块换掉（组件上挂了 key），所以只给淡入不给位移。
+   六段说明在桌面端均不超过两行，正文预留两行高度，避免切换时下方窗口跳动。 */
+.lp-work-copy {
+  max-width: 68ch;
+  margin-block: clamp(22px, 3.2vh, 34px) clamp(20px, 3vh, 30px);
+  animation: lp-fade 0.4s ease both;
+}
+
+.lp:lang(zh) .lp-work-copy {
+  max-width: 44em;
+}
+
+.lp-work-copy p {
+  min-height: calc(2 * 1.6em);
+}
+
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.lp-work-copy p {
+  margin-top: 10px;
+  color: var(--text);
+}
+
+.lp-work-stage {
+  width: 100%;
+}
+
+/* ------------------------------------------------------ 岗位覆盖这一段 ---- */
+
+/* 左右两侧不留内边距：那面墙要出血到两边。文字块自己用 .lp-reach-in 收回 1300。 */
+/* 上边距收到六成：这一节现在紧跟首屏，而首屏收尾是那块产品窗口，本身已经是一次
+   停顿，再给整段的间距就把那面墙推得太下去了。 */
+.lp-reach {
+  padding: calc(var(--space) * 0.62) 0 var(--space);
+  border-top: 1px solid var(--hairline-soft);
+  background: var(--paper);
+}
+
+.lp-reach-in {
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+
+/* 名字墙。上下各一道发丝线把它压成一个横向的带，两端渐隐——不隐的话名字会硬生生
+   被视口边切断，像是没排完。 */
+.lp-wall {
+  margin: clamp(30px, 4.6vw, 58px) 0 clamp(34px, 4.6vw, 60px);
+  padding: clamp(10px, 1.1vw, 15px) 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* 换行业时里层重挂一次，走一段很短的入场；外层不动，入场那套才不会失效 */
+.lp-wall-in {
+  animation: lp-wall-swap 420ms var(--ease);
+}
+
+@keyframes lp-wall-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-wall-in {
+    animation: none;
+  }
+}
+
+.lp-wall-row {
+  overflow: hidden;
+  padding: 6px 0;
+}
+
+.lp-wall-track {
+  display: flex;
+  width: max-content;
+}
+
+/* 只在允许动效时漂移（.lp[data-anim="on"] 由页面按 prefers-reduced-motion 决定）。
+   位移到一半正好是第二遍的起点，所以循环处没有跳。 */
+.lp[data-anim="on"] .lp-wall-track {
+  animation: lp-wall-drift var(--dur, 140s) linear infinite;
+}
+
+.lp-wall-row[data-back] .lp-wall-track {
+  animation-direction: reverse;
+}
+
+/* 想读清楚就把指针停在墙上。 */
+.lp-wall:hover .lp-wall-track,
+.lp-wall:focus-within .lp-wall-track {
+  animation-play-state: paused;
+}
+
+@keyframes lp-wall-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.lp-wall-run {
+  display: flex;
+  gap: 12px;
+  padding-right: 12px;
+}
+
+/* 岗位卡：产品里岗位目录那张卡搬到纸面上来。
+   结构照搬（头像 + 岗位名 + 一句职责 + 高频那枚火苗），圆角也跟产品那档 10px ——
+   页面家具是 2px 的版画压印，但这张卡代表的是「产品里的东西」，跟嵌在首屏里的
+   产品窗口同一档圆角，读起来才是同一类物件。颜色换成纸面这一套。 */
+.lp-rc {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 10px;
+  width: 272px;
+  padding: 11px 13px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-10);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.lp-rc-av {
+  flex: none;
+  border-radius: var(--r-8);
+}
+
+.lp-rc-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lp-rc-l1 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.lp-rc-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 高频那枚火苗：全页唯一的强调色只给它和行业表那道线。 */
+.lp-rc-mk {
+  display: inline-flex;
+  flex: none;
+  color: var(--red);
+}
+
+/* 职责固定两行高，一行的卡和两行的卡一样高，整条带的上下边才是齐的。 */
+.lp-rc-gist {
+  display: -webkit-box;
+  height: 2.9em;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 行业开关：一排行业印记。
+   ----------------------------------------------------------------------------
+   数字只留一个（当前选中的行业有多少岗位，没选就是全部）—— 之前几版把十四个数字
+   反复摆出来，读者一个都记不住。图标取产品里岗位选择器那一套字形，落地页和产品里
+   是同一枚。选中的那一枚转朱红，底下一道朱红从左画到右；其余退到后面去。 */
+.lp-inds-read {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 clamp(14px, 1.6vw, 20px);
+}
+
+.lp-inds-n {
+  color: var(--red);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  /* 换行业时这个数会重挂一次（React 的 key 变了），顺手给它一段很短的入场 */
+  animation: lp-num-in 320ms var(--ease);
+}
+
+@keyframes lp-num-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.16em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lp-inds-what {
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* 五列的网格，一格一个行业。
+   ----------------------------------------------------------------------------
+   之前两栏七行，一个「金融」两个字占掉半页宽，空得离谱。行业名最长的也就八九个字，
+   给它一列两百三十就够。auto-fill 让列数跟着宽度走（宽屏五列、平板三列、手机一列），
+   每列同宽、逐行对齐、行下一道等长发丝线 —— 规矩在网格上，不靠一个个调。
+   十四个行业 + 一格「全部行业」= 十五格，五列正好排满三行，不留豁口。 */
+.lp-inds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+  column-gap: clamp(16px, 2vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-ind {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-soft);
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms var(--ease), border-color 320ms var(--ease), opacity 200ms var(--ease);
+}
+
+.lp-ind:hover {
+  color: var(--ink);
+}
+
+.lp-ind.is-on {
+  border-bottom-color: var(--red);
+  color: var(--red);
+}
+
+/* 选中一个之后，其余退后一档：视线只剩当前这一格 */
+.lp-inds:has(.is-on) .lp-ind:not(.is-on) {
+  opacity: 0.5;
+}
+
+.lp-inds:has(.is-on) .lp-ind:not(.is-on):hover {
+  opacity: 0.9;
+}
+
+.lp-ind-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.lp-ind-name {
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- 价格 ------ */
+
+
+.lp-plans {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space) var(--edge);
+  background: var(--paper-2);
+}
+.lp-plans > :not(.lp-grain) { position: relative; z-index: 1; }
+.lp-plans-head {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 860px;
+  margin: 0 auto clamp(32px, 4vw, 48px);
+  text-align: center;
+}
+.lp-plans-head .lp-lede { max-width: 48ch; }
+.cm-home-plans .cm-plan-selection { width: min(100%, var(--wide)); margin-inline: auto; }
+.cm-home-plans .cm-plans { padding-top: 0; }
+.cm-home-plans .cm-plan-toolbar { justify-content: flex-end; }
+.lp-plans-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px 32px;
+  width: min(100%, var(--wide));
+  margin: 26px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.lp-plans-foot .lp-text-link { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+@media (max-width: 700px) {
+  .lp-plans-foot { flex-direction: column; gap: 12px; }
+}
+
+/* -------------------------------------------------------------- 收尾 ------ */
+
+/* 收尾这一段的下边距不跟 --space（最大 152）—— 它下面紧接着页脚，
+   留那么一大片纯黑等于页面末尾空了一屏。 */
+.lp-close {
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--edge) clamp(56px, 7vw, 92px);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lp-close > :not(.lp-grain) {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-close .lp-grain {
+  opacity: 0.08;
+  filter: invert(1);
+}
+
+/* 收尾只保留标题、补充说明和一个按钮，所以不再顶一条分隔线：那条线原来是
+   用来隔开上面三条保证的，那三条已经挪到纸面上单独成节了。 */
+.lp-cta-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+  padding-top: clamp(56px, 8vw, 104px);
+}
+
+.lp-close-copy {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lp-close .lp-h2 {
+  color: var(--paper);
+}
+
+.lp-close-note {
+  max-width: 42ch;
+  margin: 0;
+  color: rgba(246, 244, 239, 0.72);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* -------------------------------------------------------------- 页脚 ------ */
+/* 三页共用一份（components/SiteFoot.tsx；法务页那份静态页照同样结构生成）。
+   结构与尺寸照 cursor.com 逐屏量的（1440 宽）：内边距 67 / 边距 / 30；
+   分栏每栏 252、栏距 10、行距 45；栏头 14px 浅色，链接 14px、每行高 30；
+   最底一行左边版权、右边语言。原来这里是一整条窄条，链接挤成一排 ——
+   那是标签栏，不是页脚。
+
+   底色跟 cursor 反过来，是墨色。它那儿是浅的，因为它整页收尾就是浅的 ——
+   页脚和上面那一段同底，不出现一条孤立的色带。我们落地页收尾是深色那一块
+   （.lp-close 也是 --ink），页脚接着深下去才是同一个道理；法务页收尾是纸白，
+   墨色页脚就是一条干净的收口。两页同一副长相。 */
+
+.lp-foot {
+  /* 上边这条发丝线是界：收尾那块和页脚同为墨色，不划一条线就成了一大片黑，
+     「带着底气上场」和页脚链接分不出是两件事。原来那条线在收尾块里面，
+     隔的是已经删掉的三条保证，所以挪到这儿。 */
+  padding: clamp(44px, 5vw, 67px) var(--edge) 30px;
+  border-top: 1px solid rgba(246, 244, 239, 0.16);
+  background: var(--ink);
+  color: rgba(246, 244, 239, 0.64);
+  font-size: 14px;
+}
+
+.lp-foot-in {
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+}
+
+.lp-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 252px));
+  column-gap: 10px;
+  row-gap: 45px;
+  margin-bottom: 45px;
+}
+
+.lp-foot-cols > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.lp-foot-cols h3 {
+  margin: 0 0 4px;
+  color: rgba(246, 244, 239, 0.5);
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.lp-foot a {
+  display: inline-flex;
+  min-height: 30px;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  color: rgba(246, 244, 239, 0.82);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.lp-foot a:hover {
+  color: var(--paper);
+}
+
+.lp-foot-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: rgba(246, 244, 239, 0.5);
+}
+
+.lp-foot-bar .lp-langpick {
+  margin-left: auto;
+}
+
+/* -------------------------------------------------------------- 入场 ------ */
+/* 起始态只在脚本挂上 data-anim 之后存在：没有 JS 或无头渲染时整页照常可见。 */
+
+.lp[data-anim="on"] .rv {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.lp .rv {
+  transition: opacity 580ms var(--ease), transform 580ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.lp .rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* -------------------------------------------------------------- 窄屏 ------ */
+
+@media (max-width: 1080px) {
+  .lp-section-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .lp-section-head .lp-body {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 860px) {
+  /* 导航链接收进居中那一列放不下了：把中列让给字标，链接只留最主要的一条 */
+  .lp .lp-nav-hide {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .lp-cta-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .lp {
+    --space: 82px;
+    --nav-h: 56px;
+  }
+
+  .lp-nav-in {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lp-nav-mid {
+    display: none;
+  }
+
+  .lp-nav-actions {
+    grid-column: 2;
+    gap: 6px;
+  }
+  .lp .lp-nav-actions .lp-pill { padding-inline: 12px; font-size: 13px; }
+
+  .lp-hero {
+    padding-top: calc(var(--nav-h) + 34px);
+    padding-bottom: 48px;
+  }
+
+  .lp-hero-actions {
+    width: 100%;
+  }
+
+  .lp-hero-actions .lp-pill {
+    flex: 1 1 180px;
+  }
+
+  .lp-facts > div {
+    padding: 14px 10px 0;
+  }
+
+  .lp-facts dd {
+    font-size: 28px;
+  }
+
+  .lp-facts dt {
+    font-size: 13px;
+  }
+
+  /* 页脚分栏收成两列：375 的屏上四列每列只剩八十来像素，标题都放不下 */
+  .lp-foot-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+    margin-bottom: 32px;
+  }
+
+  .lp-foot-bar .lp-langpick {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .lp-nav-actions .langtoggle {
+    display: none;
+  }
+
+  .lp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-facts > div,
+  .lp-facts > div:first-child {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+    border-left: 0;
+  }
+
+  .lp-facts dt,
+  .lp-facts dd {
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lp .rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 门不开，光也不变：这一档下不做任何位移 */
+  .lp .gr-door-mark .gr-door,
+  .lp .lp-mark:hover .gr-door {
+    transform: none !important;
+  }
+}

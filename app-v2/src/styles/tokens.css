@@ -1,0 +1,432 @@
+/* ============================================================================
+   Greenroom V2 — Design Tokens · "Signal"
+   A quiet AI command center (Work, light) + a private live cockpit (Live, dark).
+   Grounded in: Linear (border-first, one flashlight accent, tight Inter),
+   Vercel Geist (hairline 1px, shadow only for floating, [4..64] spacing),
+   Raycast (dark surface ladder, native calm), Cluely/Granola (premium glass).
+   ============================================================================ */
+
+:root {
+  /* ---- Fonts --------------------------------------------------------------
+     2026.08.05 改：正文不再加载西文网页字体，走系统栈。
+
+     原来是 Geist（西文网页字体）打头 + 苹方兜底。一个中英混排的句子于是由两套
+     互不相干的设计拼出来——「早上好，林一帆」里「早上好」是苹方、名字那两个字是
+     Geist，字宽、笔画粗细、字面率都不一套，混排看着就是歪的。
+
+     `-apple-system` 在 macOS 上取的是 SF Pro，而系统给中文配的是苹方——这两套是
+     苹果按同一套设计做的，中西混排本来就匹配。Windows 上 `Segoe UI` 配微软雅黑
+     同理。参照 Manus（2026.08.05 读它线上页面）：正文一个网页字体都不加载，
+     `-apple-system, system-ui, "Segoe UI Variable Display", "Segoe UI", Helvetica…`，
+     中文全靠系统回退。少一次字体下载，中英还更齐。
+
+     显示字体换成 Noto Serif SC：Fraunces 只有拉丁字母，中文标题实际落到宋体 /
+     思源宋体，于是一个大标题里拉丁是 Fraunces、中文是宋体，两套毫不相干的衬线。
+     Noto Serif SC 自带中文，配 Libre Baskerville 做拉丁——这也是 Manus 的配对。 */
+  --font-sans: -apple-system, system-ui, BlinkMacSystemFont,
+    "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "微软雅黑",
+    "Source Han Sans SC", "Noto Sans SC", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "PingFang SC", "Microsoft YaHei", monospace;
+  /* 大字号显示专用，绝不用于小字。中文与拉丁是配对的两款衬线，不再一半宋体一半西文衬线。
+     2026.08.21：Libre Baskerville 从这一栏撤掉。它原来只随落地页那条加载路径下载，
+     官网改用专用子集之后（styles/site-fonts.generated.css）全站再没有一处会加载它，
+     留在字体栈里等于摆一个永远命中不了的名字。官网标题走的是 .lp 里的 --serif。 */
+  --font-display: "Noto Serif SC Variable", "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", Georgia, "Times New Roman", serif;
+
+  /* ---- Type scale --------------------------------------------------------- */
+  /* Consumer-grade scale (ChatGPT/Notion tier), not dev-tool dense. The floor
+     is lifted off 11–13px (that band reads as a dashboard); content sits at 16. */
+  /* 照 ChatGPT 的字级表（它用 CSS 变量把整套字级写在页面上，实测六档）：
+     caption 12 / footnote 13 / body-small 14（行高 20）/ base 16（行高 1.5）/
+     title-3 20 / heading-app 28（行高 34，字重 600）。它没有 15、18、21、26 这几档。
+     我们原来八档，界面基准是 15——比它紧一档，标题又多出两档没人说得清区别。
+     现在对齐：界面基准 14，正文 16，标题只有 20 和 28。
+     更大的几档（32 以上）留给落地页，那是另一套版面。 */
+  --t-2xs: 0.75rem; /* 12 —— 时间戳、计数 */
+  --t-xs: 0.8125rem; /* 13 —— 脚注、说明 */
+  --t-sm: 0.875rem; /* 14 —— 界面主力：导航、工具条、控件、表格 */
+  --t-base: 0.875rem; /* 14 —— 与 sm 同档（它的界面只有一个 14） */
+  --t-md: 1rem; /* 16 —— 正文与阅读 */
+  --t-lg: 1.25rem; /* 20 —— 三级标题 */
+  --t-xl: 1.25rem; /* 20 */
+  --t-2xl: 1.75rem; /* 28 —— 应用内最大的一档（它的 heading-app） */
+  --t-3xl: 2rem;
+  --t-4xl: 2.5rem;
+  --t-5xl: 3.25rem;
+  --t-6xl: 4rem;
+  --t-7xl: 5rem;
+
+  /* 产品正文只用字体真实提供的三档；font-synthesis:none 禁止浏览器补画假粗。 */
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+
+  /* Heading line-height scales with size (large=tight, small=looser) — NOT one
+     value for all (the 1.28-everywhere lock read as a CSS-reset shortcut). */
+  --lh-display: 1.1; /* 40px+ Latin display (CJK display → 1.15) */
+  --lh-tight: 1.16; /* h1/h2 — 1.08 crushed CJK; 1.16 is Han-safe */
+  --lh-snug: 1.32; /* h3/h4/h5 */
+  --lh-normal: 1.6; /* Latin body / UI */
+  --lh-relaxed: 1.75; /* Latin long-form */
+  /* 对齐 Manus：它的中文正文与 h1 都是 1.5（16/24、36/54）。原来 1.8 是自己定的
+     「给中文留气」那一档，比它松出一大截，长段落读着散。 */
+  /* 对齐 Manus：它的中文正文和 h1 都是 1.5（实测 16/24 与 36/54）。
+     原来 1.8 是自己定的「给中文留气」那一档，比它松出一大截，长段落读着散。 */
+  --lh-cjk: 1.5;
+  --lh-ui: 1.43; /* 14/20 —— 照 ChatGPT 的 body-small 行高 */
+
+  /* Negative tracking flatters Latin display but SQUEEZES Han. Values kept mild
+     (Linear/Anthropic zone, not Geist-extreme); body sits at 0 so Chinese is
+     never squeezed, and mixed headings stay gentle. */
+  /* 字距一律 0，对齐 Manus（它 body 与 h1 都是 letter-spacing: normal）。
+     原来给英文标题留了 -0.02em / -0.008em 的负字距，是拉丁排版的常规做法，但同一个
+     标题里中文不能收（收了挤在一起），于是中英两半松紧不一。多语种更没法维护：
+     每种文字的合适字距都不同，留一个全局 0 才是能守住的规矩。 */
+  --tr-display: 0;
+  --tr-head: 0;
+  --tr-body: 0; /* CJK-safe: never negative on body / mixed text */
+  --tr-cjk: 0; /* guard — all CJK (body + headings). Han is never tracked negative */
+  --tr-label: 0; /* CJK-first labels sit at 0; positive tracking is Latin-caps only */
+  --tr-caps: 0.08em; /* the rare Latin all-caps micro-label — use sparingly */
+
+  /* ---- Spacing (Vercel scale) -------------------------------------------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 40px;
+  --s9: 48px;
+  --s10: 64px;
+  --s11: 80px;
+  --s12: 96px;
+  --s13: 128px;
+
+  /* ---- Radii --------------------------------------------------------------
+     照 ChatGPT 的实测值收档：它整站只有 8（71 处）、10（41 处）、全圆（按钮与胶囊）
+     三种，加输入区那一处 28。我们原来六档（6/8/12/16/22/28）且没规定哪档给什么，
+     同一屏能同时出现三种圆角——这是「看着不齐」的一个来源。
+
+     2026.08.07 两处返工：
+     一是名字。上一版留着八个名字但只有四个值——xs 和 sm 都是 8、md 和 lg 都是 10、
+     xl 和 2xl 都是 28。看名字以为有八档，写的时候只能靠猜，等于没有规范。
+     现在名字就是值，不会再出现两个名字同一个值。
+     二是补小端。上一版最小一档是 8，可细条、键帽、图标钮这些东西 8 太圆，
+     于是全站三十处只能行内硬写 2/3/4/5/6/9，档位表管不住它们。照 Cloudflare
+     的阶梯把 2/4/6 补上，硬写的全部收回档内。
+
+     圆角只许从这里取：不写行内数值，也不按尺寸乘系数算。
+     `scripts/check-tokens.mjs` 在构建前把关，档外的值直接构建失败。 */
+  --r-2: 2px; /* 细条与微装饰：进度条、音量条、滚动条 */
+  --r-4: 4px; /* 键帽、行内代码、小色块 */
+  --r-6: 6px; /* 图标钮与小控件（照他们的 28×28／6） */
+  --r-8: 8px; /* 输入、按钮、徽标 */
+  --r-10: 10px; /* 列表项、菜单项、卡片 —— 主力档 */
+  --r-16: 16px; /* 弹窗、命令面板、大面板与大卡 */
+  --r-28: 28px; /* 输入区那一档 */
+  --r-round: 999px; /* 标记、标签、头像、圆形发送钮 */
+
+  /* ---- Layout ------------------------------------------------------------- */
+  --rail-w: 232px;
+  --rail-w-compact: 56px; /* ChatGPT rail measures 52, shadcn 48 — 40px slots + 8px margins */
+  --right-w: 336px;
+  --composer-h: 60px;
+  --topbar-h: 52px;
+  /* 720px 在当前 16px 中英混排样本中约为 66 字，落在长文阅读的舒适区间。 */
+  --w-read: 47rem; /* 752px —— 照 Manus 实测的阅读列宽（视口 1280 时它是 264–1016） */
+
+  /* ---- Z ------------------------------------------------------------------ */
+  --z-rail: 20;
+  --z-sticky: 30;
+  --z-composer: 40;
+  --z-popover: 60;
+  --z-modal: 80;
+  --z-overlay: 100;
+  --z-toast: 120;
+
+  /* ---- Motion ------------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out, premium settle */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 150ms;
+  --dur-2: 200ms;
+  --dur-3: 260ms;
+  --dur-4: 420ms;
+
+  /* ======================================================================
+     WORK MODE (light) — cool near-neutral with a whisper of green,
+     never warm paper. Border-first surfaces.
+     ====================================================================== */
+  color-scheme: light;
+
+  /* 照 ChatGPT：页底与侧栏是同一个近白（它是 #fcfcfc），第二层 #f9f9f9、
+     第三层 #ececec，选中态是 10% 黑。我们保留一点冷调（他签认过冷白皮肤），
+     亮度按它的阶梯走。 */
+  --bg: #fbfcfb;
+  --bg-tint: #fbfcfb; /* 侧栏不再另起一个灰底：与页同色，只靠发丝线分开 */
+  --surface: #ffffff;
+  --brand-mark-surface: #ffffff; /* 品牌素材统一使用浅色底，深色主题也保留原始配色的可见性。 */
+  --surface-2: #f4f5f4; /* 悬停 / 内嵌填充（对应它的 #f9f9f9 一档） */
+  --surface-3: #eaece9; /* 按下 / 更深内嵌（对应 #ececec） */
+  --surface-inset: #f8f9f8;
+
+  --ink: #14171a; /* cool near-black */
+  --ink-2: #565d62;
+  /* ink-3 carries REAL metadata text (timestamps, company lines, kbd, inactive
+     tabs) — it must clear WCAG AA on every surface it can land on:
+     --surface 5.10 / --bg 4.75 / --surface-2 4.57. (It used to be #6b7278,
+     which cleared the first two at 4.88 / 4.54 but only reached 4.38 on
+     --surface-2 — and inset fills are exactly where metadata rows sit.)
+     ink-4 is decorative/disabled ONLY: never running text, never placeholders. */
+  --ink-3: #686f75;
+  --ink-4: #a8aeb2;
+
+  /* ChatGPT 的发丝线是 5% 黑（border-light / border-sharp = #0000000d），
+     选中与悬停描边 10% 黑。我们原来那条 #e6e9e7 约等于 9%，一眼看过去线偏重。 */
+  --line: rgba(13, 13, 13, 0.07);
+  --line-2: rgba(13, 13, 13, 0.12);
+  --line-strong: rgba(13, 13, 13, 0.2);
+
+  /* Brand / primary action — signal green (the single flashlight hue) */
+  /* Two greens, and the split is by role, not by taste:
+     --signal is a FILL (button backgrounds, borders, dots). White on it clears
+     4.5:1 (4.71), which is what a filled control needs.
+     --signal-text is anything DRAWN AS FOREGROUND — green words, glyphs, icons.
+     Green-on-light is the other direction and --signal doesn't survive it:
+     4.71 on --surface but 4.38 on --bg and 4.22 on --surface-2, i.e. it fails
+     AA exactly where metadata rows sit. --signal-text 还要能落在绿色浅底上，因而取
+     更深一档：冷、暖三层表面与浅绿底均不低于 5.0:1。Never use --signal as a color:. */
+  --signal: #0c8459;
+  --signal-hover: #0b7a52;
+  --signal-press: #0a7049;
+  --signal-ink: #ffffff;
+  --signal-weak: rgba(14, 169, 114, 0.1);
+  --signal-weak-2: rgba(14, 169, 114, 0.16);
+  --signal-line: rgba(14, 169, 114, 0.32);
+  --signal-text: #08704b; /* readable green text on light and signal-weak */
+
+  /* 点阵底纹：12 像素一格（做法照 Cloudflare 的 Ask AI 侧栏，实测记在
+     21_开源Greenroom 的拆解文档里）。点要淡到「有质感但读不出」的程度——
+     比发丝线还轻一档；配套的光斑用品牌绿，不用他们的橙。
+     图案只在这里定义一次，助手栏和登录页都引它，不各写一套。 */
+  --dot: rgba(13, 13, 13, 0.075);
+  --dot-hot: rgba(14, 169, 114, 0.5);
+  --dot-field: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  --dot-cell: 12px 12px;
+
+  /* Deep brand (headers, marks) */
+  --forest: #0d3322;
+  --forest-2: #0a2619;
+
+  /* Status hues — state ONLY, never decoration */
+  --blue: #2e6ee6;
+  --blue-weak: rgba(46, 110, 230, 0.1);
+  --blue-line: rgba(46, 110, 230, 0.3);
+  --blue-text: #2159c9;
+
+  --amber: #c9820f;
+  --amber-weak: rgba(201, 130, 15, 0.12);
+  --amber-line: rgba(201, 130, 15, 0.32);
+  --amber-text: #875704;
+
+  --red: #ce342e; /* white action labels retain > 4.5:1 contrast */
+  --red-weak: rgba(220, 59, 52, 0.1);
+  --red-line: rgba(220, 59, 52, 0.3);
+  --red-text: #c02a24;
+
+  --indigo: #4f46c9;
+  --indigo-text: #4338a8;
+  --indigo-weak: rgba(79, 70, 201, 0.1);
+  --teal: #00838f;
+  --teal-text: #006b75;
+  --teal-weak: rgba(0, 131, 143, 0.1);
+  --violet: #7358f6;
+  --violet-weak: rgba(115, 88, 246, 0.1);
+  --violet-line: rgba(115, 88, 246, 0.3);
+  --violet-text: #5b3fe0;
+
+  /* Shadows — border-first; real shadow only for floating layers */
+  --shadow-xs: 0 1px 2px rgba(16, 20, 18, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 20, 18, 0.06), 0 1px 1px rgba(16, 20, 18, 0.04);
+  --shadow-md: 0 6px 16px -6px rgba(16, 20, 18, 0.12),
+    0 2px 5px rgba(16, 20, 18, 0.06);
+  --shadow-lg: 0 14px 36px -10px rgba(16, 20, 18, 0.18),
+    0 4px 10px rgba(16, 20, 18, 0.07), 0 0 0 1px rgba(16, 20, 18, 0.04);
+
+  /* 玻璃浮层（配 backdrop-filter: blur(24px) saturate(1.7) 用）。
+     不透明度按 Live 那套的教训定：透太多是事故——模糊没生效或性能降级的机器上，
+     下层页面的文字会直接穿进浮层。0.88 在有模糊时质感够，没模糊时也是一个能读的面。 */
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-line: rgba(13, 13, 13, 0.1);
+  /* 顶边一道内高光，玻璃的厚度感来自这里 */
+  --glass-sheen: rgba(255, 255, 255, 0.7);
+  --shadow-xl: 0 32px 72px -18px rgba(16, 20, 18, 0.28),
+    0 10px 22px rgba(16, 20, 18, 0.1);
+  --ring: 0 0 0 3px var(--signal-weak-2);
+  --ring-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--signal);
+
+  /* ======================================================================
+     LIVE MODE (dark cockpit) — near-black with green-cool cast,
+     premium glass panels that sit over Zoom/Meet.
+     ====================================================================== */
+  --live-bg: #090b0a;
+  --live-bg-2: #0d100e;
+  --live-scrim: rgba(6, 8, 7, 0.62);
+
+  /* 7 月初版的玻璃材质：72% 深色底配合真实背景模糊，保留下层环境感；文字与控件
+     始终保持完整不透明度。透明度滑杆只覆盖这两项表面令牌，不再压灰整棵界面。 */
+  --live-glass: rgba(20, 24, 22, 0.72);
+  --live-glass-2: rgba(30, 35, 32, 0.64);
+  --live-raise: rgba(44, 50, 46, 0.66);
+  --live-solid: #101312; /* opaque cockpit panel (green-black) */
+
+  --live-text: #f1f5f2;
+  --live-2: #b6bfb9;
+  --live-3: #808a84;
+  --live-4: #5a635d;
+
+  --live-line: rgba(255, 255, 255, 0.1);
+  --live-line-2: rgba(255, 255, 255, 0.16);
+  --live-hair: rgba(255, 255, 255, 0.06);
+
+  --live-signal: #34e0a1; /* bright live green — listening / active */
+  --live-signal-dim: rgba(52, 224, 161, 0.16);
+  --live-signal-line: rgba(52, 224, 161, 0.34);
+  --live-blue: #5b93f7;
+  --live-amber: #eab24a;
+  --live-red: #f2665d;
+
+  /* 轻边界只负责勾出玻璃厚度，不能把浮层围成一块黑板。 */
+  --live-shadow: 0 24px 70px rgba(0, 0, 0, 0.6),
+    0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --live-glow: 0 0 0 1px var(--live-signal-line),
+    0 0 24px -4px rgba(52, 224, 161, 0.4);
+}
+
+/* ============================================================================
+   WARM PAPER（效果稿候选 B）——同一套语义令牌的暖纸版本：米白纸面、暖调墨色，
+   衬线大标题不变。挂在 data-paper="warm" 上，冷调（默认）与暖纸只差这一层，
+   组件零改动。对标 Claude 的米白编辑感；绿色品牌色照旧。
+   ============================================================================ */
+:root[data-paper="warm"] {
+  --bg: #f7f5f0;
+  --bg-tint: #f1eee7;
+  --surface: #fffdf9;
+  --surface-2: #f3f0e9;
+  --surface-3: #eae6dd;
+  --surface-inset: #fcfaf5;
+
+  --ink: #171512;
+  --ink-2: #575249;
+  --ink-3: #6b665c;
+  --ink-4: #aca69a;
+
+  --line: #e8e4da;
+  --line-2: #d9d4c8;
+  --line-strong: #c4bfb1;
+}
+
+/* Explicit dark scope for the live cockpit / second-device / landing hero.
+   Applied via [data-surface="live"] so those trees flip without a global
+   dark mode (Work app stays light regardless of OS setting). */
+[data-surface="live"] {
+  color-scheme: dark;
+  --bg: var(--live-bg);
+  --surface: var(--live-glass);
+  /* 这两层原来没接进来：浮层里用到 --surface-2 / --surface-3 的地方（次要按钮底、
+     图标钮悬停、内嵌填充）会拿浅色主题那两个近白值去画，在近黑的玻璃面板上就是
+     一块突然发亮的底。接到玻璃自己的两层上。 */
+  --surface-2: var(--live-glass-2);
+  --surface-3: var(--live-raise);
+  --surface-inset: var(--live-glass-2);
+  --ink: var(--live-text);
+  --ink-2: var(--live-2);
+  --ink-3: var(--live-3);
+  --ink-4: var(--live-3);
+  --line: var(--live-line);
+  --line-2: var(--live-line-2);
+  --line-strong: var(--live-line-2);
+}
+
+/* ============================================================================
+   WORK MODE (dark) — a full, sturdy dark workspace (Linear/GitHub grade:
+   solid green-black surfaces, not the Live cockpit's translucent glass).
+   Applied globally via :root[data-theme="dark"]; every semantic token flips,
+   so components built on tokens go dark with no per-component work.
+   ============================================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c0f0e;
+  --bg-tint: #101413;
+  --surface: #151a18;
+  --surface-2: #1c211e;
+  --surface-3: #252b27;
+  --surface-inset: #101412;
+
+  --ink: #edf0ee;
+  --ink-2: #a6aea9;
+  /* 2026.08.05 从 #828a85 提亮：这一档小字在带底色的块上（面试间那条绿色提示带、
+     选中的选项卡）掉到 4.3:1，差一点点过不了 AA。普通底色上本来就够，提亮只会更够。
+     深色体检脚本 dark.mjs 逐屏量的就是这个。 */
+  --ink-3: #8f9792; /* metadata text: 4.97 on --surface, 5.43 on --bg, 4.61 on --surface-2 */
+  --ink-4: #545b56;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.22);
+
+  --signal: #16bd85;
+  --signal-hover: #20c78e;
+  --signal-press: #2ad097;
+  --signal-ink: #04120c;
+  --signal-weak: rgba(52, 224, 161, 0.13);
+  --signal-weak-2: rgba(52, 224, 161, 0.2);
+
+  /* 深色下点阵改成浅色的点，光斑也提亮一档，否则在近黑底上整层看不见 */
+  --dot: rgba(255, 255, 255, 0.075);
+  --dot-hot: rgba(52, 224, 161, 0.42);
+  --signal-line: rgba(52, 224, 161, 0.34);
+  --signal-text: #4ddba4;
+
+  --forest: #10442d;
+  --forest-2: #0c3322;
+
+  --blue-weak: rgba(91, 147, 247, 0.16);
+  --blue-line: rgba(91, 147, 247, 0.36);
+  --blue-text: #7ba6f6;
+  --amber-weak: rgba(234, 178, 74, 0.16);
+  --amber-line: rgba(234, 178, 74, 0.36);
+  --amber-text: #e6b45c;
+  --red-weak: rgba(242, 102, 93, 0.16);
+  --red-line: rgba(242, 102, 93, 0.36);
+  --red-text: #f18981;
+  --indigo: #a39bff;
+  --indigo-text: #b6afff;
+  --indigo-weak: rgba(163, 155, 255, 0.16);
+  --teal: #42cbd0;
+  --teal-text: #6bdbdf;
+  --teal-weak: rgba(66, 203, 208, 0.16);
+  --violet-weak: rgba(157, 134, 248, 0.16);
+  --violet-line: rgba(157, 134, 248, 0.36);
+  --violet-text: #a794f8;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px -6px rgba(0, 0, 0, 0.62), 0 2px 5px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 14px 36px -10px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  --glass: rgba(30, 35, 32, 0.86);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-sheen: rgba(255, 255, 255, 0.1);
+  --shadow-xl: 0 32px 72px -18px rgba(0, 0, 0, 0.8), 0 10px 22px rgba(0, 0, 0, 0.55);
+  --ring-focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--signal);
+}

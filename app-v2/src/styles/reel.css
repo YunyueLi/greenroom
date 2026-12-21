@@ -1,0 +1,209 @@
+/* ============================================================================
+   产品窗口与展示台
+   ----------------------------------------------------------------------------
+   形态照 cursor.com/home：底图上浮着带窗饰的产品窗口，主窗口大、小窗口压角。
+   窗口里跑的是这个应用自己的界面（同源 iframe），按 1360×860 渲染再整体缩放，
+   所以窄屏上是等比缩小的真界面，不是另一套凑出来的窄版式。
+   ============================================================================ */
+
+.lp-stage,
+.lp-reel {
+  position: relative;
+  width: 100%;
+}
+
+/* ---- 窗饰：三点 + 居中标题 ---- */
+
+.lp-win-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--paper-2, #edeae1);
+  border-bottom: 1px solid var(--hairline-soft, rgba(28, 28, 28, 0.09));
+}
+.lp-win-dots {
+  display: flex;
+  gap: 6px;
+}
+.lp-win-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(28, 28, 28, 0.16);
+}
+.lp-win-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted, #777570);
+  pointer-events: none;
+}
+
+/* ---- 窗口本体 ---- */
+
+.lp-win {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(28, 24, 18, 0.18), 0 6px 16px rgba(28, 24, 18, 0.1),
+    0 0 0 1px rgba(28, 24, 18, 0.08);
+}
+
+/* 能拖的那扇：位移写在 --dx/--dy 上，不动布局。
+   拖的时候升一档影子并停掉过渡 —— 有过渡的话窗口会追着指针慢半拍。 */
+.lp-win.can-drag {
+  --dx: 0px;
+  --dy: 0px;
+  transform: translate(var(--dx), var(--dy));
+  transition: box-shadow 200ms ease;
+}
+.lp-win.can-drag .lp-win-bar {
+  cursor: grab;
+  touch-action: none;
+}
+.lp-win.can-drag[data-dragging] {
+  box-shadow: 0 44px 90px rgba(28, 24, 18, 0.26), 0 10px 22px rgba(28, 24, 18, 0.14),
+    0 0 0 1px rgba(28, 24, 18, 0.1);
+}
+.lp-win.can-drag[data-dragging] .lp-win-bar {
+  cursor: grabbing;
+}
+/* 拖动中让指针穿过 iframe：否则鼠标一进窗口内容区，pointermove 就断了 */
+.lp-win.can-drag[data-dragging] .lp-win-app {
+  pointer-events: none;
+}
+/* 取景框宽度恒为 100%，只有高度跟着 --k 走 —— 宽度不参与 --k 的推导，
+   所以不会绕成循环依赖。--k 由脚本量出来写在这个元素上。 */
+.lp-win-view {
+  --k: 1;
+  position: relative;
+  width: 100%;
+  height: calc(var(--h) * var(--k));
+  overflow: hidden;
+}
+
+/* 定高裁切模式（首屏那扇主窗口用）：窗口高度由外面的展示台定，
+   取景框吃掉剩下的高度，应用超出的部分裁掉 —— 这样应用是接近原尺寸的，不是缩小版。 */
+.lp-win.is-fill {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.lp-win.is-fill .lp-win-bar {
+  flex: none;
+}
+.lp-win.is-fill .lp-win-view {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+.lp-win-app,
+.lp-win-hold {
+  position: absolute;
+  inset: 0;
+  width: var(--w);
+  height: var(--h);
+  border: 0;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+/* 里头是真产品在跑，而且真能点：这一页不是截图墙。
+   滚轮由脚本转交给外层页面（见 ProductReel 的 letPageScroll），
+   否则鼠标停在窗口上时滚动会被应用里的列表吃掉，整页像卡住了。 */
+.lp-win-app {
+  pointer-events: auto;
+}
+.lp-win-hold {
+  background: linear-gradient(180deg, #fbfcfb, #f2f3f2);
+}
+
+/* ---- 首屏展示台：底图 + 两个窗口 ----
+   几何照 cursor.com/home 在 1440 宽实测：展示台 1300×720（65:36），圆角 4，整块裁切；
+   底图满铺、不模糊（它只压了一层 5% 的极淡渐变）；主窗口绝对定位在
+   left 8.5% / top 6.9% / 83.1% × 86.1%，圆角 10，一层大而软的影子。
+
+   关键一点：主窗口是**定高**的，里头的应用按窗口宽度缩放后**超出的部分裁掉** ——
+   不是把整个应用等比缩到窗口里。所以应用看着接近原尺寸，像一台真的桌面，
+   而不是一张被缩小的整页截图。 */
+
+.lp-stage {
+  position: relative;
+  aspect-ratio: 65 / 36;
+  border-radius: 4px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 底图用母站那张版画，压暗、模糊、放大 —— 只当氛围，不跟窗口抢。
+   这一档已经定过了，别再换图换参数。 */
+.lp-stage-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("/art/plate-hero.webp") center 22% / cover no-repeat;
+  filter: blur(2px) saturate(0.8);
+  opacity: 0.5;
+  transform: scale(1.06);
+}
+.lp-stage-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(246, 244, 239, 0.55), rgba(246, 244, 239, 0.8));
+}
+.lp-stage-main {
+  position: absolute;
+  z-index: 1;
+  left: 8.5%;
+  top: 6.9%;
+  width: 83.1%;
+  height: 86.1%;
+}
+/* 小窗口压在主窗口右下角，并且探出展示台的右边缘被裁掉一点 ——
+   参照站就是这么叠的：裁切让它像真摆在桌面上，而不是拼进版面的第二张图。 */
+.lp-stage-side {
+  position: absolute;
+  z-index: 2;
+  right: 2.5%;
+  bottom: 5%;
+  /* 提词那一屏是竖排长文，太窄了每行只剩三四个词、行行都在断。
+     给到 28%（1300 的台面上约 364px，缩放系数 0.85），字才是能读的大小。 */
+  width: 28%;
+}
+
+/* ---- 功能区那一块 ---- */
+
+.lp-reel-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.lp-reel-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted, #777570);
+}
+.lp-reel-open {
+  font-size: 14px;
+  color: var(--ink, #26251e);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  /* 手机上小窗口没地方放，收掉 —— 叠在主窗口上只会互相挡 */
+  .lp-stage-side {
+    display: none;
+  }
+  .lp-stage {
+    padding: 14px;
+  }
+}

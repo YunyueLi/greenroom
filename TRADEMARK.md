@@ -1,35 +1,37 @@
-# greenroom Trademark and Brand Policy
+# Greenroom Trademark and Brand Policy
 
-The greenroom name, logo, wordmark, app icon, domain names, product screenshots,
-visual identity, and distinctive product look and feel are reserved by Yunyue
-Li.
+The Greenroom name, logo, wordmark, app icon, domain (`greenroom.ungetsu.net`),
+product screenshots, and distinctive visual brand identity are reserved by
+Yunyue Li.
 
 ## Allowed Uses
 
-You may:
+Except for Excluded Parties defined in `LICENSE`, you may:
 
-- refer to the open-source project as "greenroom Community Edition"
-- state that a tool is "compatible with the greenroom workspace format" if it
-  implements the public workspace contract
-- link to the official project or documentation
+- refer to the repository factually as "Greenroom"
+- state that an independent fork or tool is "compatible with Greenroom"
+- link to the official repository or documentation
 - use the name in factual, non-misleading technical discussion
 
 ## Restricted Uses
 
-You may not, without written permission:
+Without written permission, no party may:
 
-- use the greenroom name, logo, icon, or wordmark for a competing product or
+- use the Greenroom name, logo, icon, or wordmark for a competing product or
   hosted service
-- imply that your project is official, endorsed, or operated by greenroom
-- use greenroom brand assets in app icons, marketing pages, screenshots, or
+- imply that an independent deployment or fork is official, endorsed, or
+  operated by Greenroom
+- reuse Greenroom brand assets in app icons, marketing pages, screenshots, or
   store listings
 - register confusingly similar domains, packages, products, or social accounts
-- copy the official product visual identity in a way that confuses users
 
-## Forks and Compatible Tools
+## Forks and Self-Deployments
 
-Forks and compatible tools should use their own names and visual identity. A
-clear phrase such as "compatible with the greenroom workspace format" is
-acceptable; presenting the fork as the official greenroom product is not.
+Self-deployments and forks must use their own brand name and visual identity
+when offered to third parties. Presenting an independent deployment as the
+official Greenroom service is prohibited.
+
+Excluded Parties defined in `LICENSE` receive no trademark or brand usage
+permissions of any kind.
 
 For brand permission, contact the project owner.

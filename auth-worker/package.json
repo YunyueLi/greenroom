@@ -1,0 +1,24 @@
+{
+  "name": "greenroom-auth-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types --include-runtime false --strict-vars false && tsc --noEmit",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "restore:check": "node scripts/restore-check.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "better-auth": "1.7.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260914.1",
+    "@types/node": "26.5.1",
+    "esbuild": "0.28.1",
+    "miniflare": "5.20260911.0-alpha",
+    "typescript": "5.9.3",
+    "undici": "7.29.0",
+    "wrangler": "4.131.1"
+  }
+}

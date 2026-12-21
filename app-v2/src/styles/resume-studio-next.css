@@ -1,0 +1,2549 @@
+/* Resume Studio 2026: task-first workspace built on the existing Greenroom tokens. */
+.studio-home,
+.studio-next {
+  min-width: 0;
+}
+
+.studio-next {
+  --studio-workbar-h: 48px;
+}
+
+.studio-home {
+  display: grid;
+  gap: var(--s6);
+  padding-bottom: calc(var(--s8) + env(safe-area-inset-bottom));
+}
+
+.studio-home-back,
+.studio-history-btn,
+.studio-autosave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: 32px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+
+.studio-home-back:hover,
+.studio-history-btn:hover:not(:disabled) {
+  background: var(--surface-inset);
+  color: var(--ink);
+}
+
+.studio-history-btn {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.studio-history-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.studio-autosave {
+  flex: none;
+  min-height: 28px;
+  padding-inline: var(--s2);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.studio-autosave.is-saved {
+  color: var(--signal-text);
+}
+
+.studio-autosave.is-local,
+.studio-autosave.is-dirty {
+  color: var(--ink-2);
+}
+
+.studio-autosave.is-error {
+  color: var(--red-text);
+}
+
+.studio-autosave svg {
+  flex: none;
+}
+
+.studio-autosave-short {
+  display: none;
+}
+
+.studio-save-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: 32px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-8);
+  color: white;
+  background: var(--signal);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+}
+.studio-save-control:hover:not(:disabled) {
+  background: var(--signal-strong, var(--signal));
+}
+.studio-save-control.is-error {
+  background: var(--red-text);
+}
+.studio-save-control:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+/* 文档工具栏是一条平直的工作带，不再用贯穿整屏的大胶囊包住所有控件。 */
+.studio-next .page-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--studio-workbar-h);
+  margin-bottom: var(--s4);
+  padding: 5px 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.studio-next .page-head-l,
+.studio-next .page-head-r {
+  min-width: 0;
+  gap: var(--s1);
+}
+
+.studio-next .page-head-l {
+  padding-left: 2px;
+}
+
+.studio-next .page-head-r {
+  justify-content: flex-end;
+  padding-right: 2px;
+}
+
+/* 版本记录是次级工具，不再用“当前/使用中”的绿色状态抢占保存语义。文档是否保存
+   只由左侧文档名旁的状态回答；这里明确写“版本历史”，并把所看快照作为元数据。 */
+.studio-next .verhist-trigger {
+  min-height: 36px;
+  box-shadow: none;
+  background: transparent;
+}
+
+.studio-next .verhist-trigger:hover {
+  background: var(--surface-inset);
+}
+
+.studio-next .verhist-label {
+  color: var(--ink-2);
+  font-weight: var(--w-medium);
+}
+
+.studio-next .verhist-meta {
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+  color: var(--ink-3);
+}
+
+.studio-history-controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.studio-history-controls .studio-history-btn {
+  width: 32px;
+  min-height: 32px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.studio-history-controls .studio-history-btn + .studio-history-btn {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+.studio-document-more {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 58px;
+  min-height: 36px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
+}
+
+.studio-document-more:hover {
+  background: var(--surface-inset);
+  color: var(--ink);
+}
+
+.studio-document-more span.is-over {
+  color: var(--amber-text, var(--ink-2));
+}
+
+.studio-document-menu {
+  min-width: 196px;
+}
+
+.studio-export-trigger.btn {
+  min-width: 104px;
+  min-height: 36px;
+  justify-content: center;
+  border-radius: var(--r-8);
+}
+.studio-export-chevron {
+  margin-left: 2px;
+}
+.rs-export-menu {
+  width: 220px;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: var(--r-12);
+  box-shadow: 0 10px 28px rgb(20 24 21 / 14%);
+}
+.rs-export-item {
+  min-height: 40px;
+}
+.rs-export-item[data-disabled] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.rs-export-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.rs-delivery-export {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* 紧凑模式由 JS 和容器宽度共同确认。即使首次测量尚未稳定，桌面也不会先闪出
+   “文档操作”并与外部页数、版式重复；进入 880px 以下后才整组切换。 */
+@container (max-width: 1023px) {
+  .studio-next .studio-document-more {
+    display: inline-flex;
+  }
+
+  .studio-next .page-head-r > .sheet-pages {
+    display: none;
+  }
+
+  /* 紧凑桌面仍用锚定面板。触发动作在“更多”菜单里，但 Popover 必须保留一个
+     实际锚点，否则会按视口原点定位，出现整块面板漂到页面角落的回归。 */
+  .studio-next .page-head-r > .sheet-tools.is-compact-owned {
+    display: flex;
+    width: 0;
+    height: 0;
+    margin: 0;
+    overflow: visible;
+  }
+}
+
+.sheet-tool-anchor {
+  display: block;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.studio-next .sheet-pages {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-8);
+  background: var(--surface-inset);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.studio-fit-page-action {
+  color: var(--signal-text, var(--ink-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal-text, var(--ink-2)) 18%, transparent);
+}
+
+.studio-fit-page-action.is-over {
+  color: var(--amber-text, var(--ink-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber-text, var(--ink-2)) 18%, transparent);
+}
+
+.studio-fit-page-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--amber-text, var(--ink-2)) 8%, var(--surface));
+}
+
+.studio-fit-page-action:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.studio-fit-page-action strong {
+  color: inherit;
+  font-weight: var(--w-semibold);
+}
+
+.rshome-head,
+.rshome-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s5);
+}
+
+.rshome-head h1,
+.rshome-section-head h2,
+.rshome-start h2,
+.studio-task-rail h2,
+.studio-task-rail h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.rshome-head h1 {
+  max-width: 18em;
+  font-size: 28px;
+  font-weight: var(--w-semibold);
+  line-height: 1.25;
+}
+
+.rshome-head p,
+.rshome-section-head p,
+.rshome-start-copy p,
+.studio-task-rail header p,
+.studio-task-rail section > p {
+  max-width: 62em;
+  margin: var(--s1) 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  text-wrap: pretty;
+}
+
+.rshome-start {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s2);
+  padding: var(--s6) 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.rshome-start h2 {
+  color: var(--ink-2);
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.rshome-section-head h2 {
+  color: var(--ink);
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.rshome-start-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.rshome-start-path {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: var(--s3);
+  min-height: 92px;
+  padding: var(--s4);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  text-align: left;
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.rshome-start-path:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 12px 30px rgba(22, 27, 22, 0.07);
+}
+
+.rshome-start-path:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rshome-start-path:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rshome-start-path:disabled .rshome-start-go {
+  visibility: hidden;
+}
+
+.rshome-start-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-10);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+}
+
+.rshome-start-path.is-primary .rshome-start-icon {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+  color: var(--signal-text);
+}
+
+.rshome-start-go {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 40px;
+  color: var(--ink-3);
+}
+
+.rshome-start-path > span:nth-child(2) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.rshome-start-go > svg {
+  transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+
+.rshome-start-path:hover .rshome-start-go > svg,
+.rshome-start-path:focus-visible .rshome-start-go > svg {
+  color: var(--signal-text);
+  transform: translateX(2px);
+}
+
+.rshome-start-path strong,
+.rshome-card strong,
+.rshome-template strong,
+.rs-target-list strong,
+.rs-template-list strong {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.rshome-start-path small,
+.rshome-template small,
+.rs-target-list small,
+.rs-template-list small {
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  text-wrap: pretty;
+}
+
+.rshome-library,
+.rshome-templates {
+  display: grid;
+  gap: var(--s4);
+}
+
+.rshome-templates {
+  margin-top: var(--s2);
+  padding-top: var(--s6);
+  border-top: 1px solid var(--line);
+}
+
+.rshome-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 34px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+
+.rshome-text-action:hover {
+  color: var(--ink);
+}
+
+.rshome-library-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.rshome-file-groups {
+  display: grid;
+  gap: var(--s6);
+}
+
+.rshome-file-group {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.rshome-file-group > h3 {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.rshome-grid {
+  display: grid;
+  /* 一张卡要同时让人看清真实纸面、版本身份和交付状态。两列是这组信息的最低
+     完整宽度；四列会把说明和操作压成碎行，也让真实 A4 缩略图失去判断价值。 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  width: 100%;
+}
+
+.rshome-card-frame {
+  position: relative;
+  min-width: 0;
+}
+
+.rshome-card-frame > .rshome-card {
+  width: 100%;
+}
+
+.rshome-card-frame:focus-within > .rshome-card {
+  border-color: var(--signal-line);
+}
+
+/* 开始入口在超宽容器里才展开为四栏；它与版本卡的两列信息布局相互独立。 */
+@container (min-width: 1440px) {
+  .rshome-start-paths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rshome-start-path {
+    min-height: 104px;
+  }
+}
+
+.rshome-card {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: 168px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.rshome-card:hover {
+  border-color: var(--line-strong);
+}
+
+.rshome-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rshome-card-empty {
+  cursor: default;
+  color: var(--ink-2);
+  background: color-mix(in oklab, var(--surface) 58%, var(--surface-inset) 42%);
+  border-color: color-mix(in oklab, var(--line) 78%, transparent);
+  box-shadow: none;
+}
+
+.rshome-card-empty .rshome-card-paper {
+  background: color-mix(in oklab, var(--surface-inset) 88%, var(--surface-3) 12%);
+}
+
+.rshome-card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--s2);
+  color: var(--ink-3);
+}
+
+.rshome-card-placeholder-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-12);
+  background: color-mix(in oklab, var(--surface) 76%, transparent);
+}
+
+.rshome-card-placeholder small {
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+}
+
+.rshome-card-empty .rshome-card-main {
+  opacity: 0.58;
+}
+
+.rshome-card-empty:disabled {
+  cursor: default;
+  opacity: 1;
+  transform: none;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.rshome-card-empty.is-actionable {
+  cursor: pointer;
+  color: var(--ink);
+  background: color-mix(in oklab, var(--surface) 88%, var(--signal-weak) 12%);
+  border-color: color-mix(in oklab, var(--signal-line) 72%, var(--line));
+  box-shadow: none;
+}
+
+.rshome-card-empty.is-actionable .rshome-card-paper {
+  background: color-mix(in oklab, var(--surface-inset) 82%, var(--signal-weak) 18%);
+}
+
+.rshome-card-empty.is-actionable .rshome-card-placeholder-icon {
+  border-color: color-mix(in oklab, var(--signal-line) 68%, var(--line-strong));
+  color: var(--signal-text);
+}
+
+.rshome-card-empty.is-actionable .rshome-card-main {
+  opacity: 1;
+}
+
+.rshome-card-empty.is-actionable .rshome-card-open {
+  color: var(--signal-text);
+}
+
+.rshome-card-empty.is-actionable:hover {
+  border-color: var(--signal-line);
+  box-shadow: none;
+}
+
+.rshome-card-paper,
+.rshome-template-paper,
+.rs-template-thumb {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  background: var(--surface-2);
+}
+
+.rshome-card-paper {
+  border-right: 1px solid var(--line);
+  background: var(--surface-inset);
+}
+
+.rshome-card-paper .rs-preview {
+  inset: 16px 12px;
+}
+
+.rshome-card-paper .sheet-wrap {
+  box-shadow: 0 8px 20px -12px rgba(16, 20, 18, 0.28);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.rshome-card:hover .rshome-card-paper .sheet-wrap,
+.rshome-card:focus-visible .rshome-card-paper .sheet-wrap {
+  transform: translateY(-2px);
+}
+
+.rs-preview {
+  position: absolute;
+  inset: var(--s3);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rs-preview .sheet-wrap {
+  margin: 0 auto;
+  transform-origin: top center;
+}
+
+.rshome-card-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s4) var(--s5);
+}
+
+.rshome-card-frame.has-actions .rshome-card-head {
+  padding-right: 44px;
+}
+
+.rshome-card-frame.has-actions .rshome-card-footer {
+  padding-right: 0;
+}
+
+.rshome-card-frame > .rshome-manage {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  top: 7px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rshome-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.rshome-card-kind {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rshome-card-kind svg {
+  flex: 0 0 auto;
+}
+
+.rshome-card-top {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.rshome-card-top > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-md);
+}
+
+.rshome-card-top .fit-score {
+  margin-left: auto;
+}
+
+.rshome-card-meta {
+  display: -webkit-box;
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-normal);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rshome-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 44px;
+  margin-top: auto;
+}
+
+.rshome-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@container (max-width: 900px) {
+  .rshome-grid {
+    /* 版本卡本身已经是“缩略图 + 信息”双栏，手机再并排两张会让“基础版本”
+       等短标签也被拆字。此处改成单列，保持完整标题和 44px 触控区域。 */
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 560px) {
+  .rshome-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 140px auto;
+  }
+
+  .rshome-card-paper {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rshome-card-paper .rs-preview {
+    inset: var(--s3);
+  }
+
+  .rshome-card-paper .sheet-wrap {
+    --sheet-scale: 0.2 !important;
+  }
+
+  .rshome-card-main {
+    min-height: 156px;
+    padding: var(--s3) var(--s5);
+  }
+}
+
+.rshome-archive-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+}
+.rshome-archive-trigger:hover,
+.rshome-archive-trigger:focus-visible {
+  color: var(--ink);
+  background: var(--surface-inset);
+}
+.rshome-archive-dialog {
+  width: min(560px, calc(100vw - 32px));
+  overflow: hidden;
+}
+.rshome-archive-dialog .dlg-head {
+  align-items: flex-start;
+  gap: var(--s4);
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.rshome-archive-dialog .dlg-head > div { min-width: 0; }
+.rshome-archive-dialog .dlg-x { flex: none; margin-top: 1px; }
+.rshome-archive-note {
+  max-width: 52ch;
+  margin: 5px 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+}
+.rshome-archive-list {
+  display: grid;
+  gap: var(--s2);
+  max-height: min(420px, calc(100dvh - 210px));
+  padding: var(--s3);
+  overflow: auto;
+}
+.rshome-archive-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 66px;
+  padding: 11px 12px;
+  border-radius: var(--r-10);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rshome-archive-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+.rshome-archive-row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rshome-archive-row-copy { display: grid; gap: 3px; min-width: 0; }
+.rshome-archive-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rshome-archive-row small { color: var(--ink-3); font-size: var(--t-xs); }
+.rshome-archive-restore { flex: none; }
+
+@media (max-width: 520px) {
+  .rshome-archive-dialog .dlg-head { padding: 18px 18px 15px; }
+  .rshome-archive-list { padding: var(--s2); }
+  .rshome-archive-row { align-items: stretch; flex-direction: column; gap: var(--s3); }
+  .rshome-archive-restore { width: 100%; }
+}
+
+.rshome-template-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s6) var(--s4);
+}
+
+.rshome-template-filters {
+  display: flex;
+  gap: var(--s1);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.rshome-template-filters::-webkit-scrollbar { display: none; }
+.rshome-template-filters button {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-8);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.rshome-template-filters button:hover {
+  color: var(--ink);
+  background: var(--surface-inset);
+}
+.rshome-template-filters button.is-active {
+  color: var(--signal-text);
+  background: var(--signal-weak);
+}
+
+.rshome-template {
+  display: grid;
+  grid-template-rows: 244px auto;
+  gap: var(--s3);
+  min-width: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.rshome-template:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.rshome-template:focus-visible {
+  outline: none;
+}
+
+.rshome-template-paper {
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background: color-mix(in oklab, var(--surface-inset) 96%, var(--signal) 4%);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.rshome-template-paper .rs-preview {
+  inset: 18px 18px 14px;
+}
+
+.rshome-template-paper .sheet-wrap {
+  box-shadow: 0 16px 34px -14px rgba(16, 20, 18, 0.3);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-1) var(--ease);
+}
+
+.rshome-template:hover .rshome-template-paper,
+.rshome-template:focus-visible .rshome-template-paper {
+  transform: translateY(-3px);
+  background: color-mix(in oklab, var(--surface-inset) 93%, var(--signal) 7%);
+  box-shadow: inset 0 0 0 1px var(--signal-line), var(--shadow-lg);
+}
+
+.rshome-template:hover .rshome-template-paper .sheet-wrap,
+.rshome-template:focus-visible .rshome-template-paper .sheet-wrap {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px -14px rgba(16, 20, 18, 0.38);
+}
+
+.rshome-template-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 4px var(--s2);
+  align-items: center;
+  padding: 0 var(--s1);
+}
+
+.rshome-template-copy > strong,
+.rshome-template-copy > small {
+  grid-column: 1;
+}
+
+.rshome-template-copy > strong {
+  font-size: var(--t-base);
+}
+
+.rshome-template-go {
+  display: grid;
+  place-items: center;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: var(--r-round);
+  background: var(--surface-inset);
+  color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease-out);
+}
+
+.rshome-template:hover .rshome-template-go,
+.rshome-template:focus-visible .rshome-template-go {
+  background: var(--signal-weak);
+  color: var(--signal-text);
+  transform: scale(1.04);
+}
+
+.rshome-template-preview {
+  width: min(920px, calc(100vw - 32px));
+  max-height: min(860px, calc(100dvh - 32px));
+}
+.rshome-template-preview-note {
+  max-width: 64ch;
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}
+.rshome-template-preview-stage {
+  display: grid;
+  place-items: start center;
+  min-height: 0;
+  max-height: min(640px, calc(100dvh - 210px));
+  overflow: auto;
+  padding: var(--s5);
+  background: var(--surface-inset);
+  scrollbar-color: var(--line-2) transparent;
+}
+.rshome-template-preview-stage .sheet-wrap {
+  box-shadow: 0 22px 52px -24px rgba(16, 20, 18, 0.38);
+}
+
+/* Four task modes replace the old toolbar-as-information-architecture. */
+.rs-modebar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* 简历工作室把顶栏的中央留白变成业务槽位。四步通过 Portal 成为 topbar
+   的直接子节点，不再在页内占第三层；绝对定位又不会推动面包屑与全局命令。 */
+body:has(.studio-next) .topbar {
+  position: relative;
+}
+
+body:has(.studio-next) .topbar > .rs-modebar {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  z-index: 1;
+  /* 左边页名约 150px，右边完整命令区与助手入口约 330px；再留 40px 视觉间隔。
+     用容器的真实剩余宽度计算，避免 1180/1181px 断点两侧突然碰撞。 */
+  /* 四项是一级流程 Tab，不是四张操作卡。460px 足够容纳中文标签，也不会在
+     顶栏中央形成一整块横向胶囊。 */
+  width: min(460px, calc(100% - 520px));
+  height: 46px;
+  transform: translateX(-50%);
+}
+
+.rs-modebar button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 42px;
+  padding: 5px 10px;
+  border-radius: 0;
+  color: var(--ink-2);
+  text-align: left;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.rs-modebar button:hover {
+  color: var(--ink);
+}
+
+.rs-modebar button.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--signal-text);
+}
+
+.rs-modebar button.is-active::after {
+  position: absolute;
+  right: 50%;
+  bottom: 0;
+  width: 24px;
+  height: 2px;
+  border-radius: var(--r-round);
+  background: var(--signal);
+  content: "";
+  transform: translateX(50%);
+}
+
+.rs-modebar button.is-active > svg,
+.rs-modebar button.is-active strong {
+  color: var(--signal-text);
+}
+
+.rs-modebar button > span {
+  display: block;
+  min-width: 0;
+}
+
+.rs-modebar strong {
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+  white-space: nowrap;
+}
+
+.rs-modebar small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-modebar i {
+  /* 数量是“交付”的一部分，让它参与排版并为自己保留宽度；绝对定位会在
+     助手栏压窄顶栏时直接盖住标题。 */
+  position: static;
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-round);
+  background: var(--red-weak);
+  color: var(--red-text);
+  font: normal var(--w-semibold) var(--t-2xs) / 1 var(--font-sans);
+}
+
+/* 助手栏并排时，工作区顶栏可能只有 574–900px。此时先把全局搜索收成图标，
+   再给四步流程一段有明确边界的中央槽位；两侧仍分别保留页名和全局操作。
+   这是外壳层的并排状态，不使用页面的匿名 container：否则 Portal 进顶栏的四步
+   会误命中编辑区的“手机内容”规则。 */
+@media (min-width: 701px) and (max-width: 1400px) {
+  body:has(.studio-next):has(.aip:not(.is-stage)) .topbar > .rs-modebar {
+    width: min(420px, calc(100% - 210px));
+  }
+
+  body:has(.studio-next):has(.aip:not(.is-stage)) .topbar .cmdk-t,
+  body:has(.studio-next):has(.aip:not(.is-stage)) .topbar .cmdk .kbd {
+    display: none;
+  }
+
+  body:has(.studio-next):has(.aip:not(.is-stage)) .topbar .cmdk {
+    padding-inline: 9px;
+  }
+}
+
+@container (max-width: 1200px) {
+  .rs-modebar small {
+    display: none;
+  }
+}
+
+@media (max-width: 1300px) {
+  body:has(.studio-next) .topbar > .rs-modebar small {
+    display: none;
+  }
+}
+
+/* 平板和窄桌面端优先保留页名、四步和两个全局图标；命令框收成搜索图标。 */
+@media (min-width: 701px) and (max-width: 1180px) {
+  body:has(.studio-next) .topbar > .rs-modebar {
+    width: min(420px, calc(100% - 270px));
+  }
+
+  body:has(.studio-next) .topbar .cmdk-t,
+  body:has(.studio-next) .topbar .cmdk .kbd {
+    display: none;
+  }
+
+  body:has(.studio-next) .topbar .cmdk {
+    padding-inline: 9px;
+  }
+}
+
+.studio-next .studio-grid {
+  grid-template-columns: minmax(0, 1fr) 304px;
+  gap: var(--s5);
+}
+
+.studio-next .studio-grid.is-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ≥1024px 的版式检查器是并排停靠栏，不覆盖 A4。打开时暂时占用原任务侧栏的
+   位置；关闭后岗位要求、模板或交付栏原样回来，正文与版式状态都不重挂载。 */
+.studio-next .studio-grid.has-style-dock,
+.studio-next .studio-grid.is-solo.has-style-dock {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.studio-style-dock-host {
+  display: none;
+  min-width: 0;
+}
+
+.studio-grid.has-style-dock > .studio-task-rail {
+  display: none;
+}
+
+.studio-grid.has-style-dock > .studio-style-dock-host {
+  position: sticky;
+  top: calc(var(--studio-workbar-h) + var(--s3));
+  order: 2;
+  display: block;
+  min-width: 0;
+  max-height: calc(100dvh - var(--topbar-h) - var(--studio-workbar-h) - var(--s8));
+}
+
+.studio-style-dock.sheet-menu.sheet-menu-unified {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: inherit;
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
+}
+
+.studio-style-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 var(--s2) 0 var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-style-dock-head strong {
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+}
+
+.studio-task-rail {
+  order: 2;
+  position: sticky;
+  top: calc(var(--studio-workbar-h) + var(--s3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  max-height: calc(100dvh - var(--topbar-h) - var(--studio-workbar-h) - var(--s8));
+  overflow-y: auto;
+  padding: var(--s4);
+  border-radius: var(--r-10);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.studio-task-rail > header {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s2);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-task-rail > header > svg {
+  margin-top: 2px;
+  color: var(--signal-text);
+}
+
+.studio-task-rail h2 {
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-ui);
+}
+
+.studio-task-rail h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+}
+
+.rs-target-list,
+.rs-delivery-issues {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+
+/* 目标岗位面板的标题已经有一条下分隔线；列表顶边不再重复画第二条。 */
+.rs-target-rail .rs-target-list {
+  border-top: 0;
+}
+
+.rs-tailor-review {
+  display: grid;
+  gap: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.rs-tailor-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.rs-tailor-review-head h3 {
+  margin: 0;
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+}
+
+.rs-tailor-review-head button {
+  color: var(--signal-text);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+}
+
+.rs-tailor-list {
+  display: grid;
+  gap: var(--s2);
+}
+
+.rs-tailor-list article {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--r-8);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-tailor-before {
+  color: var(--red-text);
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.rs-tailor-after,
+.rs-tailor-why,
+.rs-tailor-source {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+}
+
+.rs-tailor-after {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+
+.rs-tailor-after > svg,
+.rs-tailor-why > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal-text);
+}
+
+.rs-tailor-why,
+.rs-tailor-source {
+  color: var(--ink-2);
+}
+
+.rs-tailor-source {
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+.rs-tailor-list article > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s1);
+}
+
+.rs-tailor-list article > div button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 32px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+}
+
+.rs-tailor-list article > div button.is-primary {
+  background: var(--signal);
+  box-shadow: none;
+  color: var(--signal-ink);
+}
+
+.rs-tailor-clear {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin: 0;
+  color: var(--signal-text);
+  font-size: var(--t-xs);
+}
+
+.rs-target-list button,
+.rs-template-list > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 58px;
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+
+/* 岗位选择是一个完整对象，不是四个散落的表格单元格：品牌标识固定在左，
+   公司与岗位组成中间信息块，契合度和进入动作共享右侧元数据列。原来的按钮
+   有四个直系子项却只定义三列，箭头会稳定地掉到第二行。 */
+.rs-target-list button {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  min-height: 72px;
+  padding-block: var(--s3);
+}
+
+.rs-target-list button:hover,
+.rs-template-list > button:hover,
+.rs-template-list > button.is-active {
+  background: var(--surface-inset);
+}
+
+.rs-target-copy,
+.rs-template-list > button > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rs-target-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.rs-target-title > strong,
+.rs-target-copy > small,
+.rs-template-list button > span strong,
+.rs-template-list button > span small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-target-title > strong {
+  min-width: 0;
+}
+
+.rs-target-readiness {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-ui);
+}
+
+.rs-target-readiness.is-ready {
+  color: var(--signal-text);
+}
+
+.rs-target-readiness.is-missing {
+  color: var(--amber-text);
+}
+
+.rs-target-meta {
+  display: inline-grid;
+  grid-template-columns: auto 16px;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+}
+
+.rs-target-meta > svg {
+  transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+
+.rs-target-list button:hover .rs-target-meta > svg,
+.rs-target-list button:focus-visible .rs-target-meta > svg {
+  color: var(--signal-text);
+  transform: translateX(2px);
+}
+
+.rs-target-list .mark-chip {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rs-rail-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+  color: var(--ink-2);
+}
+
+.rs-rail-empty p {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-pipeline-action {
+  align-self: flex-start;
+}
+
+.rs-fit-page {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-8);
+  background: var(--amber-weak);
+  color: var(--amber-text);
+  font-size: var(--t-xs);
+  text-align: left;
+}
+
+.rs-fit-page:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.rs-template-list > button {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 132px auto;
+  align-items: stretch;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--s2);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rs-template-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  background: transparent;
+  border: 0;
+}
+
+.rs-template-list > button > svg {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  z-index: 1;
+  padding: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-round);
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.rs-template-list > button.is-active {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+}
+
+.rs-template-thumb {
+  position: relative;
+  align-self: stretch;
+  min-height: 132px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-6);
+  background: var(--surface-inset);
+  overflow: hidden;
+}
+
+.rs-template-thumb .rs-preview {
+  inset: 5px;
+}
+
+.rs-template-list button > span small {
+  white-space: normal;
+}
+
+.rs-delivery-rail > .rs-delivery-status {
+  align-items: start;
+  gap: var(--s2);
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.rs-delivery-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 1em;
+  height: 1lh;
+  color: var(--signal-text);
+  font-size: var(--t-base);
+  line-height: var(--lh-ui);
+}
+
+.rs-delivery-status-copy {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.rs-delivery-status-copy h2,
+.rs-delivery-status-copy p {
+  margin: 0;
+}
+
+.rs-delivery-status-copy p {
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-delivery-rail > header.is-ready .rs-delivery-status-icon {
+  color: var(--signal-text);
+}
+
+.rs-delivery-rail > header.is-blocked .rs-delivery-status-icon {
+  color: var(--red-text);
+}
+
+.rs-delivery-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  padding-top: var(--s1);
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-delivery-meta > span {
+  min-width: 0;
+}
+
+.rs-delivery-note {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+
+.rs-delivery-issues {
+  display: grid;
+  gap: var(--s1);
+  background: transparent;
+  border: 0;
+}
+
+.rs-delivery-issue-list {
+  display: grid;
+  gap: var(--s1);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  list-style: none;
+}
+
+.rs-delivery-issue-list li {
+  min-width: 0;
+}
+
+.rs-delivery-issue-list button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 14px;
+  align-items: start;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s2);
+  border-radius: var(--r-8);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-ui);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+
+.rs-delivery-issue-icon {
+  display: inline-flex;
+  align-items: center;
+  height: 1em;
+  height: 1lh;
+}
+
+.rs-delivery-issue-copy {
+  min-width: 0;
+}
+
+.rs-delivery-issue-copy strong,
+.rs-delivery-issue-copy small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.rs-delivery-issue-copy strong {
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: var(--w-medium);
+  line-height: var(--lh-ui);
+}
+
+.rs-delivery-issue-copy small {
+  margin-top: 2px;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--t-2xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-delivery-issue-list button:hover {
+  color: var(--ink);
+  background: var(--surface-inset);
+}
+
+.rs-delivery-issue-list button:focus-visible,
+.rs-delivery-review:focus-visible {
+  outline: 0;
+  box-shadow: var(--ring-focus);
+}
+
+.rs-delivery-issue-list button.is-red .rs-delivery-issue-icon {
+  color: var(--red-text);
+}
+
+.rs-delivery-issue-list button.is-amber .rs-delivery-issue-icon,
+.rs-delivery-issue-list button.is-note .rs-delivery-issue-icon {
+  color: var(--amber-text);
+}
+
+.rs-delivery-issue-arrow {
+  align-self: center;
+  color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.rs-delivery-issue-list button:hover .rs-delivery-issue-arrow,
+.rs-delivery-issue-list button:focus-visible .rs-delivery-issue-arrow {
+  color: var(--signal-text);
+  transform: translateX(2px);
+}
+
+.rs-delivery-issues .rs-delivery-review {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-8);
+  color: var(--signal-text);
+  font-weight: var(--w-medium);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease-out);
+}
+
+.rs-delivery-issues .rs-delivery-review:hover {
+  background: var(--surface-inset);
+}
+
+.rs-delivery-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.rs-delivery-primary .btn {
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.rs-delivery-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.rs-delivery-secondary.is-export-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rs-delivery-action.btn {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--s2);
+}
+
+.rs-delivery-secondary.is-export-grid .rs-delivery-action {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rs-delivery-action .btn-i {
+  flex: 0 0 20px;
+  width: 20px;
+  justify-content: center;
+  margin: 0;
+}
+
+.rs-delivery-action .btn-i svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.rs-delivery-secondary.is-share-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rs-mail-field {
+  display: grid;
+  gap: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+
+.rs-mail-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-8);
+  background: var(--surface-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: var(--t-sm);
+}
+
+.rs-mail-via {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.rs-mail-via label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+
+.rs-mail-via label.is-active {
+  background: var(--signal-weak);
+  box-shadow: inset 0 0 0 1px var(--signal-line);
+  color: var(--signal-text);
+}
+
+.rs-mail-via input {
+  position: absolute;
+  opacity: 0;
+}
+
+.rs-mail-note {
+  margin: var(--s3) 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-normal);
+}
+
+.rs-mail-note.is-error {
+  color: var(--red-text);
+}
+
+.rs-mail-field input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--red-line);
+}
+
+.rs-mail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+@container (max-width: 980px) {
+  .rshome-template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .studio-next .studio-grid {
+    grid-template-columns: minmax(0, 1fr) 276px;
+  }
+}
+
+@container (max-width: 780px) {
+  .studio-next .studio-grid,
+  .studio-next .studio-grid.is-solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio-task-rail {
+    position: static;
+    order: 1;
+    max-height: none;
+  }
+
+  .studio-next .studio-doc-wrap {
+    order: 2;
+  }
+
+  /* 手机点「预览」先看到当前 A4 成果，再向下挑模板；否则十二套模板会把
+     正文推到三屏之后，预览这个任务名就失去意义。 */
+  .studio-next.studio-mode-preview .studio-doc-wrap {
+    order: 1;
+  }
+
+  .studio-next.studio-mode-preview .studio-task-rail {
+    order: 2;
+  }
+
+  /* 手机「内容」是单任务编辑器：A4 只在「预览」中出现，不再把桌面双栏
+     机械地堆成“长表单 + 长纸张”。 */
+  .studio-next.studio-mode-content .studio-edit-prev {
+    display: none;
+  }
+
+  /* 岗位适配和交付在手机上都是独立任务面：适配看需求/建议，交付看校验/文件。
+     A4 只属于预览，不再作为第二块内容堆在这两个面板下方。 */
+  .studio-next.studio-mode-fit .studio-doc-wrap,
+  .studio-next.studio-mode-deliver .studio-doc-wrap {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .rshome-template-preview {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .rshome-template-preview-stage {
+    justify-content: start;
+    padding: var(--s3);
+  }
+}
+
+@container (max-width: 767px) {
+  .studio-home {
+    gap: var(--s6);
+  }
+
+  .rshome-head,
+  .rshome-section-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* 版本库标题与管理操作是一组，手机上仍保持同一行；否则省略号会单独占一行，
+     在第一张简历前制造一块没有信息的空白。 */
+  .rshome-library .rshome-section-head {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .rshome-head h1 {
+    max-width: none;
+    font-size: 20px;
+  }
+
+  .rshome-start {
+    gap: var(--s4);
+    padding: var(--s5) 0;
+  }
+
+  .rshome-start-paths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+
+  .rshome-start-path {
+    min-height: 76px;
+    padding: var(--s3);
+  }
+
+  .rshome-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rshome-template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 手机端筛选项在可用宽度内自然换行。横向滑动会把最后两项藏到屏外，
+     也会让页面产生不可见的横向溢出；换行后所有类别都能直接看见和触达。 */
+  .rshome-template-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .studio-next .page-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 3px;
+    margin-bottom: var(--s3);
+    padding: 4px 0;
+    border-radius: 0;
+  }
+
+  .studio-next .page-head-l {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: var(--s2);
+  }
+
+  .studio-next .studio-home-back {
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+  }
+
+  .studio-next .studio-home-back span {
+    display: none;
+  }
+
+  .studio-next .studio-switch {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .studio-next .studio-switch-l {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-next .page-head button {
+    min-height: 44px;
+  }
+
+  .studio-next .studio-history-controls {
+    display: none;
+  }
+
+  .studio-next .page-head-r {
+    display: flex;
+    width: auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--s1);
+  }
+
+  .studio-next .page-head-r > .sheet-pages,
+  .studio-next .page-head-r > .sheet-tools {
+    display: none;
+  }
+
+  .studio-next .studio-autosave-long {
+    display: none;
+  }
+
+  .studio-next .studio-autosave-short {
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .studio-next .studio-history-btn {
+    width: 44px;
+  }
+
+  .studio-next.studio-mode-content .page-head-r {
+    display: flex;
+    width: auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--s1);
+  }
+
+  .studio-next.studio-mode-preview .studio-autosave-long {
+    display: none;
+  }
+
+  .studio-next.studio-mode-preview .studio-autosave-short {
+    display: inline;
+  }
+
+  .studio-next.studio-mode-content .studio-autosave-long {
+    display: none;
+  }
+
+  .studio-next.studio-mode-content .studio-autosave-short {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .studio-next.studio-mode-content .studio-cancel-edit {
+    display: none;
+  }
+
+  .studio-next.studio-mode-content .page-head-r > .btn-primary {
+    display: none;
+  }
+
+  /* 窄工作区优先保住“当前文档 → 撤销/重做 → 保存状态 → 当前任务动作”这条主链。
+     版本历史是低频查看工具，继续占位会在内容、岗位适配和交付页把文档名压成只剩
+     文件图标；这一档统一收起，不能让任务页不同导致文档身份时有时无。 */
+  .studio-next .verhist-trigger {
+    display: none;
+  }
+
+  /* 预览工具条是“版本 / 页数 / 纸面设置”三组。手机上压缩版本文案，
+     页数吃掉中间余量，三个纸面按钮保留完整 44px 触控面。 */
+  .studio-next.studio-mode-preview .page-head-r {
+    display: flex;
+    width: auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s1);
+  }
+
+  .studio-next.studio-mode-preview .sheet-pages {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .studio-next .studio-fit-page-action strong {
+    display: none;
+  }
+
+  /* 手机预览让台面延伸到内容区两侧，但纸张保留 12px 安全间距。
+     修正缩放计算后左右间距对称，可读宽度也比原来多出 40px 左右。 */
+  .studio-next.studio-mode-preview .studio-doc-wrap {
+    width: calc(100% + var(--s7));
+    margin-inline: calc(var(--s4) * -1);
+  }
+
+  .studio-next.studio-mode-preview .studio-doc.has-sheet {
+    padding: var(--s3);
+    border-radius: 0;
+  }
+
+  .rs-modebar button {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 6px 2px;
+    text-align: center;
+  }
+
+  .rs-modebar button > span {
+    display: block;
+  }
+
+  .rs-modebar button > svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .rs-modebar i {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+  }
+
+  .studio-task-rail {
+    margin-inline: calc(var(--s4) * -1);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  }
+
+  .rs-template-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+    background: transparent;
+    border: 0;
+  }
+
+  .rs-template-list > button {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 132px auto;
+    align-items: stretch;
+    gap: var(--s2);
+    min-width: 0;
+    padding: var(--s2);
+    border-radius: var(--r-8);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .rs-template-list > button > svg {
+    position: absolute;
+    margin: var(--s1);
+  }
+
+  .rs-template-thumb {
+    min-height: 132px;
+  }
+
+  .rs-template-list button > span small {
+    white-space: normal;
+  }
+
+  .rs-mail-via {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 400px) {
+  .studio-next .page-head-l {
+    gap: 2px;
+  }
+
+  .studio-next .studio-switch {
+    max-width: 126px;
+  }
+
+  .studio-next .sheet-tools {
+    gap: 2px;
+  }
+
+  .studio-next.studio-mode-preview .sheet-tool {
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .studio-next .studio-autosave {
+    width: 28px;
+    min-width: 28px;
+    padding-inline: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .studio-next .studio-autosave > span {
+    display: none;
+  }
+
+}
+
+@container (max-width: 430px) {
+  .studio-next .page-head-l {
+    gap: 2px;
+  }
+
+  .studio-next .studio-autosave {
+    width: 28px;
+    min-width: 28px;
+    padding-inline: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .studio-next .studio-autosave > span {
+    display: none;
+  }
+
+  .rshome-archive-trigger {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  .rshome-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rshome-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 140px auto;
+  }
+
+  .rshome-card-paper {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rshome-card-paper .rs-preview {
+    inset: var(--s3);
+  }
+
+  .rshome-card-main {
+    min-height: 156px;
+    padding: var(--s3) var(--s5);
+  }
+
+  .rs-template-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rshome-template {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 194px auto;
+    gap: var(--s2);
+  }
+
+  .rshome-template-paper {
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: var(--r-10);
+  }
+
+  .rshome-template-paper .rs-preview {
+    inset: var(--s3) var(--s3) var(--s2);
+  }
+
+  .rshome-template-copy {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr) 28px;
+    padding-inline: 2px;
+  }
+
+  .rshome-template-go {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+  }
+
+  .rs-modebar strong {
+    font-size: 12px;
+  }
+}
+
+/* 手机端把四步流程真正放进最顶栏：左侧保留全局菜单，右侧保留助手入口，
+   工作流占中间的稳定位置。工作区本身因此只剩“当前文档 + 当前操作”一行，
+   不再是全局栏、文档栏、操作栏、流程栏四层叠加。 */
+@media (max-width: 700px) {
+  body:has(.studio-next) .topbar {
+    gap: 0;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    padding-left: max(var(--s3), env(safe-area-inset-left));
+    padding-right: max(var(--s3), env(safe-area-inset-right));
+  }
+
+  body:has(.studio-next) .topbar-crumb,
+  body:has(.studio-next) .topbar .cmdk {
+    display: none;
+  }
+
+  body:has(.studio-next) .topbar > .rs-modebar {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 4px);
+    left: calc(max(var(--s3), env(safe-area-inset-left)) + 46px);
+    right: calc(max(var(--s3), env(safe-area-inset-right)) + 38px);
+    z-index: var(--z-sticky);
+    width: auto;
+    min-width: 0;
+    height: 44px;
+    padding: 2px;
+    transform: none;
+  }
+
+  body:has(.studio-next) .topbar > .rs-modebar button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 17px 14px;
+    justify-items: center;
+    gap: 1px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 3px 1px;
+  }
+
+  body:has(.studio-next) .topbar > .rs-modebar button > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  body:has(.studio-next) .topbar > .rs-modebar strong {
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  body:has(.studio-next) .topbar > .rs-modebar small,
+  body:has(.studio-next) .topbar > .rs-modebar i {
+    display: none;
+  }
+
+  .studio-next .page-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .studio-next .page-head-l,
+  .studio-next .page-head-r {
+    grid-row: 1;
+  }
+
+  .studio-next .studio-context-back {
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+}
+
+/* iPhone 横屏的 CSS 宽度会超过手机断点，但左右仍可能有刘海安全区。
+   保留横屏可用的紧凑侧栏，同时把图标列整体推出刘海；右侧则由顶栏和页面内边距共同避让。 */
+@media (max-width: 950px) and (max-height: 500px) {
+  body:has(.studio-next, .studio-home) .rail.is-tablet {
+    width: calc(var(--rail-w-compact) + env(safe-area-inset-left));
+    padding-left: calc(10px + env(safe-area-inset-left));
+  }
+
+  body:has(.studio-next, .studio-home) .topbar {
+    padding-right: max(var(--s4), env(safe-area-inset-right));
+  }
+
+  .studio-next,
+  .studio-home {
+    padding-right: max(28px, env(safe-area-inset-right));
+  }
+}
+
+/* 真正的手机宽度照全局手机页面的 16px 留白；861–950px 的横置大手机
+   则保留桌面页的 28px，两边不会因为 safe-area 规则变成 28/16 的半档。 */
+@media (max-width: 860px) and (max-height: 500px) {
+  .studio-next,
+  .studio-home {
+    padding-right: max(var(--s4), env(safe-area-inset-right));
+  }
+}
+
+/* 登录只是使用资格，不是错误：不用黄色警告、大面积底色或技术原因。 */
+.studio-next .studio-tailor.is-access-gated {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) 0 var(--s3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.studio-next .studio-access-copy {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-3);
+}
+
+.studio-next .studio-access-action {
+  flex: none;
+  color: var(--signal-text);
+}
+
+/* 375px 等最窄手机上，文档类型已由「基础简历」说清，不再重复占用
+   一个文件图标的宽度。下拉箭头保留，撤销、重做和保存仍维持 44px 触控高度。 */
+@media (max-width: 380px) {
+  .studio-next .studio-switch {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .studio-next .studio-switch > svg:first-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rshome-card,
+  .rshome-template,
+  .rshome-start-path,
+  .rs-modebar button {
+    transition-duration: 0.01ms;
+  }
+}

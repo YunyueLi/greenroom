@@ -1,0 +1,196 @@
+/* ============================================================================
+   岗位结果语言分组
+   ----------------------------------------------------------------------------
+   中英文结果之间使用间距和轻量分组标题建立层级，避免增加嵌套边框。分组标题属于列表
+   辅助信息，使用较小字号和次级文字颜色。
+   ============================================================================ */
+
+.disc-group + .disc-group {
+  margin-top: var(--s6);
+}
+
+.disc-group-h {
+  margin: 0 0 var(--s2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 卡片直接使用实时助手的 ls-opp 与共享网格，仅保留搜索动作。 */
+.disc-results { width: 100%; }
+.disc-result .disc-result-location { max-width: 100%; }
+.disc-result-location > span + span { margin-inline-start: var(--s2); }
+.disc-result-actions { display: inline-flex; align-items: center; }
+.disc-result-actions .iconbtn { width: 32px; height: 44px; }
+.disc-review-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--amber-text);
+  font-size: var(--t-2xs);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+}
+
+/* 保存前核对沿用全局 dlg、按钮和机会身份组件，只补充冲突事实的阅读层级。 */
+.disc-review-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 32px));
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface);
+  animation: disc-review-in 180ms var(--ease-out);
+}
+
+@keyframes disc-review-in {
+  from { transform: translate(-50%, calc(-50% + 8px)); }
+}
+
+.disc-review-dialog .dlg-head { flex: none; }
+.disc-review-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--s3);
+}
+.disc-review-description {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--lh-relaxed);
+}
+.disc-review-opportunity { min-height: 72px; }
+.disc-review-section { display: grid; gap: var(--s2); }
+.disc-review-section h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+}
+.disc-review-facts {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+}
+.disc-review-field {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-8);
+  background: var(--surface-inset);
+  font-size: var(--t-xs);
+  line-height: var(--lh-relaxed);
+}
+.disc-review-field legend {
+  padding: 0 var(--s1);
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+.disc-review-proposed { color: var(--ink-2); }
+.disc-review-options { display: grid; gap: var(--s1); }
+.disc-review-options label,
+.disc-review-duplicate-options label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: var(--s2);
+  border-radius: var(--r-6);
+  color: var(--ink);
+  cursor: pointer;
+}
+.disc-review-options label:hover,
+.disc-review-duplicate-options label:hover { background: var(--surface-2); }
+.disc-review-options label:has(input:focus-visible),
+.disc-review-duplicate-options label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.disc-review-options input,
+.disc-review-duplicate-options input { flex: none; accent-color: var(--signal); }
+.disc-review-options label > span { display: grid; gap: 1px; min-width: 0; }
+.disc-review-options strong { overflow-wrap: anywhere; font-weight: var(--w-medium); }
+.disc-review-options small { color: var(--ink-2); font-size: var(--t-2xs); }
+.disc-review-duplicates {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.disc-review-duplicates li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-8);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.disc-review-duplicate-copy { display: grid; gap: 1px; min-width: 0; }
+.disc-review-duplicate-copy strong { color: var(--ink); font-weight: var(--w-medium); }
+.disc-review-duplicate-copy small { color: var(--ink-3); font-size: var(--t-2xs); }
+.disc-review-duplicates a,
+.disc-review-source {
+  color: var(--signal-text);
+  text-decoration: none;
+}
+.disc-review-duplicates a:hover,
+.disc-review-source:hover { text-decoration: underline; text-underline-offset: 3px; }
+.disc-review-duplicate-options {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.disc-review-duplicate-options label { justify-content: center; text-align: center; }
+.disc-review-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: var(--t-xs);
+}
+.disc-review-foot {
+  flex: none;
+  border-top: 1px solid var(--line);
+  background-color: var(--surface);
+}
+.disc-review-remaining {
+  align-self: center;
+  margin-right: auto;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 560px) {
+  .disc-result { gap: var(--s2); }
+  .disc-result-actions .iconbtn { width: 44px; }
+}
+
+@media (max-width: 560px) {
+  .disc-review-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .disc-review-duplicate-options { grid-template-columns: 1fr; }
+  .disc-review-foot {
+    flex-wrap: wrap;
+    padding-bottom: max(var(--s4), env(safe-area-inset-bottom));
+  }
+  .disc-review-remaining { flex: 1 0 100%; }
+  .disc-review-foot .btn { min-height: 48px; }
+}
+
+.disc-match-note { color: var(--ink-3); font-size: var(--t-xs); }

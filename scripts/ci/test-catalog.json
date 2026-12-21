@@ -1,0 +1,229 @@
+{
+  "build": {
+    "checks": [
+      "build"
+    ],
+    "execution": "automatic",
+    "note": "构建及前后置卡口执行",
+    "files": [
+      "scripts/check-account-identity.mjs",
+      "scripts/check-agent-workflows.mjs",
+      "scripts/check-app-art.mjs",
+      "scripts/check-apply-flow.mjs",
+      "scripts/check-auth-boundary.mjs",
+      "scripts/check-auth-email.mjs",
+      "scripts/check-browser-assistant-baseline.mjs",
+      "scripts/check-chat-images.mjs",
+      "scripts/check-commerce-provisioning.mjs",
+      "scripts/check-company-identity.mjs",
+      "scripts/check-company-logo-quality.mjs",
+      "scripts/check-company-logos.mjs",
+      "scripts/check-copy.mjs",
+      "scripts/check-error-disclosure.mjs",
+      "scripts/check-ext-permission.mjs",
+      "scripts/check-genjson.mjs",
+      "scripts/check-i18n-keys.mjs",
+      "scripts/check-interrupted-state.mjs",
+      "scripts/check-job-city-search.mjs",
+      "scripts/check-job-search-artifact-identity.mjs",
+      "scripts/check-legal.mjs",
+      "scripts/check-live-turns.mjs",
+      "scripts/check-mobile-shell.mjs",
+      "scripts/check-mock-closure.mjs",
+      "scripts/check-nokey.mjs",
+      "scripts/check-opportunity-readiness.mjs",
+      "scripts/check-pages-auth-config.mjs",
+      "scripts/check-partial-data.mjs",
+      "scripts/check-paths.mjs",
+      "scripts/check-pay-flow.mjs",
+      "scripts/check-pay.mjs",
+      "scripts/check-payment-urls.mjs",
+      "scripts/check-pdf-fontkit.mjs",
+      "scripts/check-prompts.mjs",
+      "scripts/check-refund-deadline.mjs",
+      "scripts/check-resume-artifact-access.mjs",
+      "scripts/check-resume-artifact-identity.mjs",
+      "scripts/check-resume-delivery-currentness.mjs",
+      "scripts/check-resume-english.mjs",
+      "scripts/check-resume-richtext.mjs",
+      "scripts/check-resume-school-tags.mjs",
+      "scripts/check-seo.mjs",
+      "scripts/check-student-browser-review.mjs",
+      "scripts/check-tokens.mjs"
+    ]
+  },
+  "unit": {
+    "checks": [
+      "unit"
+    ],
+    "execution": "automatic",
+    "note": "根目录 test:unit 执行；与 build 重叠时只选择这一组",
+    "files": [
+      "scripts/check-account-cache-isolation.mjs",
+      "scripts/check-agent-cross-tab.mjs",
+      "scripts/check-agent-recovery-boundaries.mjs",
+      "scripts/check-agent-stop.mjs",
+      "scripts/check-agent-timeouts.mjs",
+      "scripts/check-agent-write-gates.mjs",
+      "scripts/check-ai-operation-migration.mjs",
+      "scripts/check-artifact-boundary.mjs",
+      "scripts/check-assistant-lifecycle.mjs",
+      "scripts/check-cloud-sync-lifecycle.mjs",
+      "scripts/check-cloud-workspace-sync.mjs",
+      "scripts/check-company-logo-browser.mjs",
+      "scripts/check-conversation-context.mjs",
+      "scripts/check-docx.mjs",
+      "scripts/check-embed-navigation.mjs",
+      "scripts/check-hosted-product-boundary.mjs",
+      "scripts/check-job-city-browser.mjs",
+      "scripts/check-job-import.mjs",
+      "scripts/check-job-posting.mjs",
+      "scripts/check-linkify.mjs",
+      "scripts/check-opportunity-intake.mjs",
+      "scripts/check-paid-operation-client.mjs",
+      "scripts/check-resume-consumer-source.mjs",
+      "scripts/check-resume-merge.mjs",
+      "scripts/check-story-import-browser.mjs",
+      "scripts/check-story-import.mjs",
+      "scripts/check-sync-request-budget.mjs",
+      "scripts/check-tool-scheduler.mjs",
+      "scripts/check-tools.mjs",
+      "scripts/check-ui-build.mjs",
+      "scripts/check-ui-tokens.mjs",
+      "scripts/lib/check-city-browser-faults.mjs"
+    ]
+  },
+  "pdf": {
+    "checks": [
+      "pdf"
+    ],
+    "execution": "automatic",
+    "note": "简历预览性能、PDF 字体与导出回归执行，包含其辅助模块",
+    "files": [
+      "scripts/check-pdf-fonts.mjs",
+      "scripts/check-pdf-links.mjs",
+      "scripts/check-studio-performance.mjs",
+      "scripts/lib/check-english-header-layout.mjs",
+      "scripts/lib/check-pdf-borders.mjs",
+      "scripts/lib/check-pdf-preview-parity.mjs",
+      "scripts/lib/check-resume-optical-alignment.mjs"
+    ]
+  },
+  "ui": {
+    "checks": [
+      "build",
+      "ui"
+    ],
+    "execution": "automatic",
+    "note": "组件目录、模拟面试及跨浏览器回归执行",
+    "files": [
+      "scripts/check-mock-interaction.mjs",
+      "scripts/check-ui-accessibility.mjs",
+      "scripts/check-ui-catalog.mjs",
+      "scripts/check-ui.mjs"
+    ]
+  },
+  "worker": {
+    "checks": [
+      "worker"
+    ],
+    "execution": "automatic",
+    "note": "Worker 集成、安全、并发及离线生成回归执行",
+    "files": [
+      "scripts/check-gen.mjs"
+    ]
+  },
+  "local-ui": {
+    "checks": [
+      "build",
+      "ui"
+    ],
+    "execution": "local",
+    "note": "保留相关前端门禁；该脚本本身仍需按文件头在本地验收，不以组件回归代替该脚本的通过证据",
+    "files": [
+      "scripts/check-account-scope.mjs",
+      "scripts/check-admin-commercialization.mjs",
+      "scripts/check-agent-loop.mjs",
+      "scripts/check-agent.mjs",
+      "scripts/check-atlas-link.mjs",
+      "scripts/check-bundle.mjs",
+      "scripts/check-chat.mjs",
+      "scripts/check-cloud-auth-callback.mjs",
+      "scripts/check-cn-jobs.mjs",
+      "scripts/check-credits.mjs",
+      "scripts/check-diag.mjs",
+      "scripts/check-discover-ui.mjs",
+      "scripts/check-embed.mjs",
+      "scripts/check-fit.mjs",
+      "scripts/check-handoff.mjs",
+      "scripts/check-job-location-browser.mjs",
+      "scripts/check-layout.mjs",
+      "scripts/check-mfa-settings.mjs",
+      "scripts/check-opportunity-readiness-ui.mjs",
+      "scripts/check-pipeline.mjs",
+      "scripts/check-plan-settings.mjs",
+      "scripts/check-relevance.mjs",
+      "scripts/check-room.mjs",
+      "scripts/check-route-load.mjs",
+      "scripts/check-routes.mjs",
+      "scripts/check-shell.mjs",
+      "scripts/check-sync-egress.mjs",
+      "scripts/check-sync.mjs",
+      "scripts/check-thread-history.mjs",
+      "scripts/lib/check-cloud-auth-callback-fixture.mjs"
+    ]
+  },
+  "local-resume": {
+    "checks": [
+      "build",
+      "pdf",
+      "ui"
+    ],
+    "execution": "local",
+    "note": "保留简历导出与前端门禁；本地工作室、编辑或分享验收仍按脚本文件头执行",
+    "files": [
+      "scripts/check-editor-generic-modules.mjs",
+      "scripts/check-editor.mjs",
+      "scripts/check-import.mjs",
+      "scripts/check-resume-roundtrip.mjs",
+      "scripts/check-rule-lines.mjs",
+      "scripts/check-share.mjs",
+      "scripts/check-sheet.mjs",
+      "scripts/check-studio-delivery.mjs",
+      "scripts/check-studio-persistence.mjs",
+      "scripts/lib/check-resume-dates.mjs"
+    ]
+  },
+  "local-logic": {
+    "checks": [
+      "unit"
+    ],
+    "execution": "local",
+    "note": "保留逻辑门禁；该专项脚本仍在本地运行，不声称 test:unit 已执行它",
+    "files": [
+      "scripts/check-sync-snapshot.mjs"
+    ]
+  },
+  "local-worker": {
+    "checks": [
+      "worker"
+    ],
+    "execution": "local",
+    "note": "保留后端门禁；专项脚本仍按文件头本地执行。真实 PostgreSQL 验收仅用明确授权的一次性测试账号，不给 CI 注入账号",
+    "files": [
+      "scripts/check-page-reader.mjs"
+    ]
+  },
+  "release-browser": {
+    "checks": [
+      "build",
+      "ui"
+    ],
+    "execution": "release",
+    "note": "发布链已有浏览器卡口；PR 保留前端门禁，脚本也可本地执行",
+    "files": [
+      "scripts/check-apply-agent.mjs",
+      "scripts/check-screens.mjs"
+    ]
+  }
+}

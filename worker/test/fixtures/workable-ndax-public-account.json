@@ -1,0 +1,238 @@
+{
+  "evidence": {
+    "sourceUrl": "https://www.workable.com/api/accounts/ndax?details=true",
+    "resolvedUrl": "https://apply.workable.com/api/v1/widget/accounts/ndax?details=true",
+    "observedAt": "2026-09-08T01:04:06.293Z",
+    "note": "Original public Ndax account names, job identities, links and location fields. Descriptions replaced with fictional test prose; other unrelated fields omitted."
+  },
+  "payload": {
+    "name": "Ndax Canada Inc.",
+    "jobs": [
+      {
+        "title": "Bilingual Customer Support Representative (French and English) - Part-time",
+        "shortcode": "92F7C5307E",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": true,
+        "url": "https://apply.workable.com/j/92F7C5307E",
+        "shortlink": "https://apply.workable.com/j/92F7C5307E",
+        "application_url": "https://apply.workable.com/j/92F7C5307E/apply",
+        "published_on": "2026-08-24",
+        "created_at": "2026-08-24",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Corporate Legal Counsel",
+        "shortcode": "7FBFB67147",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/7FBFB67147",
+        "shortlink": "https://apply.workable.com/j/7FBFB67147",
+        "application_url": "https://apply.workable.com/j/7FBFB67147/apply",
+        "published_on": "2026-03-31",
+        "created_at": "2025-08-19",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Country Manager - Spain",
+        "shortcode": "934E351717",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": true,
+        "url": "https://apply.workable.com/j/934E351717",
+        "shortlink": "https://apply.workable.com/j/934E351717",
+        "application_url": "https://apply.workable.com/j/934E351717/apply",
+        "published_on": "2024-10-18",
+        "created_at": "2024-10-18",
+        "country": "Spain",
+        "city": "",
+        "state": "",
+        "locations": [
+          {
+            "country": "Spain",
+            "countryCode": "ES",
+            "city": "",
+            "region": null,
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Full Stack Blockchain Developer",
+        "shortcode": "81FA675A60",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/81FA675A60",
+        "shortlink": "https://apply.workable.com/j/81FA675A60",
+        "application_url": "https://apply.workable.com/j/81FA675A60/apply",
+        "published_on": "2022-12-24",
+        "created_at": "2020-04-02",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Head of Product Management",
+        "shortcode": "C59804D41A",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/C59804D41A",
+        "shortlink": "https://apply.workable.com/j/C59804D41A",
+        "application_url": "https://apply.workable.com/j/C59804D41A/apply",
+        "published_on": "2025-08-21",
+        "created_at": "2025-08-20",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Product Manager",
+        "shortcode": "FB5DC09498",
+        "code": "PM",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/FB5DC09498",
+        "shortlink": "https://apply.workable.com/j/FB5DC09498",
+        "application_url": "https://apply.workable.com/j/FB5DC09498/apply",
+        "published_on": "2026-03-31",
+        "created_at": "2025-11-20",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Quality Assurance Engineer",
+        "shortcode": "BE0FFD69D0",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/BE0FFD69D0",
+        "shortlink": "https://apply.workable.com/j/BE0FFD69D0",
+        "application_url": "https://apply.workable.com/j/BE0FFD69D0/apply",
+        "published_on": "2025-10-20",
+        "created_at": "2021-09-14",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Senior React Native Developer",
+        "shortcode": "23C1FEC0D9",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/23C1FEC0D9",
+        "shortlink": "https://apply.workable.com/j/23C1FEC0D9",
+        "application_url": "https://apply.workable.com/j/23C1FEC0D9/apply",
+        "published_on": "2021-12-24",
+        "created_at": "2021-12-24",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      },
+      {
+        "title": "Trader - Market Making Specialist",
+        "shortcode": "D78D708AD0",
+        "code": "",
+        "employment_type": "",
+        "telecommuting": false,
+        "url": "https://apply.workable.com/j/D78D708AD0",
+        "shortlink": "https://apply.workable.com/j/D78D708AD0",
+        "application_url": "https://apply.workable.com/j/D78D708AD0/apply",
+        "published_on": "2025-05-30",
+        "created_at": "2025-05-30",
+        "country": "Canada",
+        "city": "Calgary",
+        "state": "Alberta",
+        "locations": [
+          {
+            "country": "Canada",
+            "countryCode": "CA",
+            "city": "Calgary",
+            "region": "Alberta",
+            "hidden": false
+          }
+        ],
+        "description": "Fictional regression description: collaborate with the product and engineering team to plan, implement, and evaluate reliable software services."
+      }
+    ]
+  }
+}

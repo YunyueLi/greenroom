@@ -1,0 +1,35 @@
+{
+  "name": "apply",
+  "version": "1.0.0",
+  "kind": "site-adapter",
+  "requires": {
+    "extension": ">=0.12.4"
+  },
+  "matches": [
+    "ashbyhq.com",
+    "boards.greenhouse.io",
+    "greenhouse.io",
+    "job-boards.greenhouse.io",
+    "jobs.ashbyhq.com",
+    "mokahr.com"
+  ],
+  "data": "./rules.json",
+  "interface": {
+    "displayName": "AI 一键网申",
+    "shortDescription": "在招聘网站上替你打开申请页、填写表单、上传简历；最后的提交由你本人完成。",
+    "category": "代为操作",
+    "contains": {
+      "招聘系统": 3,
+      "字段映射": 30,
+      "下拉规格": 2,
+      "卡住判定": 4,
+      "表单就绪判定": 12,
+      "提交键识别": 3,
+      "申请表网址规则": 1
+    },
+    "coverage": "已针对 Greenhouse、Ashby 与 Moka 真实表单逐项核对；其余招聘网站继续使用不依赖站点名单的通用识别。",
+    "verifiedAt": "2026-08-26",
+    "icon": "send",
+    "tint": "green"
+  }
+}

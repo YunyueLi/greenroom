@@ -1,0 +1,15 @@
+diff --git a/node_modules/woff-lib/dist/woff2-decode.js b/node_modules/woff-lib/dist/woff2-decode.js
+--- a/node_modules/woff-lib/dist/woff2-decode.js
++++ b/node_modules/woff-lib/dist/woff2-decode.js
+@@ -1 +1 @@
+-import { brotliDecode } from "brotli-lib/decode";
++import brotliDecode from "brotli/decompress.js";
+diff --git a/node_modules/woff-lib/dist/woff2-decode.cjs b/node_modules/woff-lib/dist/woff2-decode.cjs
+--- a/node_modules/woff-lib/dist/woff2-decode.cjs
++++ b/node_modules/woff-lib/dist/woff2-decode.cjs
+@@ -2 +2 @@
+-let brotli_lib_decode = require("brotli-lib/decode");
++let brotli_lib_decode = require("brotli/decompress.js");
+@@ -37 +37 @@
+-	return (0, brotli_lib_decode.brotliDecode)(data);
++	return brotli_lib_decode(data);

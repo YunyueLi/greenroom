@@ -1,0 +1,114 @@
+/* ============================================================================
+   发送到微信：那个二维码面板
+   ----------------------------------------------------------------------------
+   只写这个面板自己的东西。弹窗外壳（.dlg / .dlg-head / .dlg-body / .dlg-foot）、
+   按钮、报错条都在 shell.css 和 primitives.css，这里不重复一遍。
+
+   二维码留白由 qrSvg 画在 SVG 里（标准要求四个模块的静默区，扫描器靠它找边），
+   所以这一层不再补 padding——补了等于把静默区加宽，反而让码本身变小。
+   ============================================================================ */
+
+.rsh-body {
+  align-items: center;
+  text-align: center;
+}
+
+/* ---- 有链接的时候 ---------------------------------------------------------- */
+
+/* 白底是二维码能被扫出来的前提之一，所以它不跟着深色主题走：
+   码本身就是黑白两色的图，不是界面的一部分。 */
+.rsh-qr {
+  width: 176px;
+  padding: var(--s2);
+  background: #fff;
+  border-radius: var(--r-10);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rsh-qr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rsh-scan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: calc(var(--s2) * -1);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+/* 链接和「复制」并排。链接自己会太长时截断，但复制出去的永远是完整那一串 */
+.rsh-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  width: 100%;
+  padding: var(--s1) var(--s1) var(--s1) var(--s3);
+  background: var(--surface-inset);
+  border-radius: var(--r-8);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rsh-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--ink);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 有效期是这一屏第二重要的事实，所以它自己一行、比说明深一档 */
+.rsh-until {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+.rsh-note {
+  font-size: var(--t-2xs);
+  line-height: var(--lh-cjk);
+  color: var(--ink-4);
+}
+
+/* ---- 还没生成的时候 -------------------------------------------------------- */
+
+.rsh-lead {
+  font-size: var(--t-sm);
+  line-height: var(--lh-cjk);
+  color: var(--ink-2);
+}
+/* 三条事实各占一行：有效期、只能看、能撤回。串成一段他就不会逐条读 */
+.rsh-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--s3);
+  background: var(--surface-2);
+  border-radius: var(--r-10);
+  font-size: var(--t-xs);
+  line-height: var(--lh-cjk);
+  color: var(--ink-3);
+  text-align: left;
+}
+.rsh-facts li {
+  padding-left: var(--s3);
+  text-indent: calc(var(--s3) * -1);
+}
+.rsh-facts li::before {
+  content: "· ";
+  color: var(--ink-4);
+}
+
+/* ---- 页脚 ------------------------------------------------------------------ */
+
+/* 「立刻失效」推到左端：它和右边那颗不是一组动作，摆在一起会被顺手点掉 */
+.rsh-kill {
+  margin-right: auto;
+  color: var(--red-text);
+}

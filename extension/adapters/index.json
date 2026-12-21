@@ -1,0 +1,4 @@
+{
+  "note": "随包带的只有通用那一份——它是槽位词表，任何一张表都要用它垫底，不该让人去下载。各家招聘网站的适配是按需下载的模块，住在仓库根的 modules/ 下（apply-greenhouse、apply-ashby），由 Greenroom 网页取回来、走 applyPutAdapters 命令交进扩展。执行器和数据格式在 ../apply.js 的文件头。",
+  "files": ["generic.json"]
+}

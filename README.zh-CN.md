@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://greenroom.ungetsu.net/">
-  <img src="brand/og.png" width="760" alt="Greenroom — 从简历到 offer 的 AI 求职作战系统" />
+  <img src="brand/og.png" width="760" alt="Greenroom — 从简历到 Offer 的 AI 求职工作台" />
 </a>
 
 <br />
@@ -9,7 +9,7 @@
 
 # Greenroom
 
-**从简历到 offer，一体化 AI 求职作战系统。**
+**从简历到 Offer，一体化 AI 求职工作台。**
 
 *将岗位发现、机会管线、结构化简历工作室、可溯源经历库、模拟面试与实时实战辅助整合到同一个连续工作台。*
 

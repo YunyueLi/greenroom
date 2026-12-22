@@ -877,20 +877,20 @@ ok(!r.merged.avatar, "另一台较新的删除同样会清掉本机旧头像");
    排在后面的大件和账号那一包全都推不上去。2026.08.16 线上，这个账号连着几天什么
    都同步不了，界面上只有一行红字。
    ============================================================================ */
-console.log("\n云端 V1 时代的岗位行：认得下来，也推得回去");
-const V1_JOB = {
-  slug: "xinglan-ai-pm",
-  meta: { company: "星澜科技", role: "AI 产品经理", status: "interviewing", updated: "2026-06-10" },
-  job: { path: "jobs/xinglan-ai-pm/job.md", content: "负责 AI 产品的规划与落地。" },
-  rounds: [{ path: "jobs/xinglan-ai-pm/rounds/r1-debrief.md", type: "debrief", round: 1, content: "# 一面复盘\n聊了推荐策略线。" }],
+console.log("\n云端缺少 id 的岗位行：落盘补齐 id，并稳定推回");
+const MISSING_ID_JOB = {
+  company: "星澜科技",
+  role: "AI 产品经理",
+  stage: "interviewing",
+  jd: "负责 AI 产品的规划与落地。",
+  rounds: [{ id: "r1", kind: "debrief", label: "一面复盘", date: "2026-06-10", notes: "聊了推荐策略线。" }],
+  updatedAt: "2026-06-10T00:00:00Z",
 };
 const v1 = await page.evaluate(
   (remote, local) => {
     const { sync, store } = window.__s;
-    /* 第一轮把云端那行合进来、落盘——补形状是在落盘那一道做的。 */
     store.replaceWorkspace(sync.merge(local, remote).merged);
     const saved = store.getWorkspace();
-    /* 第二轮才是真正会往回推的那一轮：本地这条已经带着 id 了，云端那行还是老样子。 */
     const again = sync.merge(saved, remote);
     const mine = saved.opportunities.find((o) => o.id === "xinglan-ai-pm");
     return {
@@ -901,46 +901,36 @@ const v1 = await page.evaluate(
       pushSlugs: again.toPush.map((o) => o.id),
     };
   },
-  { jobs: [{ slug: V1_JOB.slug, data: V1_JOB, updated_at: "2026-06-10T00:00:00Z" }], profile: null },
+  { jobs: [{ slug: "xinglan-ai-pm", data: MISSING_ID_JOB, updated_at: "2026-06-10T00:00:00Z" }], profile: null },
   空本地
 );
 ok(v1.ids.length === 1 && v1.ids.every(Boolean), "落盘之后每条机会都带着 id", v1.ids.join(",") || "一条都没有");
-ok(v1.company === "星澜科技", "公司名从 meta 里翻译过来了", v1.company ?? "空的");
+ok(v1.company === "星澜科技", "公司名完整保留", v1.company ?? "空的");
 ok(v1.jd.includes("AI 产品的规划") && v1.rounds === 1, "JD 原文和那一轮复盘都没丢", `jd ${v1.jd.length} 字 / ${v1.rounds} 轮`);
 ok(
   v1.pushSlugs.length === 1 && v1.pushSlugs.every(Boolean),
-  "推回去那一包的 slug 都不为空——空的会被 gr_jobs 当场拒掉，整个账号从此断同步",
+  "推回去那一包的 slug 都不为空",
   v1.pushSlugs.join(",") || "空的"
 );
 
-/* 合并对了不等于推上去的对：这两段代码分开写，很容易只改一头。
-   推那一段没有返回值可断言，所以直接读源文件——开发服务器给的是转译过的 JS，
-   TypeScript 的类型标注在那儿已经没了，正则对不上（第一版就是这么错的）。 */
 console.log("\n推上去的那一包要带齐这几样（否则换台设备照样丢）");
 const srcText = readFileSync(join(ROOT, "app-v2", "src", "lib", "sync.ts"), "utf8");
-const pushBlock = srcText.slice(srcText.indexOf("const profile: ProfileData"), srcText.indexOf("const profileResponse = await rest"));
+const pushBlock = srcText.slice(srcText.indexOf("const profile: ProfileData"), srcText.indexOf('kind: "profile"'));
 ok(pushBlock.length > 40, "找得到构造那一包的地方", `${pushBlock.length} 字`);
 ok(
   /toPush\.filter\(\(o\) => o\.id\)/.test(srcText),
   "推岗位那一步先滤掉没有 slug 的（一条坏数据不许掐断整条同步链）"
 );
 ok(
-  (srcText.match(/body: stringifyCloudJson\(/g) ?? []).length >= 3
-    && srcText.includes("jobRows.map")
-    && srcText.includes("docsToPush.map")
-    && srcText.includes('rest("rpc/gr_profile_cas"')
-    && srcText.includes("p_next_data: profile")
-    && srcText.includes("p_expected_updated_at: remote.profileUpdatedAt"),
-  "机会、文档和账号档案三类写入共用同一道 PostgreSQL JSON 清洗边界"
+  srcText.includes('cloudWorkspace.save(await cloudConfig(), { kind: "job", key: row.id }, row)')
+    && srcText.includes('cloudWorkspace.save(await cloudConfig(), { kind: `doc:${row.kind}`, key: row.key }, row.data)')
+    && srcText.includes('cloudWorkspace.save(await cloudConfig(), { kind: "profile", key: "" }, profile)'),
+  "机会、文档和账号档案三类写入统一经由 Cloudflare cloudWorkspace.save 边界"
 );
 ok(
-  srcText.includes("p_expect_exists: !!remote.profileExists")
-    && !/rest\(`gr_profile\?\$\{expected\}/.test(srcText),
-  "账号档案写入由 PostgreSQL RPC 原子 CAS，不再用 REST PATCH 模拟事务"
-);
-ok(
-  srcText.includes("profileWriteConfirmed(written, profile)"),
-  "账号档案写入必须用同一条 JSON 边界核对服务端回执，不能退回原始字段逐项比较"
+  srcText.includes("sameCloudJson(profile, remote.profile)")
+    && !srcText.includes('rpc/gr_profile_cas'),
+  "账号档案写入使用 sameCloudJson 比对并通过 Cloudflare D1 工作区同步，不再依赖旧 Supabase RPC"
 );
 for (const f of ["resumeSets", "resumeVersions", "avatarUpdatedAt", "hiddenSchoolTags", "profile:", "prefs", "mailSeen", "notifRead"]) {
   ok(pushBlock.includes(f), `推上去的那一包带了 ${f.replace(":", "")}`);

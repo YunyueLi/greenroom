@@ -22,7 +22,7 @@ Greenroom 面向正在求职的成年人。他们在多岗位并发、多份材�
 
 ## Positioning
 
-Greenroom 的公开定位是 **AI 求职作战系统 / AI job-search command center**，以四大机制贯穿求职全流程：
+Greenroom 的公开定位是 **AI 求职工作台 / AI job-search workspace**，以四大机制贯穿求职全流程：
 
 1. **统一求职上下文**：简历、经历库、机会管线、调研、练习与复盘读写同一份事实数据，消除信息割裂。
 2. **面向任务的 Agentic AI**：通过自然语言或界面入口驱动工具执行，清晰呈现进度、依据与人工交接点。

@@ -280,8 +280,9 @@ function ms(s?: string): number {
 
 /** 收掉云端旧运行态，但保留这行原本的修改时间参与冲突判定。 */
 function settleRemoteOpportunity(r: JobRow): Opportunity {
-  const at = stamp(r.data) ? r.data.updatedAt! : ms(r.updated_at) ? r.updated_at! : new Date(0).toISOString();
-  return settleInterruptedOpportunity(r.data, at);
+  const base = r.data.id ? r.data : { ...r.data, id: r.slug };
+  const at = stamp(base) ? base.updatedAt! : ms(r.updated_at) ? r.updated_at! : new Date(0).toISOString();
+  return settleInterruptedOpportunity(base, at);
 }
 
 export interface MergeResult {

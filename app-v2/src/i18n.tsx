@@ -1334,7 +1334,7 @@ const D: Dict = {
   lp_product: { zh: "功能介绍", en: "Features" },
   /* 顶栏右上那一颗。登录与未登录同一句文案，只有指向不同——见 SiteNav。 */
   lp_open_app: { zh: "进入工作台", en: "Open workspace" },
-  lp_eyebrow: { zh: "AI 求职作战系统", en: "AI job-search command center" },
+  lp_eyebrow: { zh: "AI 求职工作台", en: "AI job-search workspace" },
   lp_h1: { zh: "从简历\n到 offer。", en: "Get from resume\nto offer." },
   lp_lede: {
     zh: "找岗位、管理机会、准备材料、练习面试，所有进展都在 Greenroom 汇总。",
@@ -3136,7 +3136,7 @@ const D: Dict = {
   sc_recording: { zh: "按下组合键…", en: "Press keys…" },
   sc_need_mod: { zh: "组合键需包含 ⌘ 或 Ctrl", en: "Must include ⌘ or Ctrl" },
   sc_conflict: { zh: "已被「{name}」占用", en: "Already used by {name}" },
-  about_tagline: { zh: "从简历到 offer 的 AI 求职作战系统。", en: "The AI command center that gets you from resume to offer." },
+  about_tagline: { zh: "从简历到 Offer 的 AI 求职工作台。", en: "The AI workspace from resume to offer." },
   version: { zh: "版本", en: "Version" },
   open_source: { zh: "源码仓库", en: "Source repository" },
   open_source_hint: {
@@ -4584,7 +4584,7 @@ const D: Dict = {
      组装规则见下面 docTitle()。 */
   /* 落地页那一条就是 index.html 里那句写死的标题，一字不差：那句同时是 og:title 和
      没跑 JS 时的标签页标题，两处不该差一号标点。 */
-  doc_landing: { zh: "Greenroom — AI 求职作战系统", en: "Greenroom — AI job-search command center" },
+  doc_landing: { zh: "Greenroom — AI 求职工作台", en: "Greenroom — AI job-search workspace" },
   doc_pricing: { zh: "订阅与计价", en: "Plans and pricing" },
   doc_onboarding: { zh: "开始设置", en: "Get set up" },
   /* 这个标题盖住候场、进行、复盘三个阶段，措辞保持阶段中立：

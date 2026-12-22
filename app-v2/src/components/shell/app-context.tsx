@@ -1,6 +1,6 @@
 import { writeAccountCache } from "../../lib/local-owner";
 import { allowsAssistantPanel } from "../../lib/assistant-route";
-import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import type { ListenSource } from "../../live/listen";
 import { isPausePreset, type PausePreset, type TriggerMode } from "../../live/turn-control";
@@ -11,7 +11,6 @@ import { startRun, type RunPlacement } from "../../lib/runs";
 import { onAccountPrefsChange, touchAccountPrefs } from "../../lib/account-prefs";
 import { bindJobStarter } from "../../lib/job-starter";
 import { beginHostedUserOperation, completeHostedUserOperation, createHostedOperation } from "../../lib/api";
-import { installPendingCancellationRecovery } from "../../lib/agent";
 import { secureRandomUuid } from "../../lib/secure-id";
 
 export type LiveState = "off" | "collapsed" | "answer" | "cockpit";
@@ -249,8 +248,7 @@ interface AppCtx {
   setRrCollapsed: (b: boolean) => void;
   rrDrawer: boolean;
   setRrDrawer: (b: boolean) => void;
-  // feedback: toasts
-  toasts: ToastItem[];
+  // feedback: toasts (state lives in ToastCtx so toast updates never re-render useApp() consumers)
   toast: (msg: string, opts?: ToastOpts) => void;
   dismissToast: (id: number) => void;
   // 一次性交出去的真任务。工具触发时 placement 把步骤挂回当前助手回复。
@@ -302,11 +300,21 @@ function loadKeys(): Record<string, string> {
 }
 
 const Ctx = createContext<AppCtx | null>(null);
+const ToastCtx = createContext<ToastItem[]>([]);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  /* 取消对账属于整个已登录应用，不属于当前打开的某条会话。启动时统一恢复全部
-     pending，切换会话或刷新都不能把旧预留留在后台。 */
-  useEffect(() => installPendingCancellationRecovery(), []);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let disposed = false;
+    void import("../../lib/agent").then(({ installPendingCancellationRecovery }) => {
+      if (disposed) return;
+      stop = installPendingCancellationRecovery();
+    });
+    return () => {
+      disposed = true;
+      stop?.();
+    };
+  }, []);
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [live, setLive] = useState<LiveState>("off");
@@ -581,91 +589,137 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [keymap, pathname]);
 
+  const updateLiveDevice = useCallback((id: string) => {
+    setLiveDevice(id);
+    try {
+      localStorage.setItem("gr_lv_device", id);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const updateLiveMode = useCallback((m: TriggerMode) => {
+    setLiveMode(m);
+    try {
+      writeAccountCache("gr_lv_mode", m);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const updateLivePause = useCallback((ms: PausePreset) => {
+    setLivePause(ms);
+    try {
+      localStorage.setItem("gr_lv_pause", String(ms));
+    } catch {
+      /* private mode */
+    }
+  }, []);
+
+  const ctxValue = useMemo<AppCtx>(
+    () => ({
+      live,
+      setLive,
+      liveOppId,
+      setLiveOppId,
+      liveSource,
+      setLiveSource,
+      liveDevice,
+      setLiveDevice: updateLiveDevice,
+      liveMode,
+      setLiveMode: updateLiveMode,
+      livePause,
+      setLivePause: updateLivePause,
+      liveRound,
+      setLiveRound,
+      cmdOpen,
+      setCmdOpen,
+      askOpen,
+      aiOpen,
+      setAiOpen,
+      aiW,
+      setAiW,
+      setAskOpen,
+      askSeed,
+      setAskSeed,
+      rightRail,
+      setRightRail,
+      railExpanded,
+      setRailExpanded,
+      railW,
+      setRailW,
+      rightW,
+      setRightW,
+      rrCollapsed,
+      setRrCollapsed,
+      rrDrawer,
+      setRrDrawer,
+      toast,
+      dismissToast,
+      startJob,
+      applyOppId,
+      openApply,
+      closeApply,
+      settingsOpen,
+      settingsSection,
+      openSettings,
+      setSettingsOpen,
+      setSettingsSection,
+      resumeOpen,
+      resumeCreate,
+      openResume,
+      openResumeCreate,
+      setResumeOpen,
+      prefs,
+      setPref,
+      keymap,
+      setBinding,
+      resetKeys,
+    }),
+    [
+      live,
+      liveOppId,
+      liveSource,
+      liveDevice,
+      updateLiveDevice,
+      liveMode,
+      updateLiveMode,
+      livePause,
+      updateLivePause,
+      liveRound,
+      cmdOpen,
+      askOpen,
+      aiOpen,
+      aiW,
+      askSeed,
+      rightRail,
+      railExpanded,
+      railW,
+      rightW,
+      rrCollapsed,
+      rrDrawer,
+      toast,
+      dismissToast,
+      startJob,
+      applyOppId,
+      openApply,
+      closeApply,
+      settingsOpen,
+      settingsSection,
+      openSettings,
+      resumeOpen,
+      resumeCreate,
+      openResume,
+      openResumeCreate,
+      prefs,
+      setPref,
+      keymap,
+      setBinding,
+      resetKeys,
+    ]
+  );
+
   return (
-    <Ctx.Provider
-      value={{
-        live,
-        setLive,
-        liveOppId,
-        setLiveOppId,
-        liveSource,
-        setLiveSource,
-        liveDevice,
-        setLiveDevice: (id: string) => {
-          setLiveDevice(id);
-          try {
-            localStorage.setItem("gr_lv_device", id);
-          } catch {
-            /* 无痕模式写不进，本次会话仍然生效 */
-          }
-        },
-        liveMode,
-        setLiveMode: (m: TriggerMode) => {
-          setLiveMode(m);
-          try {
-            writeAccountCache("gr_lv_mode", m);
-          } catch {
-            /* 同上 */
-          }
-        },
-        livePause,
-        setLivePause: (ms: PausePreset) => {
-          setLivePause(ms);
-          try {
-            localStorage.setItem("gr_lv_pause", String(ms));
-          } catch {
-            /* 同上 */
-          }
-        },
-        liveRound,
-        setLiveRound,
-        cmdOpen,
-        setCmdOpen,
-        askOpen,
-        aiOpen,
-        setAiOpen,
-        aiW,
-        setAiW,
-        setAskOpen,
-        askSeed,
-        setAskSeed,
-        rightRail,
-        setRightRail,
-        railExpanded,
-        setRailExpanded,
-        railW,
-        setRailW,
-        rightW,
-        setRightW,
-        rrCollapsed,
-        setRrCollapsed,
-        rrDrawer,
-        setRrDrawer,
-        toasts,
-        toast,
-        dismissToast,
-        startJob,
-        applyOppId,
-        openApply,
-        closeApply,
-        settingsOpen,
-        settingsSection,
-        openSettings,
-        setSettingsOpen,
-        setSettingsSection,
-        resumeOpen,
-        resumeCreate,
-        openResume,
-        openResumeCreate,
-        setResumeOpen,
-        prefs,
-        setPref,
-        keymap,
-        setBinding,
-        resetKeys,
-      }}
-    >
-      {children}
+    <Ctx.Provider value={ctxValue}>
+      <ToastCtx.Provider value={toasts}>{children}</ToastCtx.Provider>
     </Ctx.Provider>
   );
 }
@@ -718,7 +772,8 @@ export function usePhoneViewport(): boolean {
 /* ---- Toast viewport: bottom-right stack, newest at the bottom ---- */
 const TOAST_ICON = { default: Info, success: Check, error: AlertTriangle } as const;
 export function ToastViewport() {
-  const { toasts, dismissToast } = useApp();
+  const toasts = useContext(ToastCtx);
+  const { dismissToast } = useApp();
   return (
     <div className="toastvp" role="region" aria-live="polite" aria-label="Notifications">
       {toasts.map((tst) => {

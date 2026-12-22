@@ -13,7 +13,8 @@ type WebpImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
  * `display: contents` keeps the `<img>` in the caller's existing flex/grid
  * layout, so adopting `<picture>` does not add a new visual box.
  */
-export function WebpImage({ webp, fallback, ...image }: WebpImageProps) {
+export function WebpImage({ webp, fallback, ...rest }: WebpImageProps) {
+  const image: ImgHTMLAttributes<HTMLImageElement> = { decoding: "async", ...rest };
   return (
     <picture style={{ display: "contents" }}>
       <source srcSet={webp} type="image/webp" />

@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   captureRedirect,
   getCloud,
@@ -12,11 +12,12 @@ import {
 } from "./lib/auth";
 import { SCREEN, warmAllRoutes, warmRoute } from "./lib/route-load";
 import { NotFound } from "./screens/NotFound";
-import { AppShell } from "./components/shell/AppShell";
-import { SettingsPage } from "./components/shell/Settings";
-import { CommandHome } from "./screens/CommandHome";
 import { useReferralAttribution } from "./lib/referral-attribution";
 import { isTrustedEmbeddedDemo } from "./lib/embed";
+
+const AppShell = lazy(() => import("./components/shell/AppShell").then((m) => ({ default: m.AppShell })));
+const SettingsPage = lazy(() => import("./components/shell/Settings").then((m) => ({ default: m.SettingsPage })));
+const CommandHome = lazy(() => import("./screens/CommandHome").then((m) => ({ default: m.CommandHome })));
 
 /* Route-level code splitting via lib/route-load.ts; CommandHome and AppShell stay in entry. */
 const {

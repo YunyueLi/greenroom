@@ -285,6 +285,27 @@ console.log("\n三、会话过期：界面不许装作还登录着");
         }, 2000);
         return;
       }
+      if (request.url().includes("/api/auth/get-session")) {
+        const corsHeaders = {
+          "Access-Control-Allow-Origin": new URL(BASE).origin,
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Allow-Headers": "authorization, content-type",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        };
+        if (request.method() === "OPTIONS") {
+          void request.respond({ status: 204, headers: corsHeaders }).catch(() => undefined);
+          return;
+        }
+        setTimeout(() => {
+          void request.respond({
+            status: 200,
+            headers: corsHeaders,
+            contentType: "application/json",
+            body: JSON.stringify(null),
+          }).catch(() => undefined);
+        }, 250);
+        return;
+      }
       void request.continue().catch(() => undefined);
     });
     await page.goto(BASE + "/login", { waitUntil: "domcontentloaded" });

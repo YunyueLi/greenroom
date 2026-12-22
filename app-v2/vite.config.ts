@@ -261,6 +261,8 @@ export default defineConfig({
   build: {
     /* check-bundle.mjs 从 manifest 还原入口的静态依赖，不靠文件名猜首屏。 */
     manifest: true,
+    /* Never base64-inline unicode-range font subsets into CSS; keep Vite's default 4KB limit for other assets. */
+    assetsInlineLimit: (filePath) => (/\.(woff2?|otf|ttf|eot)$/i.test(filePath) ? false : undefined),
     rollupOptions: {
       output: {
         manualChunks: manualChunk,

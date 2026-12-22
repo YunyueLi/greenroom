@@ -224,7 +224,7 @@
   box-shadow: 0 10px 28px rgb(20 24 21 / 14%);
 }
 .rs-export-item {
-  min-height: 40px;
+  min-height: 41px;
 }
 .rs-export-item[data-disabled] {
   opacity: 0.42;

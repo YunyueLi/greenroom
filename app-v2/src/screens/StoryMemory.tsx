@@ -101,18 +101,17 @@ export function StoryMemory() {
           {stories.length > 0 && <span className="faint story-count">{t("story_count", { n: stories.length })}</span>}
         </div>
         <div className="page-head-r">
-          {/* 排序原来是浏览器原生的 select，展开的是操作系统那张菜单，跟旁边的按钮
-              不是一套东西。换成自家的 Select（弹层复用全站那一套菜单），找岗位那三处
-              也是这么换的。 */}
-          <Select
-            ariaLabel={t("story_sort")}
-            value={sort}
-            onChange={(v) => setSort(v as StorySort)}
-            options={[
-              { value: "recent", label: t("story_sort_recent") },
-              { value: "name", label: t("story_sort_name") },
-            ]}
-          />
+          {stories.length > 0 && (
+            <Select
+              ariaLabel={t("story_sort")}
+              value={sort}
+              onChange={(v) => setSort(v as StorySort)}
+              options={[
+                { value: "recent", label: t("story_sort_recent") },
+                { value: "name", label: t("story_sort_name") },
+              ]}
+            />
+          )}
           <Button variant="secondary" size="md" icon={<Plus size={15} />} onClick={openAddDialog}>
             {t("story_add")}
           </Button>

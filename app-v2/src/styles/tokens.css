@@ -153,6 +153,7 @@
   /* ---- Motion ------------------------------------------------------------- */
   --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out, premium settle */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1); /* continuity glide */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 150ms;
   --dur-2: 200ms;
@@ -165,33 +166,22 @@
      ====================================================================== */
   color-scheme: light;
 
-  /* 照 ChatGPT：页底与侧栏是同一个近白（它是 #fcfcfc），第二层 #f9f9f9、
-     第三层 #ececec，选中态是 10% 黑。我们保留一点冷调（他签认过冷白皮肤），
-     亮度按它的阶梯走。 */
-  --bg: #fbfcfb;
-  --bg-tint: #fbfcfb; /* 侧栏不再另起一个灰底：与页同色，只靠发丝线分开 */
+  --bg: #f3f4f3;
+  --bg-tint: #f3f4f3;
   --surface: #ffffff;
   --brand-mark-surface: #ffffff; /* 品牌素材统一使用浅色底，深色主题也保留原始配色的可见性。 */
-  --surface-2: #f4f5f4; /* 悬停 / 内嵌填充（对应它的 #f9f9f9 一档） */
-  --surface-3: #eaece9; /* 按下 / 更深内嵌（对应 #ececec） */
+  --surface-2: #f5f6f5;
+  --surface-3: #ebeeec;
   --surface-inset: #f8f9f8;
 
   --ink: #14171a; /* cool near-black */
-  --ink-2: #565d62;
-  /* ink-3 carries REAL metadata text (timestamps, company lines, kbd, inactive
-     tabs) — it must clear WCAG AA on every surface it can land on:
-     --surface 5.10 / --bg 4.75 / --surface-2 4.57. (It used to be #6b7278,
-     which cleared the first two at 4.88 / 4.54 but only reached 4.38 on
-     --surface-2 — and inset fills are exactly where metadata rows sit.)
-     ink-4 is decorative/disabled ONLY: never running text, never placeholders. */
-  --ink-3: #686f75;
-  --ink-4: #a8aeb2;
+  --ink-2: #52595e;
+  --ink-3: #666d73;
+  --ink-4: #a4abb0;
 
-  /* ChatGPT 的发丝线是 5% 黑（border-light / border-sharp = #0000000d），
-     选中与悬停描边 10% 黑。我们原来那条 #e6e9e7 约等于 9%，一眼看过去线偏重。 */
-  --line: rgba(13, 13, 13, 0.07);
-  --line-2: rgba(13, 13, 13, 0.12);
-  --line-strong: rgba(13, 13, 13, 0.2);
+  --line: rgba(15, 23, 18, 0.075);
+  --line-2: rgba(15, 23, 18, 0.125);
+  --line-strong: rgba(15, 23, 18, 0.22);
 
   /* Brand / primary action — signal green (the single flashlight hue) */
   /* Two greens, and the split is by role, not by taste:
@@ -252,12 +242,12 @@
   --violet-text: #5b3fe0;
 
   /* Shadows — border-first; real shadow only for floating layers */
-  --shadow-xs: 0 1px 2px rgba(16, 20, 18, 0.05);
-  --shadow-sm: 0 1px 2px rgba(16, 20, 18, 0.06), 0 1px 1px rgba(16, 20, 18, 0.04);
-  --shadow-md: 0 6px 16px -6px rgba(16, 20, 18, 0.12),
-    0 2px 5px rgba(16, 20, 18, 0.06);
-  --shadow-lg: 0 14px 36px -10px rgba(16, 20, 18, 0.18),
-    0 4px 10px rgba(16, 20, 18, 0.07), 0 0 0 1px rgba(16, 20, 18, 0.04);
+  --shadow-xs: 0 1px 2px rgba(13, 28, 20, 0.045);
+  --shadow-sm: 0 1px 3px rgba(13, 28, 20, 0.06), 0 1px 1px rgba(13, 28, 20, 0.03);
+  --shadow-md: 0 8px 20px -6px rgba(13, 28, 20, 0.11),
+    0 2px 6px rgba(13, 28, 20, 0.05);
+  --shadow-lg: 0 16px 40px -12px rgba(13, 28, 20, 0.16),
+    0 4px 12px rgba(13, 28, 20, 0.06), 0 0 0 1px rgba(13, 28, 20, 0.04);
 
   /* 玻璃浮层（配 backdrop-filter: blur(24px) saturate(1.7) 用）。
      不透明度按 Live 那套的教训定：透太多是事故——模糊没生效或性能降级的机器上，
@@ -316,12 +306,12 @@
    组件零改动。对标 Claude 的米白编辑感；绿色品牌色照旧。
    ============================================================================ */
 :root[data-paper="warm"] {
-  --bg: #f7f5f0;
-  --bg-tint: #f1eee7;
+  --bg: #f0ede6;
+  --bg-tint: #f0ede6;
   --surface: #fffdf9;
-  --surface-2: #f3f0e9;
-  --surface-3: #eae6dd;
-  --surface-inset: #fcfaf5;
+  --surface-2: #f5f2eb;
+  --surface-3: #ebe7de;
+  --surface-inset: #faf8f2;
 
   --ink: #171512;
   --ink-2: #575249;
@@ -364,12 +354,12 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0c0f0e;
-  --bg-tint: #101413;
-  --surface: #151a18;
-  --surface-2: #1c211e;
-  --surface-3: #252b27;
-  --surface-inset: #101412;
+  --bg: #090c0b;
+  --bg-tint: #090c0b;
+  --surface: #121614;
+  --surface-2: #1a201d;
+  --surface-3: #232a26;
+  --surface-inset: #0e1210;
 
   --ink: #edf0ee;
   --ink-2: #a6aea9;

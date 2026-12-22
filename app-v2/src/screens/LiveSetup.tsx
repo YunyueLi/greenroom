@@ -125,6 +125,7 @@ interface Ready {
   endLive: () => void;
   openSecond: () => void;
   rehearse: () => void;
+  addRole: () => void;
 }
 
 export function LiveSetup() {
@@ -368,6 +369,7 @@ export function LiveSetup() {
     },
     // 带着选中的机会去模拟练习：MockSetup 认 location.state 里的 oppId
     rehearse: () => nav("/app/mock", { state: { oppId } }),
+    addRole: () => nav("/app/pipeline", { state: { addOpen: true } }),
   };
 
   return <Legacy r={ready} />;
@@ -442,19 +444,22 @@ function Legacy({ r }: { r: Ready }) {
           <div className="ls-main">
             <section className="ls-block">
               <h2 className="mw-h">{t("which_interview")}</h2>
-              {/* 工作台一条机会都没有时，这里原来是个空框。上场前看到一片空白，人不知道
-                  是该去建一条，还是这一屏坏了；而选不中机会时提词只拿得到公司和轮次，
-                  效果差一大截，所以这句话要说在前面。 */}
-              {!r.listed.length && (
-                <p className="ls-opps-none faint">{t("ls_no_opp")}</p>
+              {!r.listed.length ? (
+                <div className="ls-opps-empty">
+                  <p className="ls-opps-none">{t("ls_no_opp")}</p>
+                  <Button variant="secondary" size="sm" onClick={r.addRole}>
+                    {t("add_role")}
+                  </Button>
+                </div>
+              ) : (
+                <InterviewOpportunityPicker
+                  opportunities={r.listed}
+                  value={r.oppId}
+                  onChange={r.pickOpp}
+                  ariaLabel={t("which_interview")}
+                  readiness={r.readinessFor}
+                />
               )}
-              <InterviewOpportunityPicker
-                opportunities={r.listed}
-                value={r.oppId}
-                onChange={r.pickOpp}
-                ariaLabel={t("which_interview")}
-                readiness={r.readinessFor}
-              />
               {r.readiness && <OpportunityReadinessPanel readiness={r.readiness} actions={r.readinessActions} />}
             </section>
 

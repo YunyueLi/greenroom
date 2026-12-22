@@ -1131,7 +1131,7 @@ export function normalizeResumeState(input: ResumeStateInput): {
     const text = typeof raw.text === "string" ? raw.text : source.text;
     upsertDerived({
       id: raw.id || `job-${oppId}`,
-      name: `岗位版 · ${oppId}`.slice(0, 24),
+      name: `岗位版（${oppId}）`.slice(0, 24),
       text,
       at: raw.at || input.savedAt || new Date(0).toISOString(),
       language: source.language ?? (text.trim() ? detectResumeLanguage(text) : undefined),
@@ -1871,8 +1871,8 @@ export function setTailored(
   const id = existingDocument?.id ?? `job-${hashStableText(`${source.id}\u0000${oppId}`)}`;
   const text = existingDocument?.text ?? canonicalSourceText;
   const name = ws.opportunities.find((item) => item.id === oppId)?.company
-    ? `岗位版 · ${ws.opportunities.find((item) => item.id === oppId)!.company}`.slice(0, 24)
-    : `岗位版 · ${oppId}`.slice(0, 24);
+    ? `岗位版（${ws.opportunities.find((item) => item.id === oppId)!.company}）`.slice(0, 24)
+    : `岗位版（${oppId}）`.slice(0, 24);
   const document: ResumeSet = {
     id,
     resumeFileId: liveSource.resumeFileId ?? liveSource.id,
@@ -2057,7 +2057,7 @@ export function restoreTailored(oppId: string, doc: TailoredDoc | null, sourceSe
   const document: ResumeSet = {
     id: doc.id || existing?.id || `job-${hashStableText(`${source.id}\u0000${oppId}`)}`,
     resumeFileId: source.resumeFileId ?? source.id,
-    name: existing?.name ?? `岗位版 · ${oppId}`.slice(0, 24),
+    name: existing?.name ?? `岗位版（${oppId}）`.slice(0, 24),
     text: doc.text ?? source.text,
     at: doc.at,
     language: existing?.language ?? source.language,
@@ -2187,7 +2187,7 @@ export function copyTailored(fromOppId: string, toOppId: string, sourceSetId?: s
   const copied: ResumeSet = {
     ...sourceDocument,
     id,
-    name: `岗位版 · ${toOppId}`.slice(0, 24),
+    name: `岗位版（${toOppId}）`.slice(0, 24),
     opportunityId: toOppId,
     revision: 1,
     at: now(),

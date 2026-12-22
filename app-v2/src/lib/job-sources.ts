@@ -489,7 +489,7 @@ export const SOURCE_AUDIT_IDENTITIES: SourceAuditIdentity[] = [
     .map((channel) => ({
       id: `ats:${company.id}:${channel.id}`,
       groupId: "ats" as const,
-      label: `${company.name} · ${sourceCatalog.platforms.find((platform) => platform.id === channel.platformId)?.label ?? channel.platformId}`,
+      label: `${company.name}（${sourceCatalog.platforms.find((platform) => platform.id === channel.platformId)?.label ?? channel.platformId}）`,
       channelId: channel.id,
     }))),
 ];
@@ -1893,7 +1893,7 @@ async function fromAts(
         requestCount: source.requestCount,
         adapter: source.platformId,
         detail: [source.detail, `coverage:${source.coverage}`, d.coverage ? `directory:${d.coverage.state} ${d.coverage.startedChannels}/${d.coverage.totalChannels}` : ""]
-          .filter(Boolean).join(" · ") || undefined,
+          .filter(Boolean).join(" / ") || undefined,
       }))
     : [];
   if (!reports.length) {

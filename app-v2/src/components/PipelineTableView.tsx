@@ -319,24 +319,28 @@ function TableContent({
      多出来的地方被「下一步」吃掉，窄屏它缩回下限，横滑只在真放不下时才出现。 */
   const totalW = visible.reduce((n, c) => n + (c.id === flexId ? c.min : widthOf(c.id)), 0) + SELECT_W + ACT_W;
 
+  const isFreshEmpty = rows.length === 0 && st.conds.length === 0;
+
   return (
     <div className="ptbl">
-      <TableBar
-        st={st}
-        setSt={setSt}
-        views={views}
-        setViews={setViews}
-        curView={curView}
-        setCurView={setCurView}
-        dirty={dirty}
-        picked={picked}
-        clearPicked={() => setPicked(new Set())}
-        onBulkStage={bulkStage}
-        onBulkArchive={bulkArchive}
-        onBulkDelete={() => setConfirmDel(inSight.filter((o) => picked.has(o.id)).map((o) => o.id))}
-        rows={rows}
-        n={shown.length}
-      />
+      {!isFreshEmpty && (
+        <TableBar
+          st={st}
+          setSt={setSt}
+          views={views}
+          setViews={setViews}
+          curView={curView}
+          setCurView={setCurView}
+          dirty={dirty}
+          picked={picked}
+          clearPicked={() => setPicked(new Set())}
+          onBulkStage={bulkStage}
+          onBulkArchive={bulkArchive}
+          onBulkDelete={() => setConfirmDel(inSight.filter((o) => picked.has(o.id)).map((o) => o.id))}
+          rows={rows}
+          n={shown.length}
+        />
+      )}
       <ConfirmDialog
         open={!!confirmDel?.length}
         onOpenChange={(b) => !b && setConfirmDel(null)}
@@ -350,8 +354,8 @@ function TableContent({
         <EmptyState
           art="/art/empty-pipeline.png"
           artWebp="/art/empty-pipeline.webp"
-          title={t("pipe_empty_h")}
-          sub={st.conds.length ? t("pt_empty_filtered") : t("pipe_empty_sub")}
+          title={t(isFreshEmpty ? "pipe_empty_fresh_h" : "pipe_empty_h")}
+          sub={st.conds.length ? t("pt_empty_filtered") : t(isFreshEmpty ? "pipe_empty_fresh_sub" : "pipe_empty_sub")}
           action={
             st.conds.length ? (
               <Button size="md" variant="secondary" onClick={() => setSt({ conds: [] })}>
@@ -359,7 +363,7 @@ function TableContent({
               </Button>
             ) : (
               onAdd && (
-                <Button size="md" variant="secondary" onClick={onAdd}>
+                <Button size="md" variant="primary" onClick={onAdd}>
                   {t("add_role")}
                 </Button>
               )
@@ -902,8 +906,10 @@ function FitCell({ o }: { o: Opportunity }) {
                 <div>
                   <span>{t("pipe_job_sources")}</span>
                   <strong>
-                    {t("pipe_job_source_count", { n: sourceLabels.length })} ·{" "}
+                    {t("pipe_job_source_count", { n: sourceLabels.length })}
+                    {lang === "zh" ? "（" : " ("}
                     {sourceLabels.join(lang === "zh" ? "、" : ", ")}
+                    {lang === "zh" ? "）" : ")"}
                   </strong>
                 </div>
               )}

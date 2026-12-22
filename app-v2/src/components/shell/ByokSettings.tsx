@@ -165,7 +165,7 @@ export function ByokSettingsView({ ownerId, isCurrentAccount, client, portalCont
       <label className="model-choice">
         <input className="sr-only" type="radio" name={choiceId} value={id} checked={active} disabled={!!busy || !!connection && !allowed} onChange={() => void select(connection)} />
         {connection ? <ProviderMark provider={connection.provider} /> : <span className="model-mark model-mark-hosted" aria-hidden="true"><Cloud size={22} /></span>}
-        <span className="model-row-copy"><strong>{label}</strong><span>{connection ? name(connection.provider) : t("byok_hosted_hint")}{connection && !connection.verifiedAt && <> · {t("byok_unverified")}</>}</span></span>
+        <span className="model-row-copy"><strong>{label}</strong><span>{connection ? name(connection.provider) : t("byok_hosted_hint")}{connection && !connection.verifiedAt && <>（{t("byok_unverified")}）</>}</span></span>
         <span className={`model-radio ${active ? "is-checked" : ""}`} aria-hidden="true">{busy === id ? <Loader2 size={14} className="spin" /> : active && <Check size={12} strokeWidth={2.5} />}</span>
       </label>
       <span className="model-edit-slot">{connection && <IconButton label={`${t("byok_edit")} ${label}`} disabled={!!busy} onClick={() => edit(connection)}><Pencil size={15} /></IconButton>}</span>

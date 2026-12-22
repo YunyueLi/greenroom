@@ -3,9 +3,9 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(16, 20, 18, 0.32);
-  backdrop-filter: blur(2px);
-  animation: dlg-fade 160ms var(--ease-out);
+  background: rgba(16, 20, 18, 0.34);
+  backdrop-filter: blur(6px);
+  animation: dlg-fade 180ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .dlg {
   position: fixed;
@@ -19,7 +19,7 @@
   box-shadow:
     var(--shadow-xl),
     inset 0 0 0 1px var(--line);
-  animation: dlg-in 180ms var(--ease-out);
+  animation: dlg-in 230ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 @keyframes dlg-fade {
   from {
@@ -29,7 +29,27 @@
 @keyframes dlg-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -46%) scale(0.98);
+    transform: translate(-50%, -47%) scale(0.965);
+  }
+}
+@keyframes panel-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg-overlay,
+  .dlg {
+    animation: dlg-fade 150ms ease;
+  }
+  @keyframes panel-unfold {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
 .dlg-head {

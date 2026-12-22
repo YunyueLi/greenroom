@@ -370,8 +370,13 @@
 
 .rshome-start-paths {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s3);
+}
+@media (max-width: 720px) {
+  .rshome-start-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .rshome-start-path {
@@ -379,19 +384,22 @@
   grid-template-columns: 40px minmax(0, 1fr) 18px;
   align-items: start;
   gap: var(--s3);
-  min-height: 92px;
+  min-height: 88px;
   padding: var(--s4);
   border-radius: var(--r-10);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
   color: var(--ink);
   text-align: left;
-  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+  transition:
+    transform 180ms var(--ease-spring),
+    box-shadow 180ms var(--ease-spring),
+    background 180ms var(--ease-spring);
 }
 
 .rshome-start-path:hover {
   transform: translateY(-1px);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 12px 30px rgba(22, 27, 22, 0.07);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-md);
 }
 
 .rshome-start-path:focus-visible {
@@ -524,11 +532,69 @@
 
 .rshome-grid {
   display: grid;
-  /* 一张卡要同时让人看清真实纸面、版本身份和交付状态。两列是这组信息的最低
-     完整宽度；四列会把说明和操作压成碎行，也让真实 A4 缩略图失去判断价值。 */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s4);
   width: 100%;
+}
+.rshome-grid.is-all-empty {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.rshome-grid.is-all-empty .rshome-card-empty {
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto;
+  min-height: 62px;
+  align-items: center;
+  padding: var(--s2) var(--s3);
+  border-style: dashed;
+  background: var(--surface-inset);
+}
+.rshome-grid.is-all-empty .rshome-card-placeholder {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: var(--r-8);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rshome-grid.is-all-empty .rshome-card-placeholder small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rshome-grid.is-all-empty .rshome-card-main {
+  padding: 0;
+  gap: 2px;
+}
+.rshome-grid.is-all-empty .rshome-card-kind {
+  display: none;
+}
+.rshome-grid.is-all-empty .rshome-card-top strong {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+}
+.rshome-card-empty-status {
+  font-size: var(--t-2xs);
+  color: var(--ink-3);
+}
+@media (max-width: 720px) {
+  .rshome-grid.is-all-empty {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+  .rshome-grid.is-all-empty .rshome-card-empty {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 54px;
+    padding: var(--s2) var(--s3);
+  }
 }
 
 .rshome-card-frame {
@@ -564,10 +630,19 @@
   border: 1px solid var(--line);
   border-radius: var(--r-10);
   background: var(--surface);
-  box-shadow: none;
+  box-shadow: var(--shadow-xs);
   color: var(--ink);
   text-align: left;
-  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+  transition:
+    border-color 180ms var(--ease-spring),
+    background 180ms var(--ease-spring),
+    box-shadow 180ms var(--ease-spring),
+    transform 180ms var(--ease-spring);
+}
+.rshome-card:not(:disabled):hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .rshome-card:hover {
@@ -832,6 +907,22 @@
   .rshome-card-main {
     min-height: 156px;
     padding: var(--s3) var(--s5);
+  }
+
+  .rshome-grid.is-all-empty .rshome-card-empty {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 54px;
+    padding: var(--s2) var(--s3);
+  }
+
+  .rshome-grid.is-all-empty .rshome-card-placeholder {
+    border-bottom: 0;
+  }
+
+  .rshome-grid.is-all-empty .rshome-card-main {
+    min-height: 0;
+    padding: 0;
   }
 }
 

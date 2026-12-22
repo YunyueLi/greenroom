@@ -2,7 +2,7 @@
 
 唯一数值源：[app-v2/src/styles/tokens.css](../../app-v2/src/styles/tokens.css)。由 PostCSS 解析实际声明；禁止手工维护第二套数值。
 
-源文件 SHA-256：<code>52d18313dd9c6b175d80aa34f75f002cbb7f7310bf17a9c34a02ee5e51cf5bc4</code>。
+源文件 SHA-256：<code>a870a4ebbf1de8efe0bb7e36ed914ffc2a9cfa8275a5fbf09e4cbbfaf9b0c1ca</code>。
 
 更新：`node scripts/sync-ui-tokens.mjs`。只读检查：`node scripts/sync-ui-tokens.mjs --check`。离线临时 fixture 回归：`node scripts/check-ui-tokens.mjs`。
 
@@ -16,18 +16,18 @@
 
 | 扩展 token | 浅色 :root | 系统暗色覆盖 |
 | --- | --- | --- |
-| <code>--bg</code> | <code>#fbfcfb</code> | <code>#0c0f0e</code> |
+| <code>--bg</code> | <code>#f3f4f3</code> | <code>#090c0b</code> |
 | <code>--danger-text</code> | <code>var(--red-text)</code> | <code>var(--red-text)</code> |
 | <code>--font-display</code> | <code>"Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, "Times New Roman", serif</code> | <code>继承 :root</code> |
 | <code>--font-sans</code> | <code>-apple-system, system-ui, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "微软雅黑", "Source Han Sans SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"</code> | <code>继承 :root</code> |
 | <code>--ink</code> | <code>#14171a</code> | <code>#edf0ee</code> |
-| <code>--ink-2</code> | <code>#565d62</code> | <code>#a6aea9</code> |
-| <code>--ink-3</code> | <code>#686f75</code> | <code>#8f9792</code> |
+| <code>--ink-2</code> | <code>#52595e</code> | <code>#a6aea9</code> |
+| <code>--ink-3</code> | <code>#666d73</code> | <code>#8f9792</code> |
 | <code>--lh-normal</code> | <code>1.6</code> | <code>继承 :root</code> |
 | <code>--lh-relaxed</code> | <code>1.75</code> | <code>继承 :root</code> |
 | <code>--lh-snug</code> | <code>1.32</code> | <code>继承 :root</code> |
-| <code>--line</code> | <code>rgba(13, 13, 13, 0.07)</code> | <code>rgba(255, 255, 255, 0.09)</code> |
-| <code>--line-2</code> | <code>rgba(13, 13, 13, 0.12)</code> | <code>rgba(255, 255, 255, 0.14)</code> |
+| <code>--line</code> | <code>rgba(15, 23, 18, 0.075)</code> | <code>rgba(255, 255, 255, 0.09)</code> |
+| <code>--line-2</code> | <code>rgba(15, 23, 18, 0.125)</code> | <code>rgba(255, 255, 255, 0.14)</code> |
 | <code>--r-10</code> | <code>10px</code> | <code>继承 :root</code> |
 | <code>--r-16</code> | <code>16px</code> | <code>继承 :root</code> |
 | <code>--r-6</code> | <code>6px</code> | <code>继承 :root</code> |
@@ -40,8 +40,8 @@
 | <code>--signal-ink</code> | <code>#ffffff</code> | <code>#04120c</code> |
 | <code>--signal-text</code> | <code>#08704b</code> | <code>#4ddba4</code> |
 | <code>--signal-weak</code> | <code>rgba(14, 169, 114, 0.1)</code> | <code>rgba(52, 224, 161, 0.13)</code> |
-| <code>--surface</code> | <code>#ffffff</code> | <code>#151a18</code> |
-| <code>--surface-2</code> | <code>#f4f5f4</code> | <code>#1c211e</code> |
+| <code>--surface</code> | <code>#ffffff</code> | <code>#121614</code> |
+| <code>--surface-2</code> | <code>#f5f6f5</code> | <code>#1a201d</code> |
 | <code>--t-2xl</code> | <code>1.75rem</code> | <code>继承 :root</code> |
 | <code>--t-2xs</code> | <code>0.75rem</code> | <code>继承 :root</code> |
 | <code>--t-lg</code> | <code>1.25rem</code> | <code>继承 :root</code> |
@@ -138,26 +138,27 @@
 | <code>--z-toast</code> | <code>120</code> |
 | <code>--ease</code> | <code>cubic-bezier(0.2, 0.6, 0.2, 1)</code> |
 | <code>--ease-out</code> | <code>cubic-bezier(0.16, 1, 0.3, 1)</code> |
+| <code>--ease-spring</code> | <code>cubic-bezier(0.32, 0.72, 0, 1)</code> |
 | <code>--ease-in-out</code> | <code>cubic-bezier(0.65, 0, 0.35, 1)</code> |
 | <code>--dur-1</code> | <code>150ms</code> |
 | <code>--dur-2</code> | <code>200ms</code> |
 | <code>--dur-3</code> | <code>260ms</code> |
 | <code>--dur-4</code> | <code>420ms</code> |
 | <code>color-scheme</code> | <code>light</code> |
-| <code>--bg</code> | <code>#fbfcfb</code> |
-| <code>--bg-tint</code> | <code>#fbfcfb</code> |
+| <code>--bg</code> | <code>#f3f4f3</code> |
+| <code>--bg-tint</code> | <code>#f3f4f3</code> |
 | <code>--surface</code> | <code>#ffffff</code> |
 | <code>--brand-mark-surface</code> | <code>#ffffff</code> |
-| <code>--surface-2</code> | <code>#f4f5f4</code> |
-| <code>--surface-3</code> | <code>#eaece9</code> |
+| <code>--surface-2</code> | <code>#f5f6f5</code> |
+| <code>--surface-3</code> | <code>#ebeeec</code> |
 | <code>--surface-inset</code> | <code>#f8f9f8</code> |
 | <code>--ink</code> | <code>#14171a</code> |
-| <code>--ink-2</code> | <code>#565d62</code> |
-| <code>--ink-3</code> | <code>#686f75</code> |
-| <code>--ink-4</code> | <code>#a8aeb2</code> |
-| <code>--line</code> | <code>rgba(13, 13, 13, 0.07)</code> |
-| <code>--line-2</code> | <code>rgba(13, 13, 13, 0.12)</code> |
-| <code>--line-strong</code> | <code>rgba(13, 13, 13, 0.2)</code> |
+| <code>--ink-2</code> | <code>#52595e</code> |
+| <code>--ink-3</code> | <code>#666d73</code> |
+| <code>--ink-4</code> | <code>#a4abb0</code> |
+| <code>--line</code> | <code>rgba(15, 23, 18, 0.075)</code> |
+| <code>--line-2</code> | <code>rgba(15, 23, 18, 0.125)</code> |
+| <code>--line-strong</code> | <code>rgba(15, 23, 18, 0.22)</code> |
 | <code>--signal</code> | <code>#0c8459</code> |
 | <code>--signal-hover</code> | <code>#0b7a52</code> |
 | <code>--signal-press</code> | <code>#0a7049</code> |
@@ -194,10 +195,10 @@
 | <code>--violet-weak</code> | <code>rgba(115, 88, 246, 0.1)</code> |
 | <code>--violet-line</code> | <code>rgba(115, 88, 246, 0.3)</code> |
 | <code>--violet-text</code> | <code>#5b3fe0</code> |
-| <code>--shadow-xs</code> | <code>0 1px 2px rgba(16, 20, 18, 0.05)</code> |
-| <code>--shadow-sm</code> | <code>0 1px 2px rgba(16, 20, 18, 0.06), 0 1px 1px rgba(16, 20, 18, 0.04)</code> |
-| <code>--shadow-md</code> | <code>0 6px 16px -6px rgba(16, 20, 18, 0.12), 0 2px 5px rgba(16, 20, 18, 0.06)</code> |
-| <code>--shadow-lg</code> | <code>0 14px 36px -10px rgba(16, 20, 18, 0.18), 0 4px 10px rgba(16, 20, 18, 0.07), 0 0 0 1px rgba(16, 20, 18, 0.04)</code> |
+| <code>--shadow-xs</code> | <code>0 1px 2px rgba(13, 28, 20, 0.045)</code> |
+| <code>--shadow-sm</code> | <code>0 1px 3px rgba(13, 28, 20, 0.06), 0 1px 1px rgba(13, 28, 20, 0.03)</code> |
+| <code>--shadow-md</code> | <code>0 8px 20px -6px rgba(13, 28, 20, 0.11), 0 2px 6px rgba(13, 28, 20, 0.05)</code> |
+| <code>--shadow-lg</code> | <code>0 16px 40px -12px rgba(13, 28, 20, 0.16), 0 4px 12px rgba(13, 28, 20, 0.06), 0 0 0 1px rgba(13, 28, 20, 0.04)</code> |
 | <code>--glass</code> | <code>rgba(255, 255, 255, 0.88)</code> |
 | <code>--glass-line</code> | <code>rgba(13, 13, 13, 0.1)</code> |
 | <code>--glass-sheen</code> | <code>rgba(255, 255, 255, 0.7)</code> |
@@ -231,12 +232,12 @@
 
 | Token / 属性 | 源码值 |
 | --- | --- |
-| <code>--bg</code> | <code>#f7f5f0</code> |
-| <code>--bg-tint</code> | <code>#f1eee7</code> |
+| <code>--bg</code> | <code>#f0ede6</code> |
+| <code>--bg-tint</code> | <code>#f0ede6</code> |
 | <code>--surface</code> | <code>#fffdf9</code> |
-| <code>--surface-2</code> | <code>#f3f0e9</code> |
-| <code>--surface-3</code> | <code>#eae6dd</code> |
-| <code>--surface-inset</code> | <code>#fcfaf5</code> |
+| <code>--surface-2</code> | <code>#f5f2eb</code> |
+| <code>--surface-3</code> | <code>#ebe7de</code> |
+| <code>--surface-inset</code> | <code>#faf8f2</code> |
 | <code>--ink</code> | <code>#171512</code> |
 | <code>--ink-2</code> | <code>#575249</code> |
 | <code>--ink-3</code> | <code>#6b665c</code> |
@@ -268,12 +269,12 @@
 | Token / 属性 | 源码值 |
 | --- | --- |
 | <code>color-scheme</code> | <code>dark</code> |
-| <code>--bg</code> | <code>#0c0f0e</code> |
-| <code>--bg-tint</code> | <code>#101413</code> |
-| <code>--surface</code> | <code>#151a18</code> |
-| <code>--surface-2</code> | <code>#1c211e</code> |
-| <code>--surface-3</code> | <code>#252b27</code> |
-| <code>--surface-inset</code> | <code>#101412</code> |
+| <code>--bg</code> | <code>#090c0b</code> |
+| <code>--bg-tint</code> | <code>#090c0b</code> |
+| <code>--surface</code> | <code>#121614</code> |
+| <code>--surface-2</code> | <code>#1a201d</code> |
+| <code>--surface-3</code> | <code>#232a26</code> |
+| <code>--surface-inset</code> | <code>#0e1210</code> |
 | <code>--ink</code> | <code>#edf0ee</code> |
 | <code>--ink-2</code> | <code>#a6aea9</code> |
 | <code>--ink-3</code> | <code>#8f9792</code> |

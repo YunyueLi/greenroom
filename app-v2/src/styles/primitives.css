@@ -103,7 +103,7 @@ img.is-photo {
 /* tactile press — a quick scale-down reads more physical than translateY
    (Emil Kowalski / iOS). Springs back on release via the transition above. */
 .btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 /* Disabled state is a real state, not a dimmer. A blanket `opacity:.5` composited
    the LABEL against the page too, dropping onboarding's 继续 to 2.24:1 — and a
@@ -121,6 +121,13 @@ img.is-photo {
   background: var(--surface-2);
   color: var(--ink-3);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+:root[data-theme="dark"] .btn-primary:disabled,
+:root[data-theme="dark"] .btn-danger:disabled,
+:root[data-theme="dark"] .btn-subtle:disabled {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .btn-secondary:disabled,
 .btn-ghost:disabled {
@@ -177,26 +184,52 @@ img.is-photo {
 }
 
 .btn-primary {
-  background: var(--signal);
+  background: linear-gradient(180deg, #0f8e60 0%, #0a7850 100%);
   color: var(--signal-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 2px rgba(10, 125, 84, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 2px rgba(8, 56, 36, 0.22),
+    0 4px 10px -4px rgba(10, 120, 80, 0.34);
 }
 .btn-primary:hover {
-  background: var(--signal-hover);
+  background: linear-gradient(180deg, #109867 0%, #0a7f55 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 4px rgba(8, 56, 36, 0.24),
+    0 6px 14px -4px rgba(10, 120, 80, 0.4);
 }
 .btn-primary:active {
   background: var(--signal-press);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+:root[data-theme="dark"] .btn-primary {
+  background: linear-gradient(180deg, #1cc98f 0%, #14b07b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 2px 10px -2px rgba(22, 189, 133, 0.32);
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: linear-gradient(180deg, #24d297 0%, #17bc84 100%);
 }
 
 .btn-secondary {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-xs);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    var(--shadow-xs);
 }
 .btn-secondary:hover {
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    var(--shadow-sm);
+}
+:root[data-theme="dark"] .btn-secondary {
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .btn-ghost {
@@ -289,6 +322,11 @@ img.is-photo {
   border-radius: var(--r-8);
   box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 0 var(--line);
   line-height: 1;
+}
+:root[data-theme="dark"] .kbd {
+  color: var(--ink-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(0, 0, 0, 0.45);
 }
 [data-surface="live"] .kbd {
   color: var(--live-3);
@@ -423,11 +461,15 @@ img.is-photo {
 }
 .stage-neutral {
   --stage-dot: var(--ink-3);
+  --stage-text: var(--ink-2);
+  --stage-bg: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .stage-muted {
   --stage-dot: var(--ink-3);
-  --stage-text: var(--ink-3);
-  --stage-bg: transparent;
+  --stage-text: var(--ink-2);
+  --stage-bg: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .stage-muted::before {
   background: transparent;
@@ -602,11 +644,15 @@ img.is-photo {
   display: inline-flex;
   padding: 3px;
   gap: 2px;
-  background: var(--surface-2);
+  background: color-mix(in oklab, var(--ink) 4.8%, transparent);
   border-radius: var(--r-10);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 1px 1px rgba(13, 28, 20, 0.04);
   flex-wrap: wrap;
   max-width: 100%;
+}
+:root[data-theme="dark"] .seg {
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 .seg-pill {
   position: absolute;
@@ -614,10 +660,18 @@ img.is-photo {
   left: 0;
   border-radius: var(--r-8);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-sm);
+  box-shadow:
+    0 1px 3px rgba(13, 28, 20, 0.09),
+    0 0 0 1px rgba(13, 28, 20, 0.05);
   pointer-events: none;
   z-index: 0;
   will-change: transform, width;
+}
+:root[data-theme="dark"] .seg-pill {
+  background: var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .seg-pill.is-animated {
   transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -886,16 +940,22 @@ img.is-photo {
   }
 }
 
-/* 空态插画统一为 3:2 的编辑插画版面。暖纸色是插画的一部分，因此保持原始色彩，
-   不在深色主题中反相；深色界面里它会像一张克制的纸本图版，而不是发光照片。 */
 .gr-empty-art {
-  width: min(240px, 72vw);
+  width: min(244px, 72vw);
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  margin-bottom: var(--s2);
-  border-radius: var(--r-10);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 64%, transparent);
+  margin-bottom: var(--s3);
+  border-radius: var(--r-16);
+  box-shadow:
+    0 14px 34px -16px rgba(13, 38, 26, 0.22),
+    0 0 0 1px rgba(13, 38, 26, 0.06);
+}
+:root[data-theme="dark"] .gr-empty-art {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.86) contrast(1.06) saturate(0.9);
+  box-shadow:
+    0 14px 34px -16px rgba(0, 0, 0, 0.55),
+    0 0 0 1px var(--line);
 }
 
 /* 全站的骨架块只有这一个写法。找岗位那边原来自己写了一份 .sk（走 shimmer 扫光），

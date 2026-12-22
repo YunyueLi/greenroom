@@ -448,7 +448,7 @@ const D: Dict = {
   add_role: { zh: "添加岗位", en: "Add role" },
   f_active: { zh: "在投", en: "Active" },
   f_interviewing: { zh: "面试中", en: "Interviewing" },
-  f_offers: { zh: "offer", en: "Offers" },
+  f_offers: { zh: "Offer", en: "Offers" },
   f_all: { zh: "全部", en: "All" },
   f_closed: { zh: "已关闭", en: "Closed" },
   col_company: { zh: "公司", en: "Company" },
@@ -467,6 +467,11 @@ const D: Dict = {
   pipe_open_room: { zh: "打开作战室", en: "Open room" },
   pipe_see_all_reqs: { zh: "在作战室看全部 {n} 条", en: "See all {n} in the room" },
   pipe_empty_h: { zh: "没有符合条件的机会", en: "No matching opportunities" },
+  pipe_empty_fresh_h: { zh: "还没有机会记录", en: "No opportunities yet" },
+  pipe_empty_fresh_sub: {
+    zh: "添加第一个目标岗位，在这里统一追踪匹配度、简历定制与面试进度。",
+    en: "Add your first target role to track fit, tailored resumes, and interview progress in one place.",
+  },
   pipe_empty_sub: { zh: "换个筛选条件，或添加新岗位。", en: "Try a different filter, or add a role." },
   // renamed from 阶段漏斗: the rail shows where things stand right now (same
   // semantics as the table's 阶段 column), which is a distribution, not a funnel
@@ -479,7 +484,7 @@ const D: Dict = {
   stage_applied: { zh: "已投递", en: "Applied" },
   stage_screening: { zh: "初筛中", en: "Screening" },
   stage_interviewing: { zh: "面试中", en: "Interviewing" },
-  stage_offer: { zh: "offer", en: "Offer" },
+  stage_offer: { zh: "Offer", en: "Offer" },
   stage_closed: { zh: "已关闭", en: "Closed" },
   offer_celebration_title: { zh: "{co} 已进入 offer 阶段", en: "{co} has reached the offer stage" },
   offer_celebration_body: {
@@ -781,7 +786,7 @@ const D: Dict = {
   byok_preview: {zh: "示例空间不可更改模型连接。", en: "Model connections cannot be changed in a demo workspace."},
   byok_limit: {zh: "最多保存 20 项模型连接。", en: "You can save up to 20 model connections."},
   set_model_service: { zh: "模型服务", en: "Model service" },
-  set_model_service_desc: { zh: "选择托管服务或连接自己的模型密钥。", en: "Use hosted models or connect your own model key." },
+  set_model_service_desc: { zh: "选择托管服务或连接自己的模型密钥", en: "Use hosted models or connect your own model key" },
   set_group: { zh: "我的简历", en: "My resumes" },
   set_new: { zh: "新建简历", en: "New resume" },
   set_split_note: {
@@ -1080,9 +1085,17 @@ const D: Dict = {
   // was "{公司} / {n} 题 / 约 {min} 分钟" — three facts chained with slashes
   mock_launch_meta: { zh: "{co}，{n} 道题，约 {min} 分钟", en: "{co}, {n} questions, about {min} min" },
   mock_start: { zh: "开始模拟面试", en: "Start the mock interview" },
+  mock_no_opp_h: {
+    zh: "还没有目标岗位",
+    en: "No target roles yet",
+  },
+  mock_no_opp_sub: {
+    zh: "先在机会管线中添加目标岗位并生成面试题，就可以开始模拟面试。",
+    en: "Add a target role in Pipeline and generate interview questions to start a mock interview.",
+  },
   mock_no_q: {
-    zh: "该岗位还没有预测面试题，请先在作战室生成，再开始模拟。",
-    en: "No predicted questions for this role yet — generate them in the room first.",
+    zh: "该岗位还没有预测面试题，请先在机会详情中生成，再开始模拟。",
+    en: "No predicted questions for this role yet — generate them in the opportunity view first.",
   },
   mock_prep_first: { zh: "先出一份预测题", en: "Draft the questions first" },
   mock_prep_first_sub: {
@@ -3564,6 +3577,10 @@ const D: Dict = {
   disc_idle_sub: {
     zh: "输入一个或多个岗位名称。登录后即可从公开招聘源检索；导入简历可获得个性化匹配与排序。",
     en: "Enter one or more role names. Log in to search public job sources, and import your resume for personalized matching and ranking.",
+  },
+  disc_idle_sub_ready: {
+    zh: "输入一个或多个岗位名称，从公开招聘源检索；导入简历可获得匹配度与排序。",
+    en: "Enter one or more role names to search public job sources, or import your resume for personalized fit and ranking.",
   },
   disc_min_aria: { zh: "只看这个分数以上的岗位", en: "Only show jobs at or above this score" },
   ob_r_unsupported: {

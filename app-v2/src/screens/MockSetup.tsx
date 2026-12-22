@@ -173,15 +173,17 @@ export function MockSetup() {
   }
 
   if (!opp) {
+    const noOpps = opportunities.length === 0;
     return (
-      <div className="page live-setup mock-warm">
+      <div className="page live-setup mock-warm is-empty-stage">
         <div className="ls-wrap">
           <EmptyState
             art="/art/empty-interview.png"
             artWebp="/art/empty-interview.webp"
-            title={t("mock_no_q")}
+            title={t(noOpps ? "mock_no_opp_h" : "mock_no_q")}
+            sub={noOpps ? t("mock_no_opp_sub") : undefined}
             action={
-              <Button variant="secondary" size="md" onClick={() => nav("/app/pipeline", { state: { addOpen: true } })}>
+              <Button variant="primary" size="md" onClick={() => nav("/app/pipeline", { state: { addOpen: true } })}>
                 {t("add_role")}
               </Button>
             }

@@ -39,6 +39,7 @@ const atlasTransportData = readFileSync(join(APP, "src/data/map-transport.ts"), 
 const screens = [
   "src/styles/screens.css",
   "src/styles/atlas.css",
+  "src/styles/discover.css",
   "src/styles/interview-setup.css",
   "src/styles/opportunity-room.css",
   "src/styles/resume-studio.css",

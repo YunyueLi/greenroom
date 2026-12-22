@@ -29,7 +29,7 @@ export function InstantKickoff() {
     const jd = jdDraft.trim();
     const prompt =
       lang === "zh"
-        ? `请基于我的简历和下方目标岗位，一次性完成：1）解析岗位并保存到机会管线；2）核对真实匹配度与短板；3）产出针对该岗位的简历改写建议与核心面试押题。\n\n目标岗位：\n${jd}`
+        ? `请基于我的简历和下方目标岗位，一次性完成：1）解析岗位并保存到机会管线；2）核对真实匹配度与短板；3）产出针对该岗位的简历改写建议与核心高频面试题。\n\n目标岗位：\n${jd}`
         : `Using my resume and the target role below, please: 1) parse and save this opportunity to my pipeline; 2) diagnose fit and real gaps; 3) prepare tailored resume suggestions and top 3 hard interview questions.\n\nTarget role:\n${jd}`;
     setAskSeed(prompt);
     setOpen(false);
@@ -94,7 +94,7 @@ export function InstantKickoff() {
             <textarea
               id="kickoff-resume"
               className="kickoff-ta"
-              rows={4}
+              rows={3}
               value={resumeDraft}
               onChange={(e) => setResumeDraft(e.target.value)}
               placeholder={t("kickoff_resume_ph")}
@@ -111,7 +111,7 @@ export function InstantKickoff() {
           <textarea
             id="kickoff-jd"
             className="kickoff-ta"
-            rows={4}
+            rows={3}
             value={jdDraft}
             onChange={(e) => setJdDraft(e.target.value)}
             placeholder={t("kickoff_jd_ph")}

@@ -157,21 +157,17 @@
 .lp-stage-main {
   position: absolute;
   z-index: 1;
-  left: 8.5%;
-  top: 6.9%;
-  width: 83.1%;
-  height: 86.1%;
+  left: 4.5%;
+  top: 6.2%;
+  width: 77.5%;
+  height: 87.2%;
 }
-/* 小窗口压在主窗口右下角，并且探出展示台的右边缘被裁掉一点 ——
-   参照站就是这么叠的：裁切让它像真摆在桌面上，而不是拼进版面的第二张图。 */
 .lp-stage-side {
   position: absolute;
   z-index: 2;
-  right: 2.5%;
-  bottom: 5%;
-  /* 提词那一屏是竖排长文，太窄了每行只剩三四个词、行行都在断。
-     给到 28%（1300 的台面上约 364px，缩放系数 0.85），字才是能读的大小。 */
-  width: 28%;
+  right: 2.2%;
+  bottom: 4.5%;
+  width: 24.5%;
 }
 
 /* ---- 功能区那一块 ---- */
@@ -198,8 +194,11 @@
   white-space: nowrap;
 }
 
-@media (max-width: 760px) {
-  /* 手机上小窗口没地方放，收掉 —— 叠在主窗口上只会互相挡 */
+@media (max-width: 900px) {
+  .lp-stage-main {
+    left: 4%;
+    width: 92%;
+  }
   .lp-stage-side {
     display: none;
   }

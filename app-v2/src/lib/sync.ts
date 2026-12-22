@@ -552,7 +552,7 @@ export function merge(
       setById.set(id, {
         ...loser,
         id,
-        name: `${loser.name} · ${loser.language === "en" ? "conflict copy" : "冲突副本"}`.slice(0, 24),
+        name: `${loser.name}（${loser.language === "en" ? "conflict copy" : "冲突副本"}）`.slice(0, 24),
         kind: "custom",
         resumeFileId: winner.resumeFileId ?? winner.id,
         sourceSetId: winner.id,

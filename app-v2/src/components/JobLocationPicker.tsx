@@ -9,6 +9,7 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, MapPin, Search, X } from "lucide-react";
+import "../styles/discover.css";
 import { useLang } from "../i18n";
 import { usePhoneViewport } from "./shell/app-context";
 import { Button } from "./primitives";

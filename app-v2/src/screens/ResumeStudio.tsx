@@ -2694,7 +2694,7 @@ export function ResumeStudio() {
                     <div className="sheet-menu-preview-copy">
                       <span>{t("sheet_live_preview")}</span>
                       <strong>{curTemplate ? (lang === "zh" ? curTemplate.zh : curTemplate.en) : t("sheet_custom")}</strong>
-                      <small>{t("sheet_n_pages", { n: pages })} · {t("sheet_size_" + (sheetStyle.paperSize ?? "a4"))}</small>
+                      <small>{t("sheet_n_pages", { n: pages })}（{t("sheet_size_" + (sheetStyle.paperSize ?? "a4"))}）</small>
                     </div>
                   </div>
                 }

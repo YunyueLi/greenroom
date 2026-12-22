@@ -87,7 +87,7 @@ export function workspaceBrief(t: T): Brief {
           .slice(0, 12)
           .map(
             (o) =>
-              `- ${[o.company, o.role].filter(Boolean).join("·")}｜${STAGE[o.stage] ?? o.stage}` +
+              `- ${[o.company, o.role].filter(Boolean).join(" / ")}｜${STAGE[o.stage] ?? o.stage}` +
               (o.fit > 0 ? `｜契合 ${o.fit}` : "") +
               (o.nextAction.label ? `｜下一步：${o.nextAction.label}` : "")
           )

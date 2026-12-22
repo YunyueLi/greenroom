@@ -76,10 +76,12 @@
 /* 行内链接不是阻断任务的弹窗：贴着工具条展开，两格表单完成后回到原选区。
    这里沿用 menu 的浮层与阴影，只给内容节奏，不再套第二层卡片。 */
 .red-link-pop {
-  z-index: 120;
+  z-index: var(--z-popover);
   width: min(320px, calc(100vw - 24px));
   padding: var(--s3);
   border-radius: var(--r-16);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: panel-unfold 190ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .red-link-pop form {
   display: grid;
@@ -387,104 +389,6 @@
    往右推。描述是自动增高的 textarea，长内容靠换行长高。
    ============================================================================ */
 
-.red-extra {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-  min-width: 0;
-}
-.red-extra-add {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s1);
-  min-width: 0;
-}
-.red-extra-add-l {
-  font-size: var(--t-xs);
-  color: var(--ink-3);
-}
-.red-extra-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  min-width: 0;
-}
-/* `.red-extra-preset` 与基本资料候选项共用 `.red-fieldtag` 的完整视觉与交互。
-   两者都是“添加一个可选结构”，不再维护另一套小胶囊。 */
-.red-extra-preset:disabled {
-  color: var(--ink-4);
-  cursor: default;
-  opacity: 0.55;
-}
-.red-extra-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  min-width: 0;
-}
-.red-extra-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s2);
-  min-width: 0;
-  padding: var(--s3);
-  background: var(--surface);
-  border-radius: var(--r-10);
-  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
-  transition: box-shadow var(--dur-1) var(--ease);
-}
-.red-extra-item:focus-within {
-  box-shadow: inset 0 0 0 1px var(--signal-line), var(--shadow-xs);
-}
-.red-extra-fields {
-  display: grid;
-  grid-template-columns: minmax(80px, 120px) minmax(0, 1fr);
-  gap: var(--s2);
-  flex: 1;
-  min-width: 0;
-}
-.red-extra-field {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.red-extra-description {
-  overflow: hidden;
-}
-.red-extra .red-in::placeholder {
-  color: var(--ink-3);
-}
-.red-extra-actions {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 1px;
-  padding-top: 18px;
-}
-.red-extra-actions .iconbtn {
-  width: 26px;
-  height: 26px;
-  color: var(--ink-3);
-}
-.red-extra-actions .iconbtn:disabled {
-  color: var(--ink-4);
-  cursor: default;
-  opacity: 0.45;
-  background: none;
-}
-.red-extra-empty {
-  padding: var(--s3);
-  font-size: var(--t-xs);
-  line-height: var(--lh-normal);
-  color: var(--ink-3);
-  background: var(--surface-2);
-  border-radius: var(--r-8);
-}
-
-/* 375px 屏幕上把两个输入上下排，按钮收到右上角。每一层都放开最小宽度，长标签和
-   长描述只在自己的框里换行，不会把材料工作室顶出视口。 */
 @media (max-width: 767px) {
   .red .red-fieldgrid,
   .red .red-contactset,
@@ -497,22 +401,6 @@
   }
   .red .red-mod-t {
     font-size: var(--t-md);
-  }
-}
-
-@media (max-width: 560px) {
-  .red-extra-item {
-    flex-direction: column;
-    width: 100%;
-  }
-  .red-extra-fields {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-  }
-  .red-extra-actions {
-    order: -1;
-    align-self: flex-end;
-    padding-top: 0;
   }
 }
 

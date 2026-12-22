@@ -48,18 +48,19 @@ export function AppearancePane() {
           onChange={(v) => setPref("theme", v as typeof prefs.theme)}
         />
       </Row>
-      {/* 纸面色温效果稿开关：冷调绿纸（现行）对暖纸米白（候选）。定稿后收走一个。 */}
-      <Row label={t("set_paper")} hint={t("set_paper_hint")}>
-        <Segmented ariaLabel={t("set_paper")}
-          size="sm"
-          options={[
-            { value: "cool", label: t("paper_cool") },
-            { value: "warm", label: t("paper_warm") },
-          ]}
-          value={prefs.paper ?? "cool"}
-          onChange={(v) => setPref("paper", v as typeof prefs.paper)}
-        />
-      </Row>
+      {prefs.theme !== "dark" && (
+        <Row label={t("set_paper")} hint={t("set_paper_hint")}>
+          <Segmented ariaLabel={t("set_paper")}
+            size="sm"
+            options={[
+              { value: "cool", label: t("paper_cool") },
+              { value: "warm", label: t("paper_warm") },
+            ]}
+            value={prefs.paper ?? "cool"}
+            onChange={(v) => setPref("paper", v as typeof prefs.paper)}
+          />
+        </Row>
+      )}
       <Row label={t("language")} hint={t("language_hint")}>
         <Segmented ariaLabel={t("language")}
           size="sm"

@@ -43,6 +43,18 @@
   row-gap: var(--s2);
   min-width: 0;
 }
+.ptbl-bar .sel-sm {
+  min-height: 30px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+.ptbl-bar .sel-sm:hover,
+.ptbl-bar .sel-sm[data-state="open"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: none;
+}
 /* 选中行之后整条工具条换成批量操作。不另叠一层浮条：那一层要么盖住内容，
    要么把表往下推，而它出现的时候人正盯着表 */
 .ptbl-bar.is-bulk {

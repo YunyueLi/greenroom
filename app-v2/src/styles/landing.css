@@ -145,7 +145,13 @@
   color: var(--text);
   font-size: 16px;
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+.lp:lang(zh) .lp-body,
+.lp:lang(zh) .lp-lede {
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lp .lp-small {
@@ -493,7 +499,8 @@
 
 .lp-hero-lede {
   margin-top: clamp(14px, 2vh, 22px);
-  max-width: 68ch;
+  max-width: 72ch;
+  text-wrap: balance;
 }
 
 .lp-hero-stage {
@@ -920,6 +927,9 @@
   margin: 0 auto;
   padding-top: clamp(56px, 8vw, 104px);
 }
+.lp-cta-row .lp-body {
+  max-width: 44em;
+}
 
 .lp-close-copy {
   display: grid;
@@ -932,12 +942,12 @@
 }
 
 .lp-close-note {
-  max-width: 42ch;
+  max-width: 56ch;
   margin: 0;
   color: rgba(246, 244, 239, 0.72);
   font-size: clamp(15px, 1.15vw, 17px);
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* -------------------------------------------------------------- 页脚 ------ */

@@ -13,5 +13,6 @@ export function chatLinkPath(link: ChatLink): string {
 
 /** Give the model a usable reference, never the UI's kind/id/label object. */
 export function chatLinkReference(link: ChatLink): string {
-  return `[${[link.label, link.sub].filter(Boolean).join(" · ")}](${new URL(chatLinkPath(link), "https://greenroom.ungetsu.net").href})`;
+  const title = link.sub ? `${link.label}（${link.sub}）` : link.label;
+  return `[${title}](${new URL(chatLinkPath(link), "https://greenroom.ungetsu.net").href})`;
 }

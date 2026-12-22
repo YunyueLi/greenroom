@@ -116,7 +116,7 @@ function situation(): string {
     `他现在的工作台：简历${hasResume ? "有" : "没有"}，机会 ${opps.length} 条`,
     live.length && live.length !== opps.length ? `（在跟进 ${live.length} 条）` : "",
     `，经历 ${stories.length} 条。`,
-    opps.length ? `机会有：${opps.slice(0, 12).map((o) => [o.company, o.role].filter(Boolean).join("·")).join("、")}。` : "",
+    opps.length ? `机会有：${opps.slice(0, 12).map((o) => [o.company, o.role].filter(Boolean).join(" / ")).join("、")}。` : "",
   ]
     .filter(Boolean)
     .join("");

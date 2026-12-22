@@ -2086,13 +2086,19 @@
   border: 1px solid var(--line);
   border-radius: var(--r-10);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+  transition:
+    border-color 180ms var(--ease-spring),
+    background 180ms var(--ease-spring),
+    box-shadow 180ms var(--ease-spring),
+    transform 180ms var(--ease-spring);
 }
 .axp-rc:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-inset);
+  border-color: var(--line-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
 .axp-rc-av { flex: none; border-radius: var(--r-8); }
@@ -2145,8 +2151,7 @@
   font-size: var(--t-xs);
   color: var(--ink-3);
   line-height: var(--lh-snug);
-  /* always reserve exactly two lines so every card is the same height,
-     regardless of whether the gist is one line or two */
+  text-wrap: pretty;
   height: 2.7em;
   display: -webkit-box;
   -webkit-line-clamp: 2;

@@ -1459,41 +1459,89 @@ export function Discover() {
           {t("disc_remote_only")}
         </button>
       </div>
-      <details className="disc-filter-advanced">
-        <summary>
-          <SlidersHorizontal size={14} aria-hidden="true" />
-          <span>{t("disc_search_settings")}</span>
-          <small>{langTier === "all" ? t("disc_lg_all") : langTier === "zh" ? t("disc_lg_zh") : t("disc_lg_en")}</small>
-          <ChevronDown size={14} className="disc-filter-advanced-caret" aria-hidden="true" />
-        </summary>
-        <div className="disc-filter-secondary">
-          <div className="disc-filter-field">
-            <span>{t("disc_job_language")}</span>
-            <Select
-              size="sm"
-              ariaLabel={t("disc_job_language")}
-              value={langTier}
-              onChange={(v) => pickLang(v as LangTier)}
-              options={[
-                { value: "all", label: t("disc_lg_all") },
-                { value: "zh", label: t("disc_lg_zh") },
-                { value: "en", label: t("disc_lg_en") },
-              ]}
-            />
+      {phone ? (
+        <details className="disc-filter-advanced">
+          <summary>
+            <SlidersHorizontal size={14} aria-hidden="true" />
+            <span>{t("disc_search_settings")}</span>
+            <small>{langTier === "all" ? t("disc_lg_all") : langTier === "zh" ? t("disc_lg_zh") : t("disc_lg_en")}</small>
+            <ChevronDown size={14} className="disc-filter-advanced-caret" aria-hidden="true" />
+          </summary>
+          <div className="disc-filter-secondary">
+            <div className="disc-filter-field">
+              <span>{t("disc_job_language")}</span>
+              <Select
+                size="sm"
+                ariaLabel={t("disc_job_language")}
+                value={langTier}
+                onChange={(v) => pickLang(v as LangTier)}
+                options={[
+                  { value: "all", label: t("disc_lg_all") },
+                  { value: "zh", label: t("disc_lg_zh") },
+                  { value: "en", label: t("disc_lg_en") },
+                ]}
+              />
+            </div>
+            <div className="disc-filter-field">
+              <span>{t("disc_sources")}</span>
+              <SourcePicker
+                sources={sources}
+                region={region}
+                perSource={perSource}
+                onRegion={pickRegion}
+                onToggle={toggleSource}
+              />
+            </div>
+            <p>{t("disc_source_advanced_note")}</p>
           </div>
-          <div className="disc-filter-field">
-            <span>{t("disc_sources")}</span>
-            <SourcePicker
-              sources={sources}
-              region={region}
-              perSource={perSource}
-              onRegion={pickRegion}
-              onToggle={toggleSource}
-            />
-          </div>
-          <p>{t("disc_source_advanced_note")}</p>
-        </div>
-      </details>
+        </details>
+      ) : (
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button type="button" className="disc-filter-advanced-btn">
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>{t("disc_search_settings")}</span>
+              <small>{langTier === "all" ? t("disc_lg_all") : langTier === "zh" ? t("disc_lg_zh") : t("disc_lg_en")}</small>
+              <ChevronDown size={14} className="disc-filter-advanced-caret" aria-hidden="true" />
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content
+              className="disc-filter-secondary-pop"
+              align="end"
+              sideOffset={8}
+              collisionPadding={16}
+              aria-label={t("disc_search_settings")}
+            >
+              <div className="disc-filter-field">
+                <span>{t("disc_job_language")}</span>
+                <Select
+                  size="sm"
+                  ariaLabel={t("disc_job_language")}
+                  value={langTier}
+                  onChange={(v) => pickLang(v as LangTier)}
+                  options={[
+                    { value: "all", label: t("disc_lg_all") },
+                    { value: "zh", label: t("disc_lg_zh") },
+                    { value: "en", label: t("disc_lg_en") },
+                  ]}
+                />
+              </div>
+              <div className="disc-filter-field">
+                <span>{t("disc_sources")}</span>
+                <SourcePicker
+                  sources={sources}
+                  region={region}
+                  perSource={perSource}
+                  onRegion={pickRegion}
+                  onToggle={toggleSource}
+                />
+              </div>
+              <p>{t("disc_source_advanced_note")}</p>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+      )}
     </div>
   );
 
@@ -1749,7 +1797,7 @@ export function Discover() {
           art="/art/empty-discover.png"
           artWebp="/art/empty-discover.webp"
           title={t("disc_idle_h")}
-          sub={t("disc_idle_sub")}
+          sub={t(canSearch ? "disc_idle_sub_ready" : "disc_idle_sub")}
         />
       )}
 

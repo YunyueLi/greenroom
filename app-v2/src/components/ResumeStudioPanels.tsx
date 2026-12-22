@@ -239,10 +239,12 @@ export function ResumeStudioHome({
             )}
           </div>
           <div className="rshome-file-groups">
-            {libraryGroups.map((group) => (
+            {libraryGroups.map((group) => {
+              const allEmpty = group.entries.every((e) => e.state === "empty");
+              return (
               <section key={group.id} className="rshome-file-group" aria-label={group.title}>
                 {libraryGroups.length > 1 && <h3>{group.title}</h3>}
-                <div className="rshome-grid">
+                <div className={`rshome-grid${allEmpty ? " is-all-empty" : ""}`}>
             {group.entries.map((entry) => {
               if (entry.state === "empty") {
                 const kind = RESUME_KIND[entry.kind];
@@ -263,7 +265,7 @@ export function ResumeStudioHome({
                         : undefined}
                   >
                     <span className="rshome-card-paper rshome-card-placeholder" aria-hidden="true">
-                      <span className="rshome-card-placeholder-icon"><KindIcon size={26} /></span>
+                      <span className="rshome-card-placeholder-icon"><KindIcon size={allEmpty ? 18 : 26} /></span>
                       <small>{t("studio_home_not_created")}</small>
                     </span>
                     <span className="rshome-card-main">
@@ -278,10 +280,13 @@ export function ResumeStudioHome({
                               ? t(translationTarget === "en" ? "tr_create_en" : "tr_create_zh")
                               : canCreateTarget
                                 ? t("studio_start_target")
-                                : t("studio_home_not_created")}
+                                : t(kind.label)}
                           </strong>
                         </span>
                       </span>
+                      {!actionable && (
+                        <span className="rshome-card-empty-status">{t("studio_home_not_created")}</span>
+                      )}
                       {actionable && (
                         <>
                           <span className="rshome-card-meta">{t(canCreateTranslation ? "tr_create_note" : "studio_start_target_note")}</span>
@@ -381,7 +386,8 @@ export function ResumeStudioHome({
             })}
                 </div>
               </section>
-            ))}
+              );
+            })}
           </div>
         </section>
 

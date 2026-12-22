@@ -35,8 +35,10 @@ function pickProfile(w: Workspace): { name?: string; title?: string; initials?: 
 const ZH: Record<string, string> = {
   // candidate（人名不翻译，原样透出）
   "AI Product Manager": "AI 产品经理",
-  "Agent products · growth · applied ML": "Agent 产品 · 增长 · 应用 ML",
-  "Remote · GMT+8": "远程 · GMT+8",
+  "Agent products, growth, applied ML": "Agent 产品、增长与应用 ML",
+  "Agent products · growth · applied ML": "Agent 产品、增长与应用 ML",
+  "Remote (GMT+8)": "远程（GMT+8）",
+  "Remote · GMT+8": "远程（GMT+8）",
 
   /* 公司。左边是英文界面的那家，右边是中文界面的那家——两边是各自成立的一套示例，
      不是译名。挑的时候只从 BY_NAME 表里选，选表外的公司图标取不到，白挑。 */
@@ -94,30 +96,46 @@ const ZH: Record<string, string> = {
   "AI PM (Bio)": "AI PM（生物）",
 
   // 地点。中文那套落在这些公司真有办公室的城市
-  "Singapore · Hybrid": "深圳 · 混合办公",
-  "Remote (APAC)": "杭州 · 现场办公",
-  "Sydney · On-site": "上海 · 现场办公",
-  "San Francisco · On-site": "北京 · 现场办公",
-  "Remote · Global": "北京 · 现场办公",
-  "Remote · US": "北京 · 混合办公",
-  "Remote · Americas": "北京 · 混合办公",
-  "Remote · US/EU": "北京 · 现场办公",
-  "Remote · North America": "深圳 · 现场办公",
-  "Singapore · On-site": "杭州 · 现场办公",
+  "Singapore, Hybrid": "深圳，混合办公",
+  "Singapore · Hybrid": "深圳，混合办公",
+  "Remote (APAC)": "杭州，现场办公",
+  "Sydney, On-site": "上海，现场办公",
+  "Sydney · On-site": "上海，现场办公",
+  "San Francisco, On-site": "北京，现场办公",
+  "San Francisco · On-site": "北京，现场办公",
+  "Remote (Global)": "北京，现场办公",
+  "Remote · Global": "北京，现场办公",
+  "Remote (US)": "北京，混合办公",
+  "Remote · US": "北京，混合办公",
+  "Remote (Americas)": "北京，混合办公",
+  "Remote · Americas": "北京，混合办公",
+  "Remote (US/EU)": "北京，现场办公",
+  "Remote · US/EU": "北京，现场办公",
+  "Remote (North America)": "深圳，现场办公",
+  "Remote · North America": "深圳，现场办公",
+  "Singapore, On-site": "杭州，现场办公",
+  "Singapore · On-site": "杭州，现场办公",
   "Hong Kong": "香港",
-  /* 下面三条现在的示例里没有了，留着是因为老用户本地存过上一版示例 */
-  "Shanghai · On-site": "上海 · 现场办公",
+  /* 下面三条保留以兼容旧本地示例数据 */
+  "Shanghai, On-site": "上海，现场办公",
+  "Shanghai · On-site": "上海，现场办公",
   Remote: "远程",
-  "Beijing · Hybrid": "北京 · 混合办公",
+  "Beijing, Hybrid": "北京，混合办公",
+  "Beijing · Hybrid": "北京，混合办公",
   Hangzhou: "杭州",
 
   // sources
-  "Recruiter · in-house sourcer": "内部招聘 · 主动接洽",
-  "Referral · former colleague": "内推 · 前同事",
-  "Applied · careers page": "主动投递 · 官网",
-  "Recruiter · inbound": "猎头 · 主动联系",
+  "Recruiter (in-house sourcer)": "内部招聘（主动接洽）",
+  "Recruiter · in-house sourcer": "内部招聘（主动接洽）",
+  "Referral (former colleague)": "内推（前同事）",
+  "Referral · former colleague": "内推（前同事）",
+  "Applied (careers page)": "主动投递（官网）",
+  "Applied · careers page": "主动投递（官网）",
+  "Recruiter (inbound)": "猎头（主动联系）",
+  "Recruiter · inbound": "猎头（主动联系）",
   Inbound: "对方主动联系",
-  "Network · warm intro": "人脉 · 熟人引荐",
+  "Network (warm intro)": "人脉（熟人引荐）",
+  "Network · warm intro": "人脉（熟人引荐）",
   Applied: "主动投递",
   "Job alert": "岗位订阅",
 
@@ -297,7 +315,9 @@ const ZH: Record<string, string> = {
   "My own read": "我自己的判断",
 
   // 预测面试题
+  "Head of platform (core screen)": "平台组负责人的核心考察",
   "Head of platform · core screen": "平台组负责人的核心考察",
+  "Head of platform (depth probe)": "平台组负责人的深度追问",
   "Head of platform · depth probe": "平台组负责人的深度追问",
   "How do you grow without a paid budget?": "不投钱怎么做增长？",
   "Growth philosophy": "增长理念",

@@ -1712,13 +1712,6 @@ async function syncProviderSubscription(env, channel, kind, object) {
 }
 
 
-/**
- * 用当前推理 key 读 OpenRouter 的只读用量摘要。
- *
- * 这不能代替本地的按功能账本，但它能把已取消流、上游最终结算等本地可能没收到
- * usage 尾帧的花费算进来。管理页把两者并排，差额就是对账信号。
- */
-
 async function retryPendingSubscriptionCancellations(env) {
   if (!env.DB) return { attempted: 0, canceled: 0, resumeAttempted: 0, resumed: 0 };
   const studentRows = await env.DB.prepare(

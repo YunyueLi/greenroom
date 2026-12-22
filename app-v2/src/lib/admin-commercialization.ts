@@ -175,6 +175,20 @@ export interface CommercializationSnapshot {
   channels: Record<string, unknown>;
 }
 
+export interface DeepSeekBalanceState {
+  available: boolean;
+  reason?: string;
+  isAvailable?: boolean;
+  currency?: string | null;
+  balanceCny?: number | null;
+  grantedCny?: number | null;
+  toppedUpCny?: number | null;
+  balanceUsd?: number | null;
+  grantedUsd?: number | null;
+  toppedUpUsd?: number | null;
+  fetchedAt?: string;
+}
+
 export interface OpenRouterState {
   available: boolean;
   reason?: string;
@@ -205,7 +219,7 @@ export interface UsageSnapshot {
     rows: ProviderCostRow[];
     months: Array<{ month: string; cny: number; calls: number }>;
   };
-  providers: { openrouter: OpenRouterState };
+  providers: { deepseek?: DeepSeekBalanceState; openrouter: OpenRouterState };
   coverage: Array<{ id: string; status: string; basis: string }>;
 }
 

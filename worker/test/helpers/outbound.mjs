@@ -34,7 +34,7 @@ function classify(url) {
   if (p.endsWith("/.well-known/jwks.json")) return "jwksCalls";
   if (/supabase/i.test(h) || p.startsWith("/rest/v1") || p.startsWith("/auth/v1")) return "supabaseCalls";
   if (p.endsWith("/chat/completions")) return "modelCalls";
-  if (p === "/api/v1/key") return "providerStatusCalls";
+  if (p === "/api/v1/key" || p === "/user/balance") return "providerStatusCalls";
   if (/afdian|creem|paddle/i.test(h)) return "paymentProviderCalls";
   if (/dashscope|aliyuncs|maas/i.test(h) || p.includes("/inference")) return "asrCalls";
   if (["boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com", "www.workable.com", "api.recruitee.com"].includes(h)
@@ -124,12 +124,22 @@ export async function fakeUpstream(request) {
     modelCredentialKinds.push(auth === "Bearer test-byok-key-1234567890" ? "byok" : auth === "Bearer test-model-key" ? "platform" : "other");
     if (auth === "Bearer test-byok-rejected-1234567890") return Response.json({ error: { message: "Synthetic rejected credential" } }, { status: 401 });
     const messages = JSON.stringify(body.messages || []);
-    const usage = { prompt_tokens: 10, completion_tokens: 5, cost: 0.00001 };
+    const isOpenRouter = url.hostname === "openrouter.ai" || url.hostname.endsWith(".openrouter.ai");
+    const usage = isOpenRouter
+      ? { prompt_tokens: 10, completion_tokens: 5, cost: 0.00001 }
+      : { prompt_tokens: 10, completion_tokens: 5 };
     if (body.messages?.length === 1 && body.messages[0].content === "Reply with OK.") {
       return Response.json({ choices: [{ message: { role: "assistant", content: "OK" }, finish_reason: "stop" }], usage });
     }
     if (messages.includes("cost-tracking-estimated")) delete usage.cost;
     if (messages.includes("cost-tracking-zero")) usage.cost = 0;
+    if (messages.includes("cost-tracking-cache-hit")) {
+      delete usage.cost;
+      usage.prompt_tokens = 1000;
+      usage.prompt_cache_hit_tokens = 800;
+      usage.prompt_cache_miss_tokens = 200;
+      usage.completion_tokens = 100;
+    }
     const webSearch = Array.isArray(body.tools)
       ? body.tools.find((tool) => tool && tool.type === "openrouter:web_search")
       : null;
@@ -539,6 +549,19 @@ export async function fakeUpstream(request) {
   }
 
   if (kind === "providerStatusCalls") {
+    if (p === "/user/balance") {
+      return Response.json({
+        is_available: true,
+        balance_infos: [
+          {
+            currency: "CNY",
+            total_balance: "128.50",
+            granted_balance: "8.50",
+            topped_up_balance: "120.00",
+          },
+        ],
+      });
+    }
     return Response.json({
       data: {
         usage: 1.25,

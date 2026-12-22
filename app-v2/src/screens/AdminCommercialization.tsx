@@ -192,11 +192,16 @@ function ui(lang: Lang) {
     invoice: zh ? "需接入账单" : "Invoice import required",
     settlement: zh ? "需接入结算单" : "Settlement import required",
     openrouterRecon: zh ? "OpenRouter 对账" : "OpenRouter reconciliation",
+    deepseekBalance: zh ? "DeepSeek 官方账户" : "DeepSeek official account",
+    deepseekNote: zh ? "直连 DeepSeek 官方接口时实时读取账户余额，月度成本按高峰牌价与缓存命中估算。" : "Reads live account balance from DeepSeek official API; monthly spend is estimated from peak rates and cache hits.",
+    accountAvailable: zh ? "余额可用" : "Available",
+    accountDepleted: zh ? "余额不足" : "Low / depleted",
+    upstreamBalance: zh ? "账户可用余额" : "Available balance",
     keyMonthly: zh ? "密钥本月用量" : "Key usage this month",
     localMonthly: zh ? "本地明细合计" : "Local detailed total",
     reconciliationGap: zh ? "对账差额" : "Reconciliation gap",
     reconNote: zh ? "差额可能来自取消的流式请求、最终结算延迟或不同的月份边界。" : "A gap may reflect canceled streams, settlement lag, or different month boundaries.",
-    unavailable: zh ? "暂未取得上游对账数据" : "Provider reconciliation data is not available",
+    unavailable: zh ? "暂未取得上游账户数据" : "Provider account data is not available",
     providerBreakdown: zh ? "上游成本明细" : "Provider cost breakdown",
     providerBreakdownSub: zh ? "按服务、实际承载方和模型汇总。" : "Grouped by service, routing provider, and model.",
     provider: zh ? "服务 / 模型" : "Service / model",
@@ -682,15 +687,21 @@ export function AdminCommercialization() {
     : copy.paymentFeesNote;
   const errorCopy = failureCopy(failure, copy);
 
+  const deepSeek = snapshot?.usage?.providers.deepseek;
   const openRouter = snapshot?.usage?.providers.openrouter;
   const fx = commerce?.assumptions.fxCnyPerUsd || snapshot?.usage?.cost.fxCnyPerUsd || 7.2;
+  const localDeepSeekMonth = snapshot?.usage?.cost.rows
+    .filter((row) => row.service === "deepseek" && row.day.startsWith(snapshot.usage!.cost.month))
+    .reduce((sum, row) => sum + n(row.cny), 0) || 0;
   const localOpenRouterMonth = snapshot?.usage?.cost.rows
     .filter((row) => row.service === "openrouter" && row.day.startsWith(snapshot.usage!.cost.month))
     .reduce((sum, row) => sum + n(row.cny), 0) || 0;
+  const useDeepSeekPanel = Boolean(deepSeek?.available) || (!openRouter?.available && (snapshot?.usage?.coverage || []).some((row) => row.id === "deepseek"));
   const upstreamOpenRouterMonth = openRouter?.usageMonthlyUsd == null ? null : n(openRouter.usageMonthlyUsd) * fx;
   const reconciliationGap = upstreamOpenRouterMonth == null ? null : upstreamOpenRouterMonth - localOpenRouterMonth;
   const reconciliationAlert = reconciliationGap != null
     && Math.abs(reconciliationGap) > Math.max(1, Math.abs(upstreamOpenRouterMonth || 0) * 0.05);
+  const deepSeekAlert = Boolean(deepSeek?.available && deepSeek.isAvailable === false);
   const missingCoverageRows = (snapshot?.usage?.coverage || []).filter((row) => row.status !== "tracked");
   const overdueStudents = pendingStudentRows.filter((row) => row.verification_step === "review-overdue");
   const openRefundRows = commerce?.refunds.filter((row) => new Set(["needs_review", "submitting", "submitted"]).has(row.status)) || [];
@@ -699,7 +710,7 @@ export function AdminCommercialization() {
   const canonicalSectionHref = (section: AdminSection) => section === "overview" ? "/admin" : `/admin/${section}`;
 
   const coverageRows = snapshot?.usage?.coverage || [
-    { id: "openrouter", status: "tracked", basis: "reported" },
+    { id: "deepseek", status: "tracked", basis: "estimated" },
     { id: "dashscope", status: "tracked", basis: "estimated" },
     { id: "cloudflare", status: "not-connected", basis: "invoice" },
     { id: "payment-fees", status: "tracked", basis: "reported-or-estimated" },
@@ -711,6 +722,7 @@ export function AdminCommercialization() {
     pendingRefunds > 0 ? { label: copy.pendingRefundException, value: integer(pendingRefunds, lang), meta: `${copy.latestItem}: ${dateOnly(oldestRefund, lang)}`, href: "/admin/liabilities", tone: "pending" } : null,
     unmatchedPayments > 0 ? { label: copy.unfulfilledException, value: integer(unmatchedPayments, lang), meta: `${copy.latestItem}: ${dateOnly(oldestPayment, lang)}`, href: "/admin/liabilities", tone: "danger" } : null,
     overdueStudents.length > 0 ? { label: copy.overdueStudent, value: integer(overdueStudents.length, lang), meta: `${copy.latestItem}: ${dateOnly(oldestStudent, lang)}`, href: "/admin/review", tone: "overdue" } : null,
+    deepSeekAlert ? { label: copy.accountDepleted, value: cny(n(deepSeek?.balanceCny), lang), meta: copy.deepseekBalance, href: "/admin/coverage", tone: "danger" } : null,
     reconciliationAlert ? { label: copy.variance, value: cny(Math.abs(reconciliationGap || 0), lang), meta: copy.openrouterRecon, href: "/admin/coverage", tone: "danger" } : null,
     missingCoverageRows.length > 0 ? { label: copy.missingCoverage, value: integer(missingCoverageRows.length, lang), meta: missingCoverageRows.map((row) => row.id).join(lang === "zh" ? "、" : ", "), href: "/admin/coverage", tone: "pending" } : null,
   ].filter(Boolean) as Array<{ label: string; value: string; meta: string; href: string; tone: string }>;
@@ -723,12 +735,25 @@ export function AdminCommercialization() {
     </tr>)}</tbody>
   </table></div> : <p className="ac-empty">{copy.noData}</p>;
 
-  const reconciliation = openRouter?.available && upstreamOpenRouterMonth != null ? <dl>
-    <div><dt>{copy.status}</dt><dd className={reconciliationAlert ? "is-alert" : "is-ok"}>{reconciliationAlert ? copy.variance : copy.reconciled}</dd></div>
-    <div><dt>{copy.keyMonthly}</dt><dd>{cny(upstreamOpenRouterMonth, lang)}</dd></div>
-    <div><dt>{copy.localMonthly}</dt><dd>{cny(localOpenRouterMonth, lang)}</dd></div>
-    <div><dt>{copy.reconciliationGap}</dt><dd className={reconciliationAlert ? "is-alert" : ""}>{cny(reconciliationGap || 0, lang)}</dd></div>
-  </dl> : <p className="ac-empty">{copy.unavailable}</p>;
+  const providerPanelTitle = useDeepSeekPanel ? copy.deepseekBalance : copy.openrouterRecon;
+  const providerPanelNote = useDeepSeekPanel ? copy.deepseekNote : copy.reconNote;
+  const deepSeekBalanceDisplay = deepSeek?.balanceCny != null
+    ? cny(n(deepSeek.balanceCny), lang)
+    : deepSeek?.balanceUsd != null
+      ? `$${n(deepSeek.balanceUsd).toFixed(2)}`
+      : "—";
+  const reconciliation = useDeepSeekPanel
+    ? (deepSeek?.available ? <dl>
+      <div><dt>{copy.status}</dt><dd className={deepSeekAlert ? "is-alert" : "is-ok"}>{deepSeekAlert ? copy.accountDepleted : copy.accountAvailable}</dd></div>
+      <div><dt>{copy.upstreamBalance}</dt><dd>{deepSeekBalanceDisplay}</dd></div>
+      <div><dt>{copy.localMonthly}</dt><dd>{cny(localDeepSeekMonth, lang)}</dd></div>
+    </dl> : <p className="ac-empty">{copy.unavailable}</p>)
+    : (openRouter?.available && upstreamOpenRouterMonth != null ? <dl>
+      <div><dt>{copy.status}</dt><dd className={reconciliationAlert ? "is-alert" : "is-ok"}>{reconciliationAlert ? copy.variance : copy.reconciled}</dd></div>
+      <div><dt>{copy.keyMonthly}</dt><dd>{cny(upstreamOpenRouterMonth, lang)}</dd></div>
+      <div><dt>{copy.localMonthly}</dt><dd>{cny(localOpenRouterMonth, lang)}</dd></div>
+      <div><dt>{copy.reconciliationGap}</dt><dd className={reconciliationAlert ? "is-alert" : ""}>{cny(reconciliationGap || 0, lang)}</dd></div>
+    </dl> : <p className="ac-empty">{copy.unavailable}</p>);
 
   const studentReviewPanel = <section className="ac-block ac-student-review">
     <header className="ac-section-head">
@@ -842,7 +867,7 @@ export function AdminCommercialization() {
 
               {activeSection === "costs" && <>
                 <section className="ac-summary is-three"><article><span>{copy.providerMonthSpend}</span><strong>{cny(snapshot?.usage?.cost.monthCny || 0, lang)}</strong></article><article><span>{copy.providerMonthCalls}</span><strong>{integer(snapshot?.usage?.cost.monthCalls || 0, lang)}</strong></article><article><span>{copy.providerCost}</span><strong>{cny(n(commerce.summary.realizedProviderCostCny), lang)}</strong><small>{copy.providerCostNote}</small></article></section>
-                <section className="ac-block ac-reconciliation"><header className="ac-section-head"><div><h2>{copy.openrouterRecon}</h2><p>{copy.reconNote}</p></div><Link className="ac-text-link" to="/admin/coverage">{copy.navCoverage}</Link></header>{reconciliation}</section>
+                <section className="ac-block ac-reconciliation"><header className="ac-section-head"><div><h2>{providerPanelTitle}</h2><p>{providerPanelNote}</p></div><Link className="ac-text-link" to="/admin/coverage">{copy.navCoverage}</Link></header>{reconciliation}</section>
                 <section className="ac-block"><header className="ac-section-head"><div><h2>{copy.providerBreakdown}</h2><p>{copy.providerBreakdownSub}</p></div></header>{provider.length ? <div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>{copy.provider}</th><th>{copy.endpoints}</th><th>{copy.calls}</th><th>{copy.basis}</th><th>{copy.cost}</th></tr></thead><tbody>{provider.map((row) => <tr key={row.key}><td><strong>{label(SERVICE_NAME, row.service, lang)}</strong><small>{row.provider}{row.model && row.model !== "unknown" ? ` (${row.model})` : ""}</small></td><td>{[...row.endpoints].sort().join(", ")}</td><td>{integer(row.calls, lang)}</td><td><span className={`ac-basis is-${row.basis}`}>{row.basis === "reported" ? copy.reported : copy.estimated}</span></td><td><strong>{cny(row.cny, lang)}</strong></td></tr>)}</tbody></table></div> : <p className="ac-empty">{copy.noData}</p>}</section>
                 <section className="ac-block"><header className="ac-section-head"><div><h2>{copy.actionCost}</h2><p>{copy.actionCostSub}</p></div></header>{actions.length ? <div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>{copy.action}</th><th>{copy.calls}</th><th>{copy.credits}</th><th>{copy.cost}</th></tr></thead><tbody>{actions.map((row) => <tr key={row.key}><td><strong>{label(ACTION_NAME, row.action, lang)}</strong><small>{label(SERVICE_NAME, row.service, lang)}</small></td><td>{integer(row.calls, lang)}</td><td>{integer(row.credits, lang)}</td><td><strong>{cny(row.cny, lang)}</strong></td></tr>)}</tbody></table></div> : <p className="ac-empty">{copy.noData}</p>}</section>
               </>}
@@ -861,8 +886,8 @@ export function AdminCommercialization() {
               {activeSection === "economics" && <section className="ac-block"><header className="ac-section-head"><div><h2>{copy.unitEconomics}</h2><p>{copy.unitEconomicsSub}</p></div></header><div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>{copy.product}</th><th>{copy.credits}</th><th>{copy.cnyPrice}</th><th>{copy.usdPrice}</th><th>{copy.aiCost}</th><th>{copy.aiMargin}</th></tr></thead><tbody>{Object.entries(commerce.economics).filter(([, row]) => row.visibility !== "legacy").map(([sku, row]) => <tr key={sku}><td><strong>{label(SKU_NAME, sku, lang)}</strong><small>{sku}</small></td><td>{integer(row.credits, lang)}</td><td>{row.cny.revenue === null ? "—" : cny(row.cny.revenue, lang)}</td><td>{new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(row.usd.revenue)}</td><td>{cny(row.cny.aiCost, lang)}</td><td><strong>{percent(row.cny.aiGrossMargin, lang)}</strong></td></tr>)}</tbody></table></div></section>}
 
               {activeSection === "coverage" && <>
-                <section className="ac-block"><header className="ac-section-head"><div><h2>{copy.sourceCoverage}</h2><p>{copy.sourceCoverageSub}</p></div></header><div className="ac-coverage">{coverageRows.map((row) => <article key={row.id} className={row.status === "tracked" ? "is-tracked" : "is-pending"}><span className="ac-status-dot" /><div><strong>{row.id === "dashscope" ? label(SERVICE_NAME, row.id, lang) : row.id === "payment-fees" ? copy.paymentFees : row.id === "cloudflare" ? "Cloudflare" : "OpenRouter"}</strong><small>{coverageBasis(row.basis, copy)}</small></div><b>{row.status === "tracked" ? copy.tracked : copy.pending}</b></article>)}</div>{snapshot?.usage?.cost && <p className="ac-source-note">{copy.detailStart}: {snapshot.usage.cost.trackingStart || "—"}{snapshot.usage.cost.legacyMonthCny > 0 && <> / {copy.legacyCost}: {cny(snapshot.usage.cost.legacyMonthCny, lang)}</>}</p>}</section>
-                <section className="ac-block ac-reconciliation"><header className="ac-section-head"><div><h2>{copy.openrouterRecon}</h2><p>{copy.reconNote}</p></div></header>{reconciliation}</section>
+                <section className="ac-block"><header className="ac-section-head"><div><h2>{copy.sourceCoverage}</h2><p>{copy.sourceCoverageSub}</p></div></header><div className="ac-coverage">{coverageRows.map((row) => <article key={row.id} className={row.status === "tracked" ? "is-tracked" : "is-pending"}><span className="ac-status-dot" /><div><strong>{row.id === "payment-fees" ? copy.paymentFees : row.id === "cloudflare" ? "Cloudflare" : SERVICE_NAME[row.id] ? label(SERVICE_NAME, row.id, lang) : row.id}</strong><small>{coverageBasis(row.basis, copy)}</small></div><b>{row.status === "tracked" ? copy.tracked : copy.pending}</b></article>)}</div>{snapshot?.usage?.cost && <p className="ac-source-note">{copy.detailStart}: {snapshot.usage.cost.trackingStart || "—"}{snapshot.usage.cost.legacyMonthCny > 0 && <> / {copy.legacyCost}: {cny(snapshot.usage.cost.legacyMonthCny, lang)}</>}</p>}</section>
+                <section className="ac-block ac-reconciliation"><header className="ac-section-head"><div><h2>{providerPanelTitle}</h2><p>{providerPanelNote}</p></div></header>{reconciliation}</section>
               </>}
 
               <footer className="ac-footnote"><span>{copy.lastUpdated}: {dateTime(updatedAt, lang)}</span><span>{copy.fx}: 1 USD = ¥{fx.toFixed(2)}</span></footer>

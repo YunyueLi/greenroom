@@ -1,12 +1,10 @@
-// Server-owned model routing configuration and OpenRouter/DeepSeek request options.
+// Server-owned model routing configuration and DeepSeek/BYOK request options.
 import { regionOf } from "../http.js";
 
-const DEFAULT_BASE = "https://openrouter.ai/api/v1";
-/* 2026-09-11：文本、生成和国内外读图统一使用 V4.1 Flash。
-   OpenRouter 的模型 ID 与 DeepSeek 官方的 deepseek-flash 不同；此处沿用
-   OpenRouter 渠道、实报费用和自动供应商回退。语音仍由独立 ASR 配置负责。
-   保留各用途的服务端覆盖项，便于受控回滚，不接受客户端指定模型。 */
-const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash";
+const DEFAULT_BASE = "https://api.deepseek.com/v1";
+/* 文本、生成和国内外读图统一走 DeepSeek 官方直连 deepseek-flash；
+   语音仍由独立 ASR 配置负责。保留各用途的服务端覆盖项，便于受控回滚。 */
+const DEFAULT_MODEL = "deepseek-flash";
 const DEFAULT_MODEL_PRO = DEFAULT_MODEL;
 const DEFAULT_MODEL_VISION = DEFAULT_MODEL;
 const DEFAULT_MODEL_VISION_INTL = DEFAULT_MODEL;

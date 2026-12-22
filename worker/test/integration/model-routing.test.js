@@ -6,7 +6,7 @@ import { bearer } from "../helpers/auth.js";
 import { counters, resetCounters } from "../helpers/counters.js";
 import { seedCredits } from "../helpers/setup.js";
 
-const MODEL = "deepseek/deepseek-v4.1-flash";
+const MODEL = "deepseek-flash";
 const API = "https://greenroom-api.ungetsu.net";
 const USER = "11111111-2222-3333-4444-555555555555";
 const IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aRZkAAAAASUVORK5CYII=";
@@ -14,7 +14,7 @@ const IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAw
 async function call(route, body, { country, overrides = {}, operationId = crypto.randomUUID(), onChunk } = {}) {
   const config = {
     ...env,
-    MODEL_API_BASE: "https://openrouter.ai/api/v1",
+    MODEL_API_BASE: "https://api.deepseek.com/v1",
     MODEL_NAME: MODEL,
     MODEL_NAME_PRO: undefined,
     MODEL_NAME_VISION: undefined,
@@ -49,13 +49,13 @@ async function prepare() {
 
 function expectModel(request, model = MODEL) {
   expect(request.model).toBe(model);
-  expect(request.reasoning).toEqual({ enabled: false });
-  expect(request.provider.only).toBeUndefined();
-  expect(request.provider.allow_fallbacks).toBeUndefined();
+  expect(request.thinking).toEqual({ type: "disabled" });
+  expect(request.reasoning).toBeUndefined();
+  expect(request.provider).toBeUndefined();
 }
 
-describe("V4.1 Flash hosted routing", () => {
-  it("text calls ignore client model overrides and preserve reported costs", async () => {
+describe("DeepSeek official Flash hosted routing", () => {
+  it("text calls ignore client model overrides and estimate direct DeepSeek cost", async () => {
     await prepare();
     const { response } = await call("/api/model", {
       messages: [{ role: "user", content: "Synthetic model migration check" }],
@@ -65,9 +65,9 @@ describe("V4.1 Flash hosted routing", () => {
     const observed = await counters();
     expect(observed.modelCalls).toBe(1);
     expectModel(observed.modelRequests[0]);
-    const row = await env.DB.prepare("SELECT basis,cny FROM upstream_cost_daily LIMIT 1").first();
-    expect(row.basis).toBe("reported");
-    expect(row.cny).toBeCloseTo(0.000072, 8);
+    const row = await env.DB.prepare("SELECT service,basis,currency,cny FROM upstream_cost_daily LIMIT 1").first();
+    expect(row).toMatchObject({ service: "deepseek", basis: "estimated", currency: "CNY" });
+    expect(row.cny).toBeCloseTo(0.0000648, 8);
   });
 
   it("generation-tier mock calls default to the same model", async () => {

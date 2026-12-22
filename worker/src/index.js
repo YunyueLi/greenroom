@@ -65,7 +65,7 @@ import { jobSearch, consumeJobSearchRateLimit } from "./jobs/job-search.js";
 import { jobLink } from "./jobs/job-link.js";
 import { cnJobs } from "./jobs/cn-sources.js";
 import {
-  CREDIT_COST, FX_CNY_PER_USD, creditState, budgetGone, hasPaid, grantNew, trialDays, mayGrant, monthBudget,
+  CREDIT_COST, FX_CNY_PER_USD, creditState, budgetGone, hasPaid, grantNew, trialDays, mayGrant, monthBudget, modelService,
 } from "./billing/credits.js";
 import { gate, usageRecorder, startPaidOperation, startPaidOperationForUser } from "./billing/gate.js";
 import {
@@ -86,7 +86,7 @@ import {
 } from "./payments/index.js";
 import {
   modelComplete, streamModel, proxyModel, handleGen, handleAgent,
-  buildAnswerPrompt, handleSetup, openRouterKeyState,
+  buildAnswerPrompt, handleSetup, deepSeekBalanceState, openRouterKeyState,
 } from "./ai/index.js";
 
 async function handleScheduled(controller, env, ctx) {
@@ -804,7 +804,15 @@ async function handleRequest(request, env, ctx, cfg, requestId) {
         const sinceDate = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
         const currentMonth = monthKey();
         /* 上游对账与 D1 读可以并行。先验管理员再外呼，普通用户不能拿这条路放大请求。 */
-        const openRouter = openRouterKeyState(env);
+        const activeService = modelService(srvCfg(env).base);
+        const providerStatus = Promise.all([
+          activeService === "openrouter"
+            ? openRouterKeyState(env)
+            : Promise.resolve({ available: false, reason: "not-openrouter" }),
+          activeService === "deepseek"
+            ? deepSeekBalanceState(env)
+            : Promise.resolve({ available: false, reason: "not-deepseek" }),
+        ]);
         const usage = await env.DB.prepare(
           "SELECT user_id, endpoint, SUM(calls) AS calls, SUM(tok_in) AS tok_in, SUM(tok_out) AS tok_out, MAX(day) AS last_day FROM usage GROUP BY user_id, endpoint"
         ).all();
@@ -834,6 +842,7 @@ async function handleRequest(request, env, ctx, cfg, requestId) {
         const detailedMonthCny = costRows
           .filter((row) => String(row.day || "").startsWith(currentMonth))
           .reduce((sum, row) => sum + (Number(row.cny) || 0), 0);
+        const [openRouter, deepSeek] = await providerStatus;
         return jsonResp({
           usage: usage.results || [],
           entitlement: ent.results || [],
@@ -852,9 +861,11 @@ async function handleRequest(request, env, ctx, cfg, requestId) {
             rows: costRows,
             months,
           },
-          providers: { openrouter: await openRouter },
+          providers: { deepseek: deepSeek, openrouter: openRouter },
           coverage: [
-            { id: "openrouter", status: "tracked", basis: "reported" },
+            activeService === "openrouter"
+              ? { id: "openrouter", status: "tracked", basis: "reported" }
+              : { id: "deepseek", status: "tracked", basis: "estimated" },
             { id: "dashscope", status: "tracked", basis: "estimated" },
             { id: "cloudflare", status: "not-connected", basis: "invoice" },
             { id: "payment-fees", status: "tracked", basis: "reported-or-estimated" },

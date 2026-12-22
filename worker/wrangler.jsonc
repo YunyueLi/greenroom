@@ -100,10 +100,10 @@
     "SHARE_ENABLED": "1",
     // ------------------------------------------------------------------------
     "BYOK_ENABLED": "1",
-    "MODEL_API_BASE": "https://openrouter.ai/api/v1",
-    "MODEL_NAME": "deepseek/deepseek-v4.1-flash",
-    // 视觉使用代码中相同的默认模型，避免重复 vars 占用 Free 方案的 64 项上限。
-    "MODEL_NAME_PRO": "deepseek/deepseek-v4.1-flash",
+    "MODEL_API_BASE": "https://api.deepseek.com/v1",
+    "MODEL_NAME": "deepseek-flash",
+    // 文本、生成与视觉统一走 DeepSeek 官方直连 deepseek-flash。
+    "MODEL_NAME_PRO": "deepseek-flash",
     // 公开体验：每个已验证账号一次性 300 额度，14 天有效。不会按月续发；全站
     // FREE_BUDGET_CNY 仍是成本熔断器。设计伙伴的 1,800/14 天由管理员接口单独发放。
     "TRIAL_CREDITS": "300",
@@ -196,9 +196,9 @@
         "TRANSCRIBE_ENABLED": "0",
         "SHARE_ENABLED": "0",
         "BYOK_ENABLED": "0",
-        "MODEL_API_BASE": "https://openrouter.ai/api/v1",
-        "MODEL_NAME": "deepseek/deepseek-v4.1-flash",
-        "MODEL_NAME_PRO": "deepseek/deepseek-v4.1-flash",
+        "MODEL_API_BASE": "https://api.deepseek.com/v1",
+        "MODEL_NAME": "deepseek-flash",
+        "MODEL_NAME_PRO": "deepseek-flash",
         "TRIAL_CREDITS": "300",
         "TRIAL_DAYS": "14",
         "FREE_GRANT_NEW": "300",

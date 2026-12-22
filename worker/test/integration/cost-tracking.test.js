@@ -23,6 +23,64 @@ async function waitForCost(budgetMs = 5000) {
 }
 
 describe("上游成本追踪", () => {
+  it("DeepSeek 官方直连按缓存命中与未命中分别折算 CNY 成本", async () => {
+    env.MODEL_API_BASE = "https://api.deepseek.com/v1";
+    env.MODEL_NAME = "deepseek-flash";
+    await seedCredits(USER, 10);
+
+    const response = await SELF.fetch(`${API}/api/model`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "X-Greenroom-Operation-Id": "cost-tracking-deepseek-cache",
+        ...(await bearer({ sub: USER })),
+      },
+      body: JSON.stringify({ messages: [{ role: "user", content: "cost-tracking-cache-hit" }], stream: false }),
+    });
+    expect(response.status).toBe(200);
+    await response.text();
+
+    const row = await waitForCost();
+    expect(row).toMatchObject({
+      service: "deepseek",
+      provider: "deepseek",
+      model: "deepseek-flash",
+      endpoint: "model",
+      basis: "estimated",
+      unit: "token",
+      currency: "CNY",
+      calls: 1,
+      quantity: 1100,
+    });
+    // 200 miss * 0.3*7.2/1e6 + 800 hit * 0.006*7.2/1e6 + 100 out * 1.2*7.2/1e6 = 0.00133056
+    expect(row.cny).toBeCloseTo(0.00133056, 8);
+  });
+
+  it("管理员端在 DeepSeek 直连时返回官方账户余额与 deepseek 覆盖口径", async () => {
+    env.MODEL_API_BASE = "https://api.deepseek.com/v1";
+    env.MODEL_NAME = "deepseek-flash";
+    await resetCounters();
+
+    const response = await SELF.fetch(`${API}/admin/usage?days=30`, {
+      headers: await bearer({ email: "admin@example.com" }),
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.providers.deepseek).toMatchObject({
+      available: true,
+      isAvailable: true,
+      currency: "CNY",
+      balanceCny: 128.5,
+      grantedCny: 8.5,
+      toppedUpCny: 120,
+    });
+    expect(body.providers.openrouter).toMatchObject({ available: false, reason: "not-openrouter" });
+    expect(body.coverage.map((item) => item.id)).toEqual([
+      "deepseek", "dashscope", "cloudflare", "payment-fees",
+    ]);
+    expect((await counters()).providerStatusCalls).toBe(1);
+  });
+
   it("OpenRouter 响应的实报 cost 只记一次，并保留模型与产品入口", async () => {
     env.MODEL_API_BASE = "https://openrouter.ai/api/v1";
     env.MODEL_NAME = "test-model";

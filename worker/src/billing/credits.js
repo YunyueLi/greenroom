@@ -539,29 +539,34 @@ const CREDIT_CNY = 0.004;
  * only the narrow band between them is given away, and that band is cheap.
  */
 const FLOOR_SLACK = 4;
-/* 模型牌价（OpenRouter 上的 USD/百万 token 折成 CNY/token）。真实扣费优先用
-   usage.cost（见 usageCNY），这几个常数只做兜底口径，也是 check-credits.mjs
-   验「下限不盖标价」的依据。Keep in step with the pricing plan. */
+/* 模型牌价（DeepSeek 官方 V4.1 Flash 高峰牌价折成 CNY/token）。
+   上游实报 usage.cost 时优先采用实报值，否则按以下牌价结合缓存命中折算；
+   同时也是 check-credits.mjs 校验「下限不盖标价」的依据。Keep in step with the pricing plan. */
 const FX_CNY_PER_USD = 7.2;
-/* 2026-09-11 核对 OpenRouter V4.1 Flash 端点牌价。未收到实报 cost 时，
-   用官方端点高峰价保守估算；缓存与闲时优惠只按上游实报计入。
-   旧 Pro 价格只供显式覆盖到旧 Pro 模型时兜底，不对应当前生成用途。 */
-const TOK_IN_CNY = 0.3 * FX_CNY_PER_USD / 1e6;       // deepseek/deepseek-v4.1-flash
+/* DeepSeek 官方 deepseek-flash 高峰牌价：输入缓存未命中 $0.30/1M，缓存命中 $0.006/1M，
+   输出 $1.20/1M；按高峰价保守估算（闲时为高峰价的 50%）。
+   旧 Pro 价格仅保留供显式覆盖到 Pro 模型时兜底。 */
+const TOK_IN_CNY = 0.3 * FX_CNY_PER_USD / 1e6;       // deepseek-flash cache miss
+const TOK_IN_CACHE_HIT_CNY = 0.006 * FX_CNY_PER_USD / 1e6; // deepseek-flash cache hit
 const TOK_OUT_CNY = 1.2 * FX_CNY_PER_USD / 1e6;
 const TOK_IN_CNY_PRO = 1.32 * FX_CNY_PER_USD / 1e6;  // legacy explicit Pro override
 const TOK_OUT_CNY_PRO = 3.96 * FX_CNY_PER_USD / 1e6;
 
-/* 这一次调用花了多少钱（CNY）。OpenRouter 在每条响应的 usage 里直接给 cost——
-   本次实际扣的美元数，缓存折扣、思考 token 全算在内，是最准的口径，有就用它。
-   报不出 cost 的上游（DeepSeek 直连等 OpenAI 兼容接口）按模型档位用牌价折算，
+/* 这一次调用花了多少钱（CNY）。上游直接实报 cost（USD）时优先采用实报值；
+   DeepSeek 官方直连按 prompt_cache_hit_tokens / 缓存未命中与输出 token 折算，
    认不出档位按 flash 兜底。 */
 function usageCNY(u) {
   if (!u) return 0;
   /* cost=0 也是上游实报（例如命中免费响应缓存），不能再用 token 牌价重算成付费。 */
   if (typeof u.cost === "number" && u.cost >= 0) return u.cost * FX_CNY_PER_USD;
   const pro = /pro/.test(String(u.model || ""));
-  return (u.prompt_tokens || 0) * (pro ? TOK_IN_CNY_PRO : TOK_IN_CNY)
-       + (u.completion_tokens || 0) * (pro ? TOK_OUT_CNY_PRO : TOK_OUT_CNY);
+  const promptTokens = Math.max(0, Number(u.prompt_tokens) || 0);
+  const completionTokens = Math.max(0, Number(u.completion_tokens) || 0);
+  if (pro) return promptTokens * TOK_IN_CNY_PRO + completionTokens * TOK_OUT_CNY_PRO;
+  const rawHit = u.prompt_cache_hit_tokens ?? u.prompt_tokens_details?.cached_tokens;
+  const cacheHit = Math.min(promptTokens, Math.max(0, Number(rawHit) || 0));
+  const cacheMiss = Math.max(0, promptTokens - cacheHit);
+  return cacheMiss * TOK_IN_CNY + cacheHit * TOK_IN_CACHE_HIT_CNY + completionTokens * TOK_OUT_CNY;
 }
 
 /* The free allowance is deliberately in vars, not in code: the numbers below are

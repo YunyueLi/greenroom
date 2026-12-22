@@ -1601,6 +1601,41 @@ async function handleSetup(req, env, body, onUsage, onTerminal, operationSignal,
 }
 
 
+async function deepSeekBalanceState(env) {
+  const cfg = srvCfg(env);
+  if (!cfg.base.includes("deepseek.com")) return { available: false, reason: "not-deepseek" };
+  if (!cfg.key) return { available: false, reason: "no-key" };
+  try {
+    const origin = new URL(cfg.base).origin;
+    const r = await fetch(`${origin}/user/balance`, {
+      headers: upstreamHeaders(cfg.base, cfg.key),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return { available: false, reason: "upstream-" + r.status };
+    const body = await r.json();
+    const infos = Array.isArray(body && body.balance_infos) ? body.balance_infos : [];
+    const pick = (cur) => infos.find((item) => String((item && item.currency) || "").toUpperCase() === cur);
+    const cny = pick("CNY");
+    const usd = pick("USD");
+    const primary = cny || usd || infos[0] || null;
+    const num = (v) => (v === null || v === undefined || v === "" ? null : finiteOrNull(Number(v)));
+    return {
+      available: true,
+      isAvailable: Boolean(body && body.is_available),
+      currency: primary ? String(primary.currency || "").toUpperCase() || null : null,
+      balanceCny: cny ? num(cny.total_balance) : null,
+      grantedCny: cny ? num(cny.granted_balance) : null,
+      toppedUpCny: cny ? num(cny.topped_up_balance) : null,
+      balanceUsd: usd ? num(usd.total_balance) : null,
+      grantedUsd: usd ? num(usd.granted_balance) : null,
+      toppedUpUsd: usd ? num(usd.topped_up_balance) : null,
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch (e) {
+    return { available: false, reason: "unreachable" };
+  }
+}
+
 async function openRouterKeyState(env) {
   const cfg = srvCfg(env);
   if (!cfg.base.includes("openrouter.ai")) return { available: false, reason: "not-openrouter" };
@@ -1641,5 +1676,5 @@ export {
   providerSlug, resumeTextSpanResponseFormat, resumeFlatPartsResponseFormat,
   handleGen, agentMessages, renderDeep, agentTools, handleAgent,
   buildAnswerPrompt, SETUP_RESUME_SYS, SETUP_JOB_SYS, splitFiles,
-  storyBankSkeleton, handleSetup, openRouterKeyState,
+  storyBankSkeleton, handleSetup, deepSeekBalanceState, openRouterKeyState,
 };

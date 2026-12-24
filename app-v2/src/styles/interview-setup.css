@@ -151,7 +151,7 @@
 .ls-opp:focus-visible {
   position: relative;
   z-index: 1;
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
 .ls-opp .mark-chip {
@@ -286,7 +286,7 @@
   box-shadow: var(--shadow-xs);
 }
 .ls-audio-opt:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 .ls-audio-ico {

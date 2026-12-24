@@ -193,7 +193,7 @@
   background: var(--surface-inset);
 }
 .red-linebox.is-select-all:focus-within {
-  background: var(--signal-wash);
+  background: var(--signal-weak);
   box-shadow: inset 0 0 0 1px var(--signal-line);
 }
 .red-linebox.is-select-all:focus-within .red-line-row.is-selected {

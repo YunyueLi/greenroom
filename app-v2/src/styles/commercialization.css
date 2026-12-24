@@ -212,7 +212,7 @@
   font-size: 14px;
   text-align: right;
 }
-.cm-student-price-hint.is-verified { color: var(--green); }
+.cm-student-price-hint.is-verified { color: var(--signal-text); }
 .cm-student-price-hint.is-pending { color: var(--amber-text); }
 
 .cm-plan-grid {

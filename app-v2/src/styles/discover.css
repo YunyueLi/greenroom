@@ -55,7 +55,7 @@
   align-items: center;
   gap: var(--s3);
   padding: 0 var(--s1);
-  border-top: 1px solid var(--line-subtle);
+  border-top: 1px solid var(--line);
   font-size: var(--t-xs);
 }
 .disc-source-audit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
@@ -236,7 +236,7 @@
   gap: var(--s3);
   padding: var(--s4);
   border: 1px solid var(--line);
-  border-radius: var(--r-14);
+  border-radius: var(--r-16);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
   transform-origin: var(--radix-popover-content-transform-origin);
@@ -291,7 +291,7 @@
   gap: var(--s3);
   padding: var(--s4);
   border: 1px solid var(--line);
-  border-radius: var(--r-14);
+  border-radius: var(--r-16);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
@@ -421,7 +421,7 @@
   height: min(520px, var(--radix-popover-content-available-height, calc(100dvh - 96px)));
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--r-18);
+  border-radius: var(--r-16);
   background: var(--surface);
   box-shadow: var(--shadow-xl);
   transform-origin: var(--radix-popover-content-transform-origin);
@@ -626,7 +626,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-bottom: 0;
-  border-radius: var(--r-24) var(--r-24) 0 0;
+  border-radius: var(--r-16) var(--r-16) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-xl);
   animation: msheet-up var(--dur-3) var(--ease-out);
@@ -731,7 +731,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-bottom: 0;
-  border-radius: var(--r-24) var(--r-24) 0 0;
+  border-radius: var(--r-16) var(--r-16) 0 0;
   box-shadow: var(--shadow-xl);
   animation: msheet-up var(--dur-3) var(--ease-out);
 }
@@ -1090,7 +1090,7 @@
 .disc-review-duplicate-options label:hover { background: var(--surface-2); }
 .disc-review-options label:has(input:focus-visible),
 .disc-review-duplicate-options label:has(input:focus-visible) {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
 .disc-review-options input,

@@ -256,7 +256,7 @@
 .ac-bars > div { min-width: 0; flex: 1; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; gap: var(--s2); }
 .ac-bars span { min-height: 4px; align-self: end; border-radius: var(--r-4) var(--r-4) 0 0; background: linear-gradient(to top, var(--signal), #3db98e); }
 .ac-bars small { overflow: hidden; display: grid; gap: 2px; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--t-2xs); text-align: center; text-overflow: clip; white-space: nowrap; }
-.ac-bars small b { overflow: hidden; color: var(--ink-2); font-size: var(--t-3xs); font-weight: var(--w-medium); text-overflow: ellipsis; }
+.ac-bars small b { overflow: hidden; color: var(--ink-2); font-size: var(--t-2xs); font-weight: var(--w-medium); text-overflow: ellipsis; }
 
 .ac-table-wrap { width: 100%; overflow-x: auto; }
 .ac-table { width: 100%; border-collapse: collapse; font-size: var(--t-xs); }
@@ -720,7 +720,7 @@
 .ac-section-head { margin-bottom: 18px; }
 .ac-section-head h2 { font-size: var(--t-md); }
 .ac-section-head p { margin-top: 4px; }
-.ac-block { border-radius: var(--r-12); box-shadow: none; }
+.ac-block { border-radius: var(--r-10); box-shadow: none; }
 
 .ac-summary {
   display: grid;
@@ -766,7 +766,7 @@
 .ac-attention-list em { color: var(--signal-text); font-size: var(--t-2xs); font-style: normal; font-weight: var(--w-medium); }
 .ac-empty.is-positive { margin: 0; padding: 28px 20px; color: var(--signal-text); }
 
-.ac-reserve { margin: 0; border-radius: var(--r-12); }
+.ac-reserve { margin: 0; border-radius: var(--r-10); }
 .ac-bars span { background: var(--signal); }
 .ac-reconciliation dd.is-ok { color: var(--signal-text); }
 .ac-text-link { color: var(--signal-text); font-size: var(--t-2xs); font-weight: var(--w-medium); text-underline-offset: 3px; }

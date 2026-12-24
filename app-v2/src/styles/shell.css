@@ -2804,7 +2804,7 @@ body.is-col-resizing * {
   margin: var(--s4) 0 0;
   padding: 13px var(--s4);
   border: 1px solid var(--signal-line);
-  border-radius: var(--r-12);
+  border-radius: var(--r-10);
   color: var(--ink);
   background: var(--signal-weak);
   animation: set-student-price-enter 520ms var(--ease-out) both;

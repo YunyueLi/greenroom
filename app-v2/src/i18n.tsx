@@ -4590,7 +4590,7 @@ const D: Dict = {
   /* 这个标题盖住候场、进行、复盘三个阶段，措辞保持阶段中立：
      候场时写「进行中」是不准确的。 */
   doc_mock_room: { zh: "模拟面试间", en: "Mock interview room" },
-  kickoff_btn: { zh: "快速定制：简历 + 目标岗位", en: "Quick kickoff: Resume + JD" },
+  kickoff_btn: { zh: "快速定制", en: "Quick tailor" },
   kickoff_sub: { zh: "贴入岗位要求，一步完成匹配分析、简历改写与高频面试题", en: "Paste a JD for fit check, resume tailoring, and key questions in one step" },
   kickoff_resume_l: { zh: "个人简历", en: "Resume" },
   kickoff_resume_ph: { zh: "粘贴简历正文，将自动保存至简历工作室", en: "Paste resume text — saved automatically to Resume Studio" },

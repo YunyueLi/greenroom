@@ -220,7 +220,7 @@
   width: 220px;
   min-width: 220px;
   padding: 6px;
-  border-radius: var(--r-12);
+  border-radius: var(--r-10);
   box-shadow: 0 10px 28px rgb(20 24 21 / 14%);
 }
 .rs-export-item {
@@ -403,7 +403,7 @@
 }
 
 .rshome-start-path:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 
@@ -650,7 +650,7 @@
 }
 
 .rshome-card:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 
@@ -681,7 +681,7 @@
   width: 46px;
   height: 46px;
   border: 1px dashed var(--line-strong);
-  border-radius: var(--r-12);
+  border-radius: var(--r-10);
   background: color-mix(in oklab, var(--surface) 76%, transparent);
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, X } from "lucide-react";
 import { currentResumeArtifact, getWorkspace, setResumeText } from "../data/store";
 import { useLang } from "../i18n";
 import { useApp } from "./shell/app-context";
@@ -40,7 +40,7 @@ export function InstantKickoff() {
     return (
       <div className="kickoff-bar">
         <button type="button" className="kickoff-trigger" onClick={() => setOpen(true)}>
-          <Sparkles size={14} aria-hidden="true" />
+          <span className="kickoff-trigger-dot" aria-hidden="true" />
           <span className="kickoff-trigger-title">{t("kickoff_btn")}</span>
           <span className="kickoff-trigger-sub">{t("kickoff_sub")}</span>
           <ChevronDown size={14} className="kickoff-trigger-chev" aria-hidden="true" />
@@ -53,10 +53,7 @@ export function InstantKickoff() {
     <section className="kickoff-card" aria-label={t("kickoff_btn")}>
       <div className="kickoff-head">
         <div className="kickoff-head-copy">
-          <span className="kickoff-head-title">
-            <Sparkles size={14} aria-hidden="true" />
-            {t("kickoff_btn")}
-          </span>
+          <span className="kickoff-head-title">{t("kickoff_btn")}</span>
           <span className="kickoff-head-sub">{t("kickoff_sub")}</span>
         </div>
         <button
@@ -87,8 +84,10 @@ export function InstantKickoff() {
           </div>
           {existingResume && !replaceResume ? (
             <div className="kickoff-saved">
-              <Check size={14} aria-hidden="true" />
-              <span>{t("kickoff_saved_ok")}</span>
+              <span className="kickoff-saved-mark" aria-hidden="true">
+                <Check size={12} strokeWidth={2.4} />
+              </span>
+              <span className="kickoff-saved-text">{t("kickoff_saved_ok")}</span>
             </div>
           ) : (
             <textarea
@@ -121,7 +120,7 @@ export function InstantKickoff() {
 
       <div className="kickoff-foot">
         <span className="kickoff-hint">{t("kickoff_hint")}</span>
-        <Button variant="primary" size="sm" icon={<ArrowRight size={14} />} onClick={launch} disabled={!canLaunch}>
+        <Button variant="primary" size="sm" trailing={<ArrowRight size={14} />} onClick={launch} disabled={!canLaunch}>
           {t("kickoff_go")}
         </Button>
       </div>
